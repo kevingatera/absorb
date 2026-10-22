@@ -21,6 +21,7 @@ import '../services/mini_window.dart';
 import 'absorbing_shared.dart';
 import 'ebook_router.dart';
 import 'overlay_toast.dart';
+import 'full_cover_viewer.dart';
 import '../services/ebook_cache.dart';
 import '../services/find_in_ebook.dart';
 import '../services/lyrics_service.dart';
@@ -1545,6 +1546,11 @@ class AbsorbingCardState extends State<AbsorbingCard>
                             _startPlayback();
                           }
                         } : null,
+                        onLongPress: _coverUrl == null ? null : () => showFullCoverViewer(
+                          context,
+                          source: CoverImageSource.fromUrl(_coverUrl!, mediaHeaders),
+                          title: _title,
+                        ),
                         child: Container(
                           key: desktopPresentation
                               ? const ValueKey('desktop-player-cover')
