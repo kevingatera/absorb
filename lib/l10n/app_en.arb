@@ -8387,4 +8387,8 @@
   "deleteFinishedElsewhereSubtitle": "Delete a download when it was finished on the web or another device",
   "lpDeletedFinishedElsewhere": "{count, plural, =1{Deleted 1 download finished elsewhere} other{Deleted {count} downloads finished elsewhere}}",
   "@lpDeletedFinishedElsewhere": {"placeholders": {"count": {"type": "int"}}}
+  "chooseAuthor": "Choose an author",
+  "loadingAuthors": "Loading authors...",
+  "authorLookupFailed": "Couldn't load author details",
+  "authorLookupNone": "No author details for this book"
 }
