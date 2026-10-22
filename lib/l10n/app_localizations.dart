@@ -567,8 +567,8 @@ abstract class AppLocalizations {
   /// No description provided for @loginRedirectUri.
   ///
   /// In en, this message translates to:
-  /// **'Redirect URI: {redirectUri}'**
-  String loginRedirectUri(String redirectUri);
+  /// **'Redirect URI: absorb://oauth'**
+  String get loginRedirectUri;
 
   /// No description provided for @loginOrSignInManually.
   ///
@@ -18374,8 +18374,8 @@ abstract class AppLocalizations {
   /// No description provided for @authSetRedirectUrisInfo.
   ///
   /// In en, this message translates to:
-  /// **'Apps can only return to these addresses after sign-in. Absorb uses {redirectUri}. An asterisk (*) as the only entry allows any address.'**
-  String authSetRedirectUrisInfo(String redirectUri);
+  /// **'Apps can only return to these addresses after sign-in. Absorb uses absorb://oauth. An asterisk (*) as the only entry allows any address.'**
+  String get authSetRedirectUrisInfo;
 
   /// No description provided for @authSetAddRedirectUri.
   ///
@@ -18386,8 +18386,8 @@ abstract class AppLocalizations {
   /// No description provided for @authSetAddAbsorbRedirect.
   ///
   /// In en, this message translates to:
-  /// **'Add {redirectUri}'**
-  String authSetAddAbsorbRedirect(String redirectUri);
+  /// **'Add absorb://oauth'**
+  String get authSetAddAbsorbRedirect;
 
   /// No description provided for @authSetSubfolder.
   ///

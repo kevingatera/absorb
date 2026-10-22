@@ -246,9 +246,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginWaitingForSso => 'Ожидаем SSO...';
 
   @override
-  String loginRedirectUri(String redirectUri) {
-    return 'Редирект URI: $redirectUri';
-  }
+  String get loginRedirectUri => 'Редирект URI: absorb://oauth';
 
   @override
   String get loginOrSignInManually => 'или войти вручную';
@@ -10875,17 +10873,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authSetRedirectUris => 'Разрешённые мобильные URI перенаправления';
 
   @override
-  String authSetRedirectUrisInfo(String redirectUri) {
-    return 'После входа приложения могут возвращаться только по этим адресам. Absorb использует absorb://oauth. Звёздочка (*) в качестве единственной записи разрешает любой адрес.';
-  }
+  String get authSetRedirectUrisInfo =>
+      'После входа приложения могут возвращаться только по этим адресам. Absorb использует absorb://oauth. Звёздочка (*) в качестве единственной записи разрешает любой адрес.';
 
   @override
   String get authSetAddRedirectUri => 'Добавить URI';
 
   @override
-  String authSetAddAbsorbRedirect(String redirectUri) {
-    return 'Добавить absorb://oauth';
-  }
+  String get authSetAddAbsorbRedirect => 'Добавить absorb://oauth';
 
   @override
   String get authSetSubfolder => 'Подпапка для URL перенаправления';
