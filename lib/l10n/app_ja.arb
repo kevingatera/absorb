@@ -79,7 +79,7 @@
   "loginApiKey": "APIキー",
   "loginApiKeyDescription": "ユーザー名とパスワードの代わりに、管理者が生成したAPIキーを使用します。アカウントのトークン更新に失敗する場合に便利です。",
   "loginWaitingForSso": "SSOを待機中…",
-  "loginRedirectUri": "リダイレクトURI: absorb://oauth",
+  "loginRedirectUri": "リダイレクトURI: {redirectUri}",
   "loginOrSignInManually": "または手動でログイン",
   "loginUsername": "ユーザー名",
   "loginUsernameRequired": "ユーザー名を入力してください",
