@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4161,8 +4162,7 @@ class AppLocalizationsPl extends AppLocalizations {
           '$count pobranych pozycji znajduje się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz je ponownie lub zamknij to powiadomienie.',
       few:
           '$count pobrane pozycje znajdują się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz je ponownie lub zamknij to powiadomienie.',
-      one:
-          '1 pobrana pozycja znajduje się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz ją ponownie lub zamknij to powiadomienie.',
+      one: '1 pobrana pozycja znajduje się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz ją ponownie lub zamknij to powiadomienie.',
     );
     return '$_temp0';
   }
@@ -16182,4 +16182,16 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get chooseAuthor => 'Choose an author';
+
+  @override
+  String get loadingAuthors => 'Loading authors...';
+
+  @override
+  String get authorLookupFailed => 'Couldn\'t load author details';
+
+  @override
+  String get authorLookupNone => 'No author details for this book';
 }

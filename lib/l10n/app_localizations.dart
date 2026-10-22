@@ -26782,6 +26782,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 added to upcoming releases} other{{count} added to upcoming releases}}'**
   String audibleSeriesBulkAdded(int count);
+
+  /// No description provided for @chooseAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an author'**
+  String get chooseAuthor;
+
+  /// No description provided for @loadingAuthors.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading authors...'**
+  String get loadingAuthors;
+
+  /// No description provided for @authorLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load author details'**
+  String get authorLookupFailed;
+
+  /// No description provided for @authorLookupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No author details for this book'**
+  String get authorLookupNone;
 }
 
 class _AppLocalizationsDelegate
