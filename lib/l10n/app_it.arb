@@ -81,7 +81,7 @@
   "loginApiKey": "API Key",
   "loginApiKeyDescription": "Usa una chiave API generata dall'amministratore invece di username/password. Utile quando l'aggiornamento del token fallisce per il tuo account.",
   "loginWaitingForSso": "In attesa dell'SSO...",
-  "loginRedirectUri": "URI di reindirizzamento: absorb://oauth",
+  "loginRedirectUri": "URI di reindirizzamento: {redirectUri}",
   "loginOrSignInManually": "o accedi manualmente",
   "loginUsername": "Nome utente",
   "loginUsernameRequired": "Inserisci il tuo nome utente",

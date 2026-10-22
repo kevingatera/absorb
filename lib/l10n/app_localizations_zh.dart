@@ -236,7 +236,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginWaitingForSso => '正在等待单点登录(SSO)...';
 
   @override
-  String get loginRedirectUri => '重定向 URI: audiobookshelf://oauth';
+  String loginRedirectUri(String redirectUri) {
+    return '重定向 URI: $redirectUri';
+  }
 
   @override
   String get loginOrSignInManually => '或手动登录';
@@ -10266,14 +10268,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authSetRedirectUris => '允许的移动端重定向 URI';
 
   @override
-  String get authSetRedirectUrisInfo =>
-      '登录后，应用只能返回到这些地址。Absorb 使用 absorb://oauth。如果唯一的条目是星号 (*)，则允许任何地址。';
+  String authSetRedirectUrisInfo(String redirectUri) {
+    return '登录后，应用只能返回到这些地址。Absorb 使用 absorb://oauth。如果唯一的条目是星号 (*)，则允许任何地址。';
+  }
 
   @override
   String get authSetAddRedirectUri => '添加 URI';
 
   @override
-  String get authSetAddAbsorbRedirect => '添加 absorb://oauth';
+  String authSetAddAbsorbRedirect(String redirectUri) {
+    return '添加 absorb://oauth';
+  }
 
   @override
   String get authSetSubfolder => '重定向 URL 的子文件夹';
