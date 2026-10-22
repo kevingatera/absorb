@@ -7837,5 +7837,9 @@
   "appColorMine": "My color",
   "appColorSoftCoverDescription": "Follows the cover of the playing book, toned down",
   "appColorTrueCoverDescription": "Follows the cover of the playing book, close to its real color",
-  "appColorMineDescription": "One color you pick, whatever is playing"
+  "appColorMineDescription": "One color you pick, whatever is playing",
+  "chooseAuthor": "Choose an author",
+  "loadingAuthors": "Loading authors...",
+  "authorLookupFailed": "Couldn't load author details",
+  "authorLookupNone": "No author details for this book"
 }
