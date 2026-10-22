@@ -243,9 +243,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get loginWaitingForSso => 'Aguardando SSO...';
 
   @override
-  String loginRedirectUri(String redirectUri) {
-    return 'Redirect URI: $redirectUri';
-  }
+  String get loginRedirectUri => 'Redirect URI: absorb://oauth';
 
   @override
   String get loginOrSignInManually => 'ou entre manualmente';
@@ -10780,17 +10778,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authSetRedirectUris => 'Allowed mobile redirect URIs';
 
   @override
-  String authSetRedirectUrisInfo(String redirectUri) {
-    return 'Apps can only return to these addresses after sign-in. Absorb uses $redirectUri. An asterisk (*) as the only entry allows any address.';
-  }
+  String get authSetRedirectUrisInfo =>
+      'Apps can only return to these addresses after sign-in. Absorb uses absorb://oauth. An asterisk (*) as the only entry allows any address.';
 
   @override
   String get authSetAddRedirectUri => 'Add URI';
 
   @override
-  String authSetAddAbsorbRedirect(String redirectUri) {
-    return 'Add $redirectUri';
-  }
+  String get authSetAddAbsorbRedirect => 'Add absorb://oauth';
 
   @override
   String get authSetSubfolder => 'Subfolder for redirect URLs';
