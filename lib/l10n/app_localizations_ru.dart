@@ -17211,4 +17211,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get widgetColorsNote =>
       'For the Now playing, Adjustable cover and Stats widgets. The Player card widget follows your player card, and Continue uses the book\'s cover.';
+
+  @override
+  String get chooseAuthor => 'Choose an author';
+
+  @override
+  String get loadingAuthors => 'Loading authors...';
+
+  @override
+  String get authorLookupFailed => 'Couldn\'t load author details';
+
+  @override
+  String get authorLookupNone => 'No author details for this book';
 }

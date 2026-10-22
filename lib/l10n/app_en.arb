@@ -8634,5 +8634,9 @@
   "widgetColorsLabel": "Colors",
   "widgetColorsBlack": "Black",
   "widgetColorsSystem": "System colors",
-  "widgetColorsNote": "For the Now playing, Adjustable cover and Stats widgets. The Player card widget follows your player card, and Continue uses the book's cover."
+  "widgetColorsNote": "For the Now playing, Adjustable cover and Stats widgets. The Player card widget follows your player card, and Continue uses the book's cover.",
+  "chooseAuthor": "Choose an author",
+  "loadingAuthors": "Loading authors...",
+  "authorLookupFailed": "Couldn't load author details",
+  "authorLookupNone": "No author details for this book"
 }
