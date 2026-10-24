@@ -1663,8 +1663,8 @@ class _AppShellState extends State<AppShell>
   final GlobalKey _pageStackKey = GlobalKey();
 
   Widget _buildPageStack(BuildContext context) {
-    // The page is drawn once and the picture of it moved and faded, so a
-    // heavy page like the player isn't drawn again on every frame.
+    // Pages stay alive while hidden, so mark them as not ticking.
+    // Widgets read TickerMode to tell whether their tab is on screen.
     return AnimatedBuilder(
       key: _pageStackKey,
       animation: _fadeController,
@@ -1679,8 +1679,10 @@ class _AppShellState extends State<AppShell>
             index: _currentIndex,
             children: List<Widget>.generate(
               _pages.length,
-              (i) => _pages[i] ?? const SizedBox.shrink(),
-            ),
+              (i) => TickerMode(
+                enabled: i == _currentIndex,
+                child: _pages[i] ?? const SizedBox.shrink(),
+              ),
           ),
         ),
       ),
