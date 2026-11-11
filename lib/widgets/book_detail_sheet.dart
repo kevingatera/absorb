@@ -1092,7 +1092,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
         const SizedBox(height: 16),
       ] else if (_coverUrl != null) ...[
         Center(child: GestureDetector(
-          onTap: () => showFullCoverViewer(context, source: CoverImageSource.network(_fullResCoverUrl ?? _coverUrl!, headers: lib.mediaHeaders), title: title),
+          onTap: () => showFullCoverViewer(context, source: CoverImageSource.fromUrl(_fullResCoverUrl ?? _coverUrl!, lib.mediaHeaders), title: title),
           child: Container(
             height: twoColumns ? (_squareCovers ? sideWidth : null) : coverHeight,
             width: twoColumns ? sideWidth : (_squareCovers ? coverHeight : null),
