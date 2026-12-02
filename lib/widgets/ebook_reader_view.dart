@@ -490,7 +490,6 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   // Keep the title and progress bar on screen above the page instead of
   // fading them in over it. The page gets shorter, never covered.
   bool _pinTop = false;
-
   /// The read along player put away as the wave in the corner.
   bool _pillDown = false;
   static const _kPillDown = 'ereader_pill_down';
@@ -509,6 +508,13 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   Offset? _lastTapUpAt;
   DateTime _lastTapUpTime = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _tapWait;
+  // Heights of the top and bottom bars, measured after layout. While they
+  // show, the page is laid out between them rather than under them. The
+  // bottom key sits on the dock (or the TV bar), whichever is built.
+  final _topBarBox = GlobalKey();
+  final _bottomBarBox = GlobalKey();
+  double _topBarHeight = 0;
+  double _bottomBarHeight = 0;
   // What the top bar's progress follows: 'book', 'chapter' or 'both'.
   String _topBarProgress = 'book';
   // Hold the screen on for the whole read, not only while auto scroll or
@@ -8300,7 +8306,15 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     if (AppPlatform.isTv) viewer = ExcludeFocus(child: viewer);
     final frozen = _frozenViewerPadding();
     // With the bar pinned above the page, the bar already clears the cutout.
-    final padding = (_pinTop ? frozen.copyWith(top: 0) : frozen) + EdgeInsets.only(bottom: _pillRoom);
+    var padding = (_pinTop ? frozen.copyWith(top: 0) : frozen) + EdgeInsets.only(bottom: _pillRoom);
+    // Shown bars shorten the page so epub.js lays the text out between them;
+    // the resize keeps the reader's spot. Auto scroll's blind is left alone.
+    if (_showControls && !_autoScroll) {
+      padding = padding.copyWith(
+        top: _pinTop ? 0 : max(padding.top, _topBarHeight),
+        bottom: max(padding.bottom, _bottomBarHeight),
+      );
+    }
     // The curl covers the whole page, margins too; the picture sits where
     // the web view does.
     _curlInset = padding + EdgeInsets.symmetric(horizontal: _marginH.toDouble());
@@ -9136,6 +9150,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           ),
         ),
         Padding(
+          key: _bottomBarBox,
           padding: EdgeInsets.only(top: full ? (sideways ? 12 : 20) : 0),
           child: SafeArea(
             top: false,
@@ -9548,6 +9563,18 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       ModalRoute.of(context);
       WidgetsBinding.instance.addPostFrameCallback((_) => _syncFrameTouch());
     }
+    // The bars stay laid out while faded, so their height is known before
+    // they show.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final top = _topBarBox.currentContext?.size?.height ?? 0;
+      final bottom = _bottomBarBox.currentContext?.size?.height ?? 0;
+      if ((top - _topBarHeight).abs() < 1 && (bottom - _bottomBarHeight).abs() < 1) return;
+      setState(() {
+        _topBarHeight = top;
+        _bottomBarHeight = bottom;
+      });
+    });
 
     // Hold the heavy WebView until the open animation finishes — mounting it
     // mid-transition (e.g. for an already-cached book) stutters the slide-in.
@@ -9828,7 +9855,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 excluding: AppPlatform.isTv && !_showControls,
                 // Solid behind everything in the bar, so the page never shows
                 // through its text; the fade into the page comes after it.
+                // The key measures the whole overlay, fade included, so the
+                // layout padding clears it all.
                 child: Column(
+                  key: _topBarBox,
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -9869,7 +9899,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                       ),
                     ),
                   ],
-                )),
+                ),
+                ),
               ),
             ),
 
@@ -9891,6 +9922,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 node: _controlsScope,
                 onKeyEvent: AppPlatform.isTv ? _controlsKey : null,
                 child: _controlsTouchGuard(Container(
+                  key: _bottomBarBox,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,
