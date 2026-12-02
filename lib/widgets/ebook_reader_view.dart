@@ -7115,6 +7115,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     }
     debugPrint('[ReadAlong] "$head" not on the rendered pages '
         '(${watch.elapsedMilliseconds}ms, exact=$exact)');
+    // The last sentence stays lit but is no longer followed. Followed, its
+    // words sat a page back once the next chapter showed, read as the voice
+    // being behind, and turned the page back and forth.
+    _readAlongPageWords = 0;
     // Not in the rendered pages: an exact line can be found globally (chapter
     // crossings land here); a whisper line just waits for the next one.
     if (!exact) return;
@@ -8858,6 +8862,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 final landed = _curlLanded;
                 if (landed != null && !landed.isCompleted) landed.complete(true);
                 _readAlongTurnPending = null;
+                // A line that missed gets another look once the page moves:
+                // stepping into the next chapter renders the sentence that
+                // wasn't on the pages before.
+                if (_readAlongPageWords == 0 && !_readAlongLocating) {
+                  _readAlongLineStart = null;
+                }
                 // Ignore relocations while backgrounded: the recents/resize
                 // re-paginate fires a stray one that would save the wrong page.
                 // Note it so the resume path knows the page needs restoring.
