@@ -532,7 +532,10 @@ const String _body = r'''
             while (j2 < raw.length && '"\'”’)]'.indexOf(raw[j2]) !== -1) j2++;
             sEnd = j2; break;
           }
-          if (raw[f] === '\n') { sEnd = f; break; }
+          // A heading has no terminator, so a line heard across it ("21
+          // Heavy Weaponry Naked in...") runs into the first sentence. Only
+          // stop at a block edge past the match, or the heading alone lit.
+          if (raw[f] === '\n' && f >= reEnd) { sEnd = f; break; }
         }
         if (sEnd <= sStart) sEnd = reEnd;
         // Every word of the sentence gets a span; the needle's words are the
