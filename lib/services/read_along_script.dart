@@ -46,7 +46,11 @@ String readAlongBootstrap(int argb,
 const String _body = r'''
   RA.cur = null;
   RA.SPACER = 'absorb-sp';
-  ePub.CFI.defaultIgnoreClass = RA.SPACER;
+  // Spacers and lit-word spans both carry this, so CFIs made while they are
+  // in the page read as if they were not: a page turn or a reflow during
+  // read along can't save a place inside a span that is about to go.
+  RA.TEMP = 'absorb-tmp';
+  ePub.CFI.defaultIgnoreClass = RA.TEMP;
 
   // Block elements: a sentence never runs past one of these, so a scene
   // divider or a heading between two sentences can't glue them together.
@@ -270,7 +274,7 @@ const String _body = r'''
       if (local > 0) target = target.splitText(local);
       if (localEnd - local < target.textContent.length) target.splitText(localEnd - local);
       var span = doc.createElement('span');
-      span.className = cls + ' absorb-ra absorb-ra-in';
+      span.className = cls + ' absorb-ra absorb-ra-in ' + RA.TEMP;
       target.parentNode.insertBefore(span, target);
       span.appendChild(target);
       made.push(span);
@@ -594,7 +598,7 @@ const String _body = r'''
     var at = RA.locateOffset(map, a);
     if (!at) return null;
     var sp = doc.createElement('span');
-    sp.className = RA.SPACER;
+    sp.className = RA.SPACER + ' ' + RA.TEMP;
     sp.setAttribute('aria-hidden', 'true');
     sp.setAttribute('style', 'display: block !important; height: 0 !important;' +
       ' margin: 0 !important; padding: 0 !important; border: 0 !important;' +
@@ -640,7 +644,8 @@ const String _body = r'''
     var map = RA.nodeMap(doc), units = RA.units(map.raw);
     for (var k = 0; k < units.length; k++) {
       var m = RA.measure(doc, map, units[k], step);
-      if (!m || m.last !== m.first + 1) continue;
+      // Right to left, the next column is the one before.
+      if (!m || Math.abs(m.last - m.first) !== 1) continue;
       // A heading has no full stop and read along lights it with the
       // sentence after it, so it goes along when both fit on one page.
       var from = k, fromTop = m.top;
