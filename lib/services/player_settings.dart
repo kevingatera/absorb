@@ -392,6 +392,11 @@ class PlayerSettings {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('readAlongAsReading', value);
   }
+  /// Read along in page mode starts a sentence on the next page rather than
+  /// letting it run over the page edge.
+  static Future<bool> getReadAlongWholeSentences() => _get('readAlongWholeSentences', true);
+  static Future<void> setReadAlongWholeSentences(bool value) =>
+      _set('readAlongWholeSentences', value);
 
   /// How far ahead of your ears the playhead runs, in milliseconds, so the
   /// transcript can be held back to match. Bluetooth adds a couple of hundred

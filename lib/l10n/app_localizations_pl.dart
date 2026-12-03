@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -4588,7 +4587,8 @@ class AppLocalizationsPl extends AppLocalizations {
           '$count pobranych pozycji znajduje się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz je ponownie lub zamknij to powiadomienie.',
       few:
           '$count pobrane pozycje znajdują się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz je ponownie lub zamknij to powiadomienie.',
-      one: '1 pobrana pozycja znajduje się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz ją ponownie lub zamknij to powiadomienie.',
+      one:
+          '1 pobrana pozycja znajduje się w starym folderze niestandardowym, którego nie można już otworzyć. Pobierz ją ponownie lub zamknij to powiadomienie.',
     );
     return '$_temp0';
   }
@@ -12876,6 +12876,13 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get readAlongAsReadingHint =>
       'Gdy to jest wyłączone, w statystykach liczy się jako czas słuchania.';
+
+  @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
 
   @override
   String get readAlongColor => 'Kolor czytania razem';
