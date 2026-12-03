@@ -468,6 +468,20 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   final _bottomBarBox = GlobalKey();
   double _topBarHeight = 0;
   double _bottomBarHeight = 0;
+  // Whether the page is laid out between the bars. It follows _showControls
+  // a moment late: the page is pictured first, and the picture covers it
+  // while epub.js lays the pages out again, then fades into the new layout.
+  bool _barsInLayout = false;
+  bool _barsMoving = false;
+  ui.Image? _barsCover;
+  // No picture in time: the page fades to its background instead.
+  bool _barsCoverPlain = false;
+  EdgeInsets _barsCoverInset = EdgeInsets.zero;
+  // The cover spans the page before and after, or a page growing past the
+  // picture shows its new layout around it while that is still building.
+  EdgeInsets _barsCoverSpan = EdgeInsets.zero;
+  bool _barsCoverOn = false;
+  Completer<void>? _resizeDone;
   // What the top bar's progress follows: 'book', 'chapter' or 'both'.
   String _topBarProgress = 'book';
   // Hold the screen on for the whole read, not only while auto scroll or
@@ -2164,6 +2178,14 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   void _setupTapHandler() {
     // A mouse wheel moves the page in scroll mode without any touch, so it
     // has to count as the reader moving, or read along pulls the page back.
+    // epub.js has laid the pages out again after a resize and painted them.
+    _epubController?.webViewController?.addJavaScriptHandler(
+      handlerName: 'absorbResizeDone',
+      callback: (args) {
+        final done = _resizeDone;
+        if (done != null && !done.isCompleted) done.complete();
+      },
+    );
     _epubController?.webViewController?.addJavaScriptHandler(
       handlerName: 'absorbReaderWheel',
       callback: (args) {
@@ -7893,19 +7915,111 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     return _viewerPadding!;
   }
 
-  Widget _buildViewerArea(Widget viewer) {
-    if (AppPlatform.isTv) viewer = ExcludeFocus(child: viewer);
+  EdgeInsets _viewerPaddingWith({required bool bars}) {
     final frozen = _frozenViewerPadding();
     // With the bar pinned above the page, the bar already clears the cutout.
     var padding = _pinTop ? frozen.copyWith(top: 0) : frozen;
     // Shown bars shorten the page so epub.js lays the text out between them;
     // the resize keeps the reader's spot. Auto scroll's blind is left alone.
-    if (_showControls && !_autoScroll) {
+    if (bars && !_autoScroll) {
       padding = padding.copyWith(
         top: _pinTop ? 0 : max(padding.top, _topBarHeight),
         bottom: max(padding.bottom, _bottomBarHeight),
       );
     }
+    return padding;
+  }
+
+  bool get _barsWanted => _showControls && !_autoScroll;
+
+  /// Moves the page's layout to where the bars now are, once they change.
+  void _syncBarsLayout() {
+    if (_barsMoving || _barsInLayout == _barsWanted) return;
+    // Nothing on screen to keep steady: straight to the new layout.
+    if (_autoScroll || _sentenceMode || _currentCfi == null ||
+        _epubController?.webViewController == null) {
+      setState(() => _barsInLayout = _barsWanted);
+      return;
+    }
+    unawaited(_moveBarsLayout());
+  }
+
+  /// The bars fade in or out at once, but the page keeps its layout until it
+  /// has been pictured. Laid out again, epub.js rebuilds every page: the
+  /// picture hides the old text jumping and the blank page, and the page
+  /// keeps the words it starts with, so the fade into the new layout is small.
+  Future<void> _moveBarsLayout() async {
+    _barsMoving = true;
+    try {
+      while (mounted && _barsInLayout != _barsWanted) {
+        final want = _barsWanted;
+        final from = _viewerPaddingWith(bars: _barsInLayout);
+        final to = _viewerPaddingWith(bars: want);
+        final taller = from.vertical - to.vertical;
+        if (taller.abs() < 1 || _autoScroll || _sentenceMode) {
+          setState(() => _barsInLayout = want);
+          break;
+        }
+        final inset = _curlInset;
+        final margin = EdgeInsets.symmetric(horizontal: _marginH.toDouble());
+        final next = to + margin;
+        final span = EdgeInsets.fromLTRB(min(inset.left, next.left), min(inset.top, next.top),
+            min(inset.right, next.right), min(inset.bottom, next.bottom));
+        // A slow picture would hold the old layout under the bars too long.
+        final shot = await _pictureOfPage()
+            .timeout(const Duration(milliseconds: 250), onTimeout: () => null);
+        if (!mounted) return;
+        // Toggled back while the page was pictured.
+        if (_barsWanted != want) continue;
+        if (shot == null) {
+          setState(() {
+            _barsCoverPlain = true;
+            _barsCoverInset = inset;
+            _barsCoverSpan = span;
+            _barsCoverOn = false;
+          });
+          await WidgetsBinding.instance.endOfFrame;
+          if (!mounted) return;
+          setState(() => _barsCoverOn = true);
+          await Future.delayed(_barsCoverFade);
+          if (!mounted) return;
+        }
+        if (!_scroll) {
+          try {
+            await _epubController?.webViewController?.evaluateJavascript(
+                source: 'window.__absorbPrepareResize && __absorbPrepareResize(${taller.toStringAsFixed(1)})');
+          } catch (_) {}
+          if (!mounted) return;
+        }
+        final done = _resizeDone = Completer<void>();
+        setState(() {
+          _barsCover = shot;
+          _barsCoverInset = inset;
+          _barsCoverSpan = span;
+          _barsCoverOn = true;
+          _barsInLayout = want;
+        });
+        await done.future.timeout(const Duration(milliseconds: 1200), onTimeout: () {});
+        if (!mounted) return;
+        setState(() => _barsCoverOn = false);
+        await Future.delayed(_barsCoverFade + const Duration(milliseconds: 20));
+        if (!mounted) return;
+        setState(() {
+          _barsCover = null;
+          _barsCoverPlain = false;
+        });
+      }
+    } finally {
+      _barsMoving = false;
+    }
+  }
+
+  Duration get _barsCoverFade =>
+      PlayerSettings.einkMode ? Duration.zero : const Duration(milliseconds: 160);
+
+  Widget _buildViewerArea(Widget viewer) {
+    if (AppPlatform.isTv) viewer = ExcludeFocus(child: viewer);
+    final padding = _viewerPaddingWith(bars: _barsInLayout);
     // The curl covers the whole page, margins too; the picture sits where
     // the web view does.
     _curlInset = padding + EdgeInsets.symmetric(horizontal: _marginH.toDouble());
@@ -7951,6 +8065,32 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             ),
           ),
         ),
+        if (_barsCover != null || _barsCoverPlain)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _barsCoverOn ? 1 : 0,
+                duration: _barsCoverFade,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Padding(
+                        padding: _barsCoverSpan,
+                        child: ColoredBox(color: _resolvePalette(context).bgColor),
+                      ),
+                    ),
+                    if (_barsCover != null)
+                      Positioned.fill(
+                        child: Padding(
+                          padding: _barsCoverInset,
+                          child: RawImage(image: _barsCover, fit: BoxFit.fill),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         Positioned.fill(
           child: PageCurlLayer(
             controller: _curl,
@@ -8709,11 +8849,13 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       if (!mounted) return;
       final top = _topBarBox.currentContext?.size?.height ?? 0;
       final bottom = _bottomBarBox.currentContext?.size?.height ?? 0;
-      if ((top - _topBarHeight).abs() < 1 && (bottom - _bottomBarHeight).abs() < 1) return;
-      setState(() {
-        _topBarHeight = top;
-        _bottomBarHeight = bottom;
-      });
+      if ((top - _topBarHeight).abs() >= 1 || (bottom - _bottomBarHeight).abs() >= 1) {
+        setState(() {
+          _topBarHeight = top;
+          _bottomBarHeight = bottom;
+        });
+      }
+      _syncBarsLayout();
     });
 
     // Hold the heavy WebView until the open animation finishes — mounting it
