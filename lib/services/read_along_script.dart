@@ -289,9 +289,9 @@ const String _body = r'''
     return out;
   };
 
-  /// A CFI for the DOM as it is right now, spans included. It is only ever
-  /// handed straight back to rendition.display(), which resolves it against
-  /// the same DOM, so the spans being in the path is what makes it right.
+  /// A CFI for the lit sentence. It is only ever handed straight back to
+  /// rendition.display(); both skip the spans, so it reads the same with
+  /// them in or out.
   RA.cfiFor = function(c, firstEl, lastEl) {
     try {
       var r = firstEl.ownerDocument.createRange();
@@ -414,6 +414,30 @@ const String _body = r'''
     if (!st || !st.shown || !st.cfi) return '';
     var flow = (rendition.settings && rendition.settings.flow) || '';
     return flow.indexOf('scrolled') === -1 ? st.cfi : '';
+  };
+
+  // Before the page is made [delta] px taller (negative: shorter) with its
+  // first line kept: the lit sentence's CFI when its lines on this page
+  // would no longer fit, so the page starts with it instead. '' when they
+  // fit, or nothing lit is on screen.
+  RA.fitCfi = function(delta) {
+    var st = RA.cur;
+    if (!st || !st.shown || !st.cfi || delta >= 0) return '';
+    var doc = st.doc, body = doc.body, bottom = -Infinity;
+    for (var a = 0; a < st.spans.length; a++) {
+      for (var b = 0; b < st.spans[a].length; b++) {
+        var rects = st.spans[a][b].getClientRects();
+        for (var k = 0; k < rects.length; k++) {
+          if (rects[k].height <= 0 || !RA.visibleRect(doc, rects[k]).v) continue;
+          bottom = Math.max(bottom, rects[k].bottom);
+        }
+      }
+    }
+    if (bottom === -Infinity) return '';
+    var cs = doc.defaultView.getComputedStyle(body);
+    var top = body.getBoundingClientRect().top + parseFloat(cs.paddingTop);
+    var room = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + delta;
+    return bottom - top <= room ? '' : st.cfi;
   };
 
   // The resize's own page is in: light the sentence again where it was.
