@@ -1603,8 +1603,9 @@ class EpubCFI {
       var clean = 0, prevText = false;
       for (var i = 0; i < offset && i < anchor.childNodes.length; i++) {
         var child = anchor.childNodes[i];
-        if (child.nodeType === ELEMENT_NODE && child.classList.contains(ignoreClass) && !child.firstChild) continue;
-        var isText = child.nodeType === TEXT_NODE;
+        var ignored = child.nodeType === ELEMENT_NODE && child.classList.contains(ignoreClass);
+        if (ignored && !child.firstChild) continue;
+        var isText = child.nodeType === TEXT_NODE || ignored;
         if (!(isText && prevText)) clean++;
         prevText = isText;
       }
