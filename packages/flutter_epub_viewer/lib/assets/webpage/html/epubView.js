@@ -2150,7 +2150,10 @@ function holdSpotThroughResize(r) {
     // a page turn or a scroll that happened since. Windows fires these.
     var same = size && size.width === lastW && size.height === lastH;
     if (size) { lastW = size.width; lastH = size.height; }
-    var cfi = epubcfi || (same ? this.location.start.cfi : spot) || this.location.start.cfi;
+    // During read along the sentence being read is the spot, so it stays on
+    // the page whatever the new size fits around it.
+    var held = window.__absorbRA && window.__absorbRA.holdCfi ? window.__absorbRA.holdCfi() : "";
+    var cfi = epubcfi || (same ? this.location.start.cfi : held || spot) || this.location.start.cfi;
     if (window.__absorbLogMoves) {
       blindNotify("absorbAutoScrollLog", "resize " + (size ? size.width + "x" + size.height : "?") +
         (same ? " (same size)" : "") + " -> " + cfi);
@@ -3577,6 +3580,7 @@ function setFontSize(fontSize) {
   rendition.themes.fontSize(`${fontSize}px`);
   rendition.reportLocation();
   if (blindRendition) autoScrollResync();
+  if (window.__absorbRA && window.__absorbRA.refresh) window.__absorbRA.refresh();
 }
 
 //get current page text
@@ -3635,6 +3639,8 @@ function updateTheme(backgroundColor, foregroundColor, customCss) {
     rendition.themes.register("user-theme", rules);
     rendition.themes.select("user-theme");
   }
+  // Read along's sentence spacers follow the text to its new place.
+  if (window.__absorbRA && window.__absorbRA.refresh) window.__absorbRA.refresh();
 }
 
 // Shared by the live rendition and the auto-scroll blind. The blind used to

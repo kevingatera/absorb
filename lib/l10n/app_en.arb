@@ -6488,6 +6488,8 @@
   "readAlongStyleHint": "Classic colors the words as they are read. Disappearing Ink writes them onto the page as they are read and fades them out behind",
   "readAlongStyleClassic": "Classic",
   "readAlongStyleInk": "Disappearing Ink",
+  "readAlongWholeSentences": "Keep each sentence on one page",
+  "readAlongWholeSentencesHint": "In page mode, a sentence that would run over the page edge starts the next page.",
   "readAlongColor": "Read along color",
   "readAlongLost": "Can't find the narration on the page",
   "@readAlongLost": {
