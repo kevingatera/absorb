@@ -1081,6 +1081,7 @@ class EpubCFI {
     } else if (typeof base === "object" && base.steps) {
       this.base = base;
     }
+    ignoreClass = ignoreClass || EpubCFI.defaultIgnoreClass;
     type = this.checkType(cfiFrom);
     if (type === "string") {
       this.str = cfiFrom;
@@ -1475,6 +1476,8 @@ class EpubCFI {
       // Tell pathTo if / what to ignore
       needsIgnoring = start.ownerDocument.querySelector("." + ignoreClass) != null;
     }
+    // Absorb patch: with nothing to ignore in the page, the plain path is used.
+    if (!needsIgnoring) ignoreClass = null;
     if (typeof base === "string") {
       cfi.base = this.parseComponent(base);
       cfi.spinePos = cfi.base.steps[1].index;
@@ -1552,6 +1555,7 @@ class EpubCFI {
     } else if (typeof base === "object") {
       cfi.base = base;
     }
+    if (ignoreClass && !anchor.ownerDocument.querySelector("." + ignoreClass)) ignoreClass = null;
     cfi.path = this.pathTo(anchor, null, ignoreClass);
     return cfi;
   }
@@ -1594,7 +1598,17 @@ class EpubCFI {
   }
   patchOffset(anchor, offset, ignoreClass) {
     if (anchor.nodeType != TEXT_NODE) {
-      throw new Error("Anchor must be a text node");
+      // Absorb patch: a boundary between children counts them as if the
+      // empty ignored ones were gone and the text they split were whole.
+      var clean = 0, prevText = false;
+      for (var i = 0; i < offset && i < anchor.childNodes.length; i++) {
+        var child = anchor.childNodes[i];
+        if (child.nodeType === ELEMENT_NODE && child.classList.contains(ignoreClass) && !child.firstChild) continue;
+        var isText = child.nodeType === TEXT_NODE;
+        if (!(isText && prevText)) clean++;
+        prevText = isText;
+      }
+      return clean;
     }
     var curr = anchor;
     var totalOffset = offset;
@@ -1631,6 +1645,9 @@ class EpubCFI {
 
       // Check if needs ignoring
       if (currNodeType === ELEMENT_NODE && children[i].classList.contains(ignoreClass)) {
+        // Absorb patch: an empty one (a sentence spacer) is not there at all,
+        // or a spacer between two elements would count as a text node.
+        if (!children[i].firstChild) continue;
         currNodeType = TEXT_NODE;
       }
       if (i > 0 && currNodeType === TEXT_NODE && prevNodeType === TEXT_NODE) {
@@ -1744,10 +1761,30 @@ class EpubCFI {
           container = doc.getElementById(step.id);
         } else {
           children = container.children || Object(_utils_core__WEBPACK_IMPORTED_MODULE_0__["findChildren"])(container);
+          // Absorb patch: ignored elements were never counted as elements.
+          if (ignoreClass) {
+            children = Array.prototype.filter.call(children, function (child) {
+              return !child.classList.contains(ignoreClass);
+            });
+          }
           container = children[step.index];
         }
       } else if (step.type === "text") {
-        container = this.textNodes(container, ignoreClass)[step.index];
+        if (ignoreClass) {
+          // Absorb patch: text nodes split by an ignored element count as one,
+          // as they did when the CFI was made.
+          var map = this.normalizedMap(container.childNodes, TEXT_NODE, ignoreClass);
+          var found = null;
+          for (let childIndex in map) {
+            if (map[childIndex] === step.index) {
+              found = container.childNodes[childIndex];
+              break;
+            }
+          }
+          container = found;
+        } else {
+          container = this.textNodes(container, ignoreClass)[step.index];
+        }
       }
       if (!container) {
         //Break the for loop as due to incorrect index we can get error if
@@ -1779,21 +1816,25 @@ class EpubCFI {
     var child;
     var len;
     var lastStepIndex = steps[steps.length - 1].index;
+    var group = [];
     for (let childIndex in map) {
-      if (!map.hasOwnProperty(childIndex)) return;
-      if (map[childIndex] === lastStepIndex) {
-        child = children[childIndex];
-        len = child.textContent.length;
-        if (offset > len) {
-          offset = offset - len;
+      if (map[childIndex] === lastStepIndex) group.push(children[childIndex]);
+    }
+    for (var g = 0; g < group.length; g++) {
+      child = group[g];
+      len = child.textContent.length;
+      // Absorb patch: where two pieces meet, the later one. A spacer splits
+      // the text there, and the end of the earlier piece is on the page
+      // before the sentence it pushed.
+      if (offset > len || offset === len && g < group.length - 1) {
+        offset = offset - len;
+      } else {
+        if (child.nodeType === ELEMENT_NODE) {
+          container = child.childNodes[0];
         } else {
-          if (child.nodeType === ELEMENT_NODE) {
-            container = child.childNodes[0];
-          } else {
-            container = child;
-          }
-          break;
+          container = child;
         }
+        break;
       }
     }
     return {
@@ -1809,6 +1850,7 @@ class EpubCFI {
    * @return {Range}
    */
   toRange(_doc, ignoreClass) {
+    ignoreClass = ignoreClass || EpubCFI.defaultIgnoreClass;
     var doc = _doc || document;
     var range;
     var start, end, startContainer, endContainer;
@@ -1833,7 +1875,13 @@ class EpubCFI {
       startSteps = cfi.path.steps;
       startContainer = this.findNode(cfi.path.steps, doc, needsIgnoring ? ignoreClass : null);
     }
-    if (startContainer) {
+    // Absorb patch: an offset into text split by an ignored element is
+    // counted over the whole text, so it is placed piece by piece.
+    var lastStart = startSteps[startSteps.length - 1];
+    if (startContainer && needsIgnoring && start.terminal.offset != null && lastStart && lastStart.type === "text") {
+      missed = this.fixMiss(startSteps, start.terminal.offset, doc, ignoreClass);
+      range.setStart(missed.container, missed.offset);
+    } else if (startContainer) {
       try {
         if (start.terminal.offset != null) {
           range.setStart(startContainer, start.terminal.offset);
@@ -1849,7 +1897,11 @@ class EpubCFI {
       // No start found
       return null;
     }
-    if (endContainer) {
+    var lastEnd = endSteps && endSteps[endSteps.length - 1];
+    if (endContainer && needsIgnoring && end.terminal.offset != null && lastEnd && lastEnd.type === "text") {
+      missed = this.fixMiss(endSteps, end.terminal.offset, doc, ignoreClass);
+      range.setEnd(missed.container, missed.offset);
+    } else if (endContainer) {
       try {
         if (end.terminal.offset != null) {
           range.setEnd(endContainer, end.terminal.offset);
@@ -1906,6 +1958,9 @@ class EpubCFI {
     }
   }
 }
+// Absorb patch: a class every CFI made or resolved without one of its own
+// skips; the reader sets it to its sentence spacers.
+EpubCFI.defaultIgnoreClass = "";
 /* harmony default export */ __webpack_exports__["a"] = (EpubCFI);
 
 /***/ }),
