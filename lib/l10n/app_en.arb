@@ -6647,6 +6647,8 @@
   "readAlongStyleInk": "Disappearing Ink",
   "readAlongAsReading": "Count read along as reading time",
   "readAlongAsReadingHint": "When this is off, it counts as listening time in your stats.",
+  "readAlongWholeSentences": "Keep each sentence on one page",
+  "readAlongWholeSentencesHint": "In page mode, a sentence that would run over the page edge starts the next page.",
   "readAlongColor": "Read along color",
   "readAlongLost": "Can't find the narration on the page",
   "@readAlongLost": {
