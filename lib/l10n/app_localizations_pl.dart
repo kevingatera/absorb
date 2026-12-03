@@ -11771,6 +11771,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get readAlongFollowSentence => 'Zdanie';
 
   @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
+
+  @override
   String get readAlongColor => 'Kolor czytania razem';
 
   @override

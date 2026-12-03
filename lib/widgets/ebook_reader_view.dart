@@ -273,6 +273,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   double _readAlongLineLastWord = 0;
   int _readAlongColor = PlayerSettings.defaultReadAlongColor;
   String _readAlongMode = 'word';
+  bool _readAlongWholeSentences = true;
   // Words in the sentence as the page spells it, and as the transcript line
   // does - the two can differ, so word positions are scaled between them.
   int _readAlongPageWords = 0;
@@ -1178,6 +1179,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     if (mounted) _syncScreenWake();
     _volumeNavMode = await PlayerSettings.getEreaderVolumeNav();
     _volumeNavWhilePlaying = await PlayerSettings.getEreaderVolumeNavWhilePlaying();
+    _readAlongWholeSentences = await PlayerSettings.getReadAlongWholeSentences();
     _translateWith = await PlayerSettings.getEreaderTranslateWith();
     _translators = await TranslateService.available();
     _autoScrollWpm = (await PlayerSettings.getEreaderAutoScrollWpm())
@@ -3616,6 +3618,20 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                     ),
                     const SizedBox(height: 12),
                   ],
+                  if (!_useNarration && !_scroll)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l.readAlongWholeSentences, style: tt.bodyMedium),
+                      subtitle: Text(l.readAlongWholeSentencesHint,
+                          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                      value: _readAlongWholeSentences,
+                      onChanged: (v) {
+                        setSheetState(() {});
+                        setState(() => _readAlongWholeSentences = v);
+                        PlayerSettings.setReadAlongWholeSentences(v);
+                        if (_readAlongOn && !_narrationReadAlong) _applyReadAlongWholeSentences();
+                      },
+                    ),
                   Wrap(spacing: 10, runSpacing: 10, children: [
                     for (final c in PlayerSettings.readAlongPalette)
                       RemoteTap(radius: 999, 
@@ -5859,6 +5875,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     await wc?.evaluateJavascript(source: _readAlongBootstrapSource());
     await wc?.evaluateJavascript(
         source: 'window.__absorbRA && __absorbRA.start()');
+    await _applyReadAlongWholeSentences();
     // The first anchor may be behind the page you left the reader on.
     _readAlongAllowBack = true;
     _readAlongLastMatch = DateTime.now();
@@ -5872,6 +5889,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongTimer = Timer.periodic(
         const Duration(milliseconds: 100), (_) => _readAlongTick());
     debugPrint('[ReadAlong] enabled for ${widget.itemId}');
+  }
+
+  Future<void> _applyReadAlongWholeSentences() async {
+    final on = _readAlongWholeSentences && !_scroll;
+    await _epubController?.webViewController?.evaluateJavascript(
+        source: 'window.__absorbRA && __absorbRA.setPages($on)');
   }
 
   // Word by word repaints the page several times a second; on e-ink every
@@ -6681,6 +6704,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       } catch (_) {}
     }
     final head = needle.length > 50 ? '${needle.substring(0, 50)}...' : needle;
+    // The pages are being laid out again after a resize: look next tick.
+    if (d != null && d['wait'] == true) {
+      _readAlongLineStart = null;
+      return;
+    }
     if (d != null && d['found'] == true) {
       _readAlongMissSince = null;
       _readAlongStepped = false;
@@ -6722,6 +6750,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     }
     debugPrint('[ReadAlong] "$head" not on the rendered pages '
         '(${watch.elapsedMilliseconds}ms, exact=$exact)');
+    // The last sentence stays lit but is no longer followed. Followed, its
+    // words sat a page back once the next chapter showed, read as the voice
+    // being behind, and turned the page back and forth.
+    _readAlongPageWords = 0;
     // Not in the rendered pages: an exact line can be found globally (chapter
     // crossings land here); a whisper line just waits for the next one.
     if (!exact) return;
@@ -8430,6 +8462,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 final landed = _curlLanded;
                 if (landed != null && !landed.isCompleted) landed.complete(true);
                 _readAlongTurnPending = null;
+                // A line that missed gets another look once the page moves:
+                // stepping into the next chapter renders the sentence that
+                // wasn't on the pages before.
+                if (_readAlongPageWords == 0 && !_readAlongLocating) {
+                  _readAlongLineStart = null;
+                }
                 // Ignore relocations while backgrounded: the recents/resize
                 // re-paginate fires a stray one that would save the wrong page.
                 // Note it so the resume path knows the page needs restoring.

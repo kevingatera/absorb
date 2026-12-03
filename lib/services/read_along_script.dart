@@ -7,6 +7,12 @@
 /// word to word and fades in on a new sentence through ordinary CSS
 /// transitions instead of repainting. The spans are unwrapped again when the
 /// sentence moves on, so the page ends up exactly as it started.
+///
+/// In paged flow it can also keep every sentence on one page: a sentence
+/// that would run from one page onto the next starts the next page instead.
+/// That is an empty spacer forcing a column break before it, and epub.js
+/// skips spacers in every CFI it makes or resolves, so saved places,
+/// progress and highlights read the same with or without them.
 library;
 
 /// Six-digit hex for an ARGB value, for CSS.
@@ -30,6 +36,12 @@ String readAlongBootstrap(int argb,
 
 const String _body = r'''
   RA.cur = null;
+  RA.SPACER = 'absorb-sp';
+  // Spacers and lit-word spans both carry this, so CFIs made while they are
+  // in the page read as if they were not: a page turn or a reflow during
+  // read along can't save a place inside a span that is about to go.
+  RA.TEMP = 'absorb-tmp';
+  ePub.CFI.defaultIgnoreClass = RA.TEMP;
 
   // Block elements: a sentence never runs past one of these, so a scene
   // divider or a heading between two sentences can't glue them together.
@@ -189,7 +201,7 @@ const String _body = r'''
       if (local > 0) target = target.splitText(local);
       if (localEnd - local < target.textContent.length) target.splitText(localEnd - local);
       var span = doc.createElement('span');
-      span.className = cls + ' absorb-ra absorb-ra-in';
+      span.className = cls + ' absorb-ra absorb-ra-in ' + RA.TEMP;
       target.parentNode.insertBefore(span, target);
       span.appendChild(target);
       made.push(span);
@@ -293,7 +305,8 @@ const String _body = r'''
   // section) and the caller should locate the sentence again. visible:false
   // means this word is on another page, dir says which way.
   RA.word = function(i) {
-    if (!RA.cur) return JSON.stringify({ held: false });
+    if (!RA.cur) return RA.lost();
+    RA.refresh();
     if (RA.cur.painted !== i) {
       RA.cur.painted = i;
       RA.paint(i);
@@ -306,6 +319,7 @@ const String _body = r'''
       if (group && group.length) {
         if (!group[0].isConnected) return JSON.stringify({ held: false });
         var vis = RA.visibleEl(group[0]);
+        st.shown = vis.v;
         out.visible = vis.v;
         out.dir = vis.dir;
         out.seen = true;
@@ -320,7 +334,8 @@ const String _body = r'''
   // sentence lights the whole sentence, but the page still has to turn when
   // the words being heard have run onto the next one.
   RA.heard = function(i) {
-    if (!RA.cur) return JSON.stringify({ held: false });
+    if (!RA.cur) return RA.lost();
+    RA.refresh();
     var out = { held: true, visible: true, dir: 0 };
     try {
       var st = RA.cur;
@@ -335,6 +350,7 @@ const String _body = r'''
       var r = RA.rangeInSpans(st.doc, flat, ranges[k][0] - st.sStart, ranges[k][1] - st.sStart);
       if (!r) return JSON.stringify(out);
       var vis = RA.visibleRect(st.doc, r.getBoundingClientRect());
+      st.shown = vis.v;
       out.visible = vis.v;
       out.dir = vis.dir;
       out.seen = true;
@@ -380,6 +396,300 @@ const String _body = r'''
     var cs = RA.docs();
     for (var i = 0; i < cs.length; i++) RA.clearDoc(cs[i].document);
     RA.cur = null;
+    RA.held = null;
+  };
+
+  // While a resize lays the pages out again, the lit sentence's page is
+  // gone and comes back in a moment. Until then it counts as held and on
+  // screen, so the reader neither looks for it nor turns the page.
+  RA.lost = function() {
+    return JSON.stringify(RA.settling && RA.held ? { held: true, visible: true, dir: 0 } : { held: false });
+  };
+
+  // Where a resize should put the reader back: the lit sentence, when it
+  // was on screen. Made before its spans went in, so it reads the same in
+  // the fresh page the resize builds.
+  RA.holdCfi = function() {
+    var st = RA.cur || RA.held;
+    if (!st || !st.shown || !st.cfi) return '';
+    var flow = (rendition.settings && rendition.settings.flow) || '';
+    return flow.indexOf('scrolled') === -1 ? st.cfi : '';
+  };
+
+  // The resize's own page is in: light the sentence again where it was.
+  RA.settled = function() {
+    clearTimeout(RA.settleTimer);
+    RA.settling = false;
+    var st = RA.held;
+    RA.held = null;
+    if (!st) return;
+    var c = RA.docFor(st.si);
+    if (!c) return;
+    var spans = RA.light(c, st);
+    RA.cur.shown = st.shown;
+    RA.paint(st.painted);
+    RA.cur.painted = st.painted;
+    for (var a = 0; a < spans.length; a++) {
+      for (var b = 0; b < spans[a].length; b++) spans[a][b].classList.remove('absorb-ra-in');
+    }
+  };
+
+  RA.docFor = function(si) {
+    var cs = RA.docs();
+    for (var i = 0; i < cs.length; i++) if (cs[i].sectionIndex === si) return cs[i];
+    return null;
+  };
+
+  // Wraps the sentence [st] describes in [c]'s page and makes it RA.cur.
+  RA.light = function(c, st) {
+    var doc = c.document, map = RA.nodeMap(doc), spans = [];
+    if (st.wordMode) {
+      for (var wk = st.words.length - 1; wk >= 0; wk--) {
+        spans[wk] = RA.wrap(doc, map, st.words[wk][0], st.words[wk][1], 'absorb-ra-w');
+      }
+    } else {
+      spans = [RA.wrap(doc, map, st.sStart, st.sEnd, 'absorb-ra-s')];
+    }
+    RA.cur = { doc: doc, contents: c, si: c.sectionIndex, sStart: st.sStart, sEnd: st.sEnd,
+               words: st.words, first: st.first, spans: spans, painted: -2,
+               wordMode: st.wordMode, wordRanges: st.wordRanges, wordFirst: st.wordFirst,
+               cfi: st.cfi, shown: false };
+    return spans;
+  };
+
+  // The sentences of a page as read along lights them: from one full stop or
+  // paragraph edge to the next. term is false for a block that ends without
+  // one, a heading.
+  RA.units = function(raw) {
+    var units = [], s = -1;
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw[i];
+      if (ch === '\n') {
+        if (s >= 0) {
+          var e = i;
+          while (e > s && /\s/.test(raw[e - 1])) e--;
+          units.push({ a: s, b: e, term: false });
+        }
+        s = -1;
+        continue;
+      }
+      if (s < 0) {
+        if (/\s/.test(ch)) continue;
+        s = i;
+      }
+      if (RA.isTerm(raw, i)) {
+        var j = i + 1;
+        while (j < raw.length && '"\'”’)]'.indexOf(raw[j]) !== -1) j++;
+        units.push({ a: s, b: j, term: true });
+        s = -1;
+        i = j - 1;
+      }
+    }
+    if (s >= 0) units.push({ a: s, b: raw.length, term: false });
+    return units;
+  };
+
+  // Which columns [u] starts and ends in, and how high it reaches in each.
+  RA.measure = function(doc, map, u, step) {
+    var r = RA.range(doc, map, u.a, u.b);
+    if (!r) return null;
+    var rects = r.getClientRects(), first = null, last = null;
+    for (var i = 0; i < rects.length; i++) {
+      if (rects[i].width <= 0 || rects[i].height <= 0) continue;
+      if (!first) first = rects[i];
+      last = rects[i];
+    }
+    if (!first) return null;
+    return { first: Math.floor((first.left + first.right) / 2 / step),
+             last: Math.floor((last.left + last.right) / 2 / step),
+             top: first.top, bottom: last.bottom };
+  };
+
+  RA.insertSpacer = function(doc, map, a) {
+    var at = RA.locateOffset(map, a);
+    if (!at) return null;
+    var sp = doc.createElement('span');
+    sp.className = RA.SPACER + ' ' + RA.TEMP;
+    sp.setAttribute('aria-hidden', 'true');
+    sp.setAttribute('style', 'display: block !important; height: 0 !important;' +
+      ' margin: 0 !important; padding: 0 !important; border: 0 !important;' +
+      ' -webkit-column-break-before: always; break-before: column !important;');
+    var before = at.node;
+    // At the start of a paragraph the whole paragraph moves, so it keeps its
+    // indent and spacing.
+    var block = at.node.parentElement && at.node.parentElement.closest('p,div,h1,h2,h3,h4,h5,h6,blockquote');
+    var lead = null;
+    if (block) {
+      lead = doc.createRange();
+      lead.setStart(block, 0);
+      lead.setEnd(at.node, at.offset);
+    }
+    if (lead && !/\S/.test(lead.toString())) before = block;
+    else if (at.offset > 0) before = at.node.splitText(at.offset);
+    before.parentNode.insertBefore(sp, before);
+    return sp;
+  };
+
+  RA.unspace = function(doc) {
+    var els = doc.querySelectorAll('.' + RA.SPACER), parents = [];
+    for (var i = 0; i < els.length; i++) {
+      var p = els[i].parentNode;
+      p.removeChild(els[i]);
+      if (parents.indexOf(p) === -1) parents.push(p);
+    }
+    for (var k = 0; k < parents.length; k++) parents[k].normalize();
+  };
+
+  // Push every sentence that runs from one column onto the next to the start
+  // of the next one. Columns go in order, since each push moves everything
+  // after it. Each column is a page, so a two-page spread works the same.
+  RA.space = function(c) {
+    var doc = c.document, body = doc && doc.body;
+    if (!body) return;
+    var step = rendition.manager.layout.pageWidth;
+    var cs = doc.defaultView.getComputedStyle(body);
+    var box = body.getBoundingClientRect();
+    var top = box.top + parseFloat(cs.paddingTop);
+    var bottom = box.top + body.clientHeight - parseFloat(cs.paddingBottom);
+    var room = bottom - top;
+    var map = RA.nodeMap(doc), units = RA.units(map.raw);
+    for (var k = 0; k < units.length; k++) {
+      var m = RA.measure(doc, map, units[k], step);
+      // Right to left, the next column is the one before.
+      if (!m || Math.abs(m.last - m.first) !== 1) continue;
+      // A heading has no full stop and read along lights it with the
+      // sentence after it, so it goes along when both fit on one page.
+      var from = k, fromTop = m.top;
+      for (var g = k - 1; g >= 0 && g >= k - 2 && !units[g].term; g--) {
+        var mg = RA.measure(doc, map, units[g], step);
+        if (!mg || mg.first !== m.first) break;
+        from = g;
+        fromTop = mg.top;
+      }
+      if (bottom - fromTop + m.bottom - top > room) {
+        from = k;
+        fromTop = m.top;
+      }
+      // Taller than a page: it splits wherever it goes.
+      if (bottom - fromTop + m.bottom - top > room) continue;
+      var sp = RA.insertSpacer(doc, map, units[from].a);
+      if (!sp) continue;
+      map = RA.nodeMap(doc);
+      var moved = RA.measure(doc, map, units[k], step);
+      if (!moved || moved.first !== moved.last) {
+        var p = sp.parentNode;
+        p.removeChild(sp);
+        p.normalize();
+        map = RA.nodeMap(doc);
+      }
+    }
+  };
+
+  // What the spacers were laid out for. Anything here changing moves the
+  // text, and the spacers with it.
+  RA.sig = function(c) {
+    var doc = c.document, win = doc.defaultView, layout = rendition.manager.layout;
+    var b = win.getComputedStyle(doc.body), p = doc.querySelector('p');
+    var ps = p ? win.getComputedStyle(p) : {};
+    return [layout.pageWidth, layout.height, b.fontSize, b.lineHeight, b.fontFamily,
+      b.paddingTop, b.paddingBottom, ps.fontSize, ps.lineHeight, ps.marginTop,
+      ps.marginBottom, ps.textAlign, ps.textIndent, doc.fonts ? doc.fonts.status : ''].join('|');
+  };
+
+  // epub.js widens a section's frame for new columns on a later frame; the
+  // page has to be wide enough now, before anything is placed in it.
+  RA.expand = function(c) {
+    var views = rendition.manager.views.all();
+    for (var i = 0; i < views.length; i++) {
+      if (views[i].contents !== c) continue;
+      views[i].expand();
+      if (views[i].pane) views[i].pane.render();
+    }
+  };
+
+  RA.spaceFresh = function(c) {
+    c.absorbSig = '';
+    if (!RA.pages) return;
+    RA.space(c);
+    c.absorbSig = RA.sig(c);
+    RA.expand(c);
+  };
+
+  RA.watch = function(c) {
+    if (c.absorbWatched) return;
+    c.absorbWatched = true;
+    c.on('resize', RA.schedule);
+    c.document.fonts.addEventListener('loadingdone', RA.schedule);
+  };
+
+  RA.schedule = function() {
+    clearTimeout(RA.refreshTimer);
+    RA.refreshTimer = setTimeout(RA.refresh, 150);
+  };
+
+  // A font, size or spacing change moved the text under the spacers. Also
+  // run before each look at the lit sentence, so the reflow is never taken
+  // for the voice having left the page.
+  RA.refresh = function() {
+    if (!RA.pages) return;
+    var cs = RA.docs();
+    for (var i = 0; i < cs.length; i++) {
+      if (cs[i].absorbSig !== RA.sig(cs[i])) {
+        RA.relayout();
+        return;
+      }
+    }
+  };
+
+  // Lay the spacers out again in the pages already loaded, keeping what the
+  // reader was looking at on screen: the lit sentence when it showed, the
+  // top of the page otherwise. Live ranges follow their text through the
+  // spacers going and coming.
+  RA.relayout = function() {
+    var cs = RA.docs(), anchor = RA.anchor();
+    for (var j = 0; j < cs.length; j++) {
+      RA.unspace(cs[j].document);
+      RA.spaceFresh(cs[j]);
+      if (!RA.pages) RA.expand(cs[j]);
+    }
+    if (anchor && anchor.range) RA.show(anchor.contents, anchor.range);
+  };
+
+  RA.anchor = function() {
+    var st = RA.cur;
+    if (st && st.shown && st.spans.length && st.spans[0].length && st.spans[0][0].isConnected) {
+      var r = st.doc.createRange();
+      r.selectNodeContents(st.spans[0][0]);
+      return { contents: st.contents, range: r };
+    }
+    var loc = rendition.location;
+    var c = loc && loc.start ? RA.docFor(loc.start.index) : null;
+    return c ? { contents: c, range: c.range(loc.start.cfi) } : null;
+  };
+
+  // Turn to the page holding [range] without going through a CFI: with the
+  // spans in, the page's CFIs are not the ones epub.js would resolve.
+  RA.show = function(c, range) {
+    var rects = range.getClientRects(), rect = null;
+    for (var i = 0; i < rects.length && !rect; i++) if (rects[i].height > 0) rect = rects[i];
+    if (!rect) rect = range.getBoundingClientRect();
+    var m = rendition.manager, delta = m.layout.delta;
+    var box = m.container.getBoundingClientRect();
+    var frame = c.window.frameElement.getBoundingClientRect();
+    var x = m.container.scrollLeft + frame.left - box.left + rect.left + 1;
+    var to = Math.floor(x / delta) * delta;
+    if (Math.abs(to - m.container.scrollLeft) < 2) return;
+    m.scrollTo(to, 0);
+  };
+
+  RA.setPages = function(on) {
+    var flow = (rendition.settings && rendition.settings.flow) || '';
+    on = !!on && flow.indexOf('scrolled') === -1;
+    var cs = RA.docs();
+    for (var i = 0; i < cs.length; i++) RA.watch(cs[i]);
+    if (on === RA.pages) return;
+    RA.pages = on;
+    RA.relayout();
   };
 
   RA.start = function() {
@@ -388,7 +698,12 @@ const String _body = r'''
     if (!RA.hooked) {
       RA.hooked = true;
       try {
-        rendition.hooks.content.register(function(c) { RA.style(c.document); });
+        // Spacers go in before epub.js places the page, so it lands right.
+        rendition.hooks.content.register(function(c) {
+          RA.style(c.document);
+          RA.watch(c);
+          RA.spaceFresh(c);
+        });
       } catch (e) {}
       try {
         // A page turn drops the old document; the follow mark goes with it.
@@ -396,7 +711,23 @@ const String _body = r'''
         // and the word check runs several times a second.
         rendition.on('relocated', function(loc) {
           RA.loc = loc || null;
-          if (RA.cur && RA.docs().indexOf(RA.cur.contents) === -1) RA.cur = null;
+          if (RA.cur && RA.docs().indexOf(RA.cur.contents) === -1) {
+            if (RA.settling) RA.held = RA.cur;
+            RA.cur = null;
+          }
+          if (RA.settling && RA.held && RA.docFor(RA.held.si)) RA.settled();
+        });
+        // A resize rebuilds every page. The lit sentence waits for its page
+        // to come back rather than being looked for meanwhile.
+        rendition.on('resized', function() {
+          if (RA.cur && RA.docs().indexOf(RA.cur.contents) === -1) {
+            RA.held = RA.cur;
+            RA.cur = null;
+          }
+          if (!RA.held) return;
+          RA.settling = true;
+          clearTimeout(RA.settleTimer);
+          RA.settleTimer = setTimeout(RA.settled, 2000);
         });
       } catch (e) {}
     }
@@ -404,6 +735,7 @@ const String _body = r'''
 
   RA.stop = function() {
     RA.clear();
+    RA.setPages(false);
     var cs = RA.docs();
     for (var i = 0; i < cs.length; i++) {
       try {
@@ -459,6 +791,7 @@ const String _body = r'''
   /// span holds.
   RA.locate = function(needle, wordMode, minOffset) {
     var out = { found: false };
+    if (RA.settling && RA.held) return JSON.stringify({ found: false, wait: true });
     try {
       var cs = RA.docs();
       for (var i = 0; i < cs.length; i++) {
@@ -532,7 +865,10 @@ const String _body = r'''
             while (j2 < raw.length && '"\'”’)]'.indexOf(raw[j2]) !== -1) j2++;
             sEnd = j2; break;
           }
-          if (raw[f] === '\n') { sEnd = f; break; }
+          // A heading has no terminator, so a line heard across it ("21
+          // Heavy Weaponry Naked in...") runs into the first sentence. Only
+          // stop at a block edge past the match, or the heading alone lit.
+          if (raw[f] === '\n' && f >= reEnd) { sEnd = f; break; }
         }
         if (sEnd <= sStart) sEnd = reEnd;
         // Every word of the sentence gets a span; the needle's words are the
@@ -562,23 +898,22 @@ const String _body = r'''
           RA.cur = null;
           map = RA.nodeMap(doc);
         }
+        RA.held = null;
         RA.style(doc);
-        var spans = [], wordRanges = null, wordFirst = 0;
-        if (wordMode && words.length) {
-          for (var wk = words.length - 1; wk >= 0; wk--) {
-            spans[wk] = RA.wrap(doc, map, words[wk][0], words[wk][1], 'absorb-ra-w');
-          }
-        } else {
+        var wordRanges = null, wordFirst = 0;
+        var lightWords = !!(wordMode && words.length);
+        if (!lightWords) {
           // The words are kept so the voice can still be placed in the lit sentence.
           wordRanges = words;
           wordFirst = first;
-          spans = [RA.wrap(doc, map, sStart, sEnd, 'absorb-ra-s')];
           words = [[sStart, sEnd]];
           first = 0;
         }
-        RA.cur = { doc: doc, contents: c, sStart: sStart, sEnd: sEnd, words: words,
-                   first: first, spans: spans, painted: -2,
-                   wordRanges: wordRanges, wordFirst: wordFirst };
+        var at = RA.locateOffset(map, sStart), r0 = doc.createRange();
+        r0.setStart(at.node, at.offset);
+        var cfi = c.cfiFromRange(r0);
+        var spans = RA.light(c, { sStart: sStart, sEnd: sEnd, words: words, first: first,
+          wordMode: lightWords, wordRanges: wordRanges, wordFirst: wordFirst, cfi: cfi });
         // Where the sentence sits is judged from the spans themselves, now
         // that they are in the page.
         try {
@@ -588,6 +923,7 @@ const String _body = r'''
           }
           if (flat.length) {
             var vis = RA.visibleEl(flat[0]);
+            RA.cur.shown = vis.v;
             out.visible = vis.v;
             out.dir = vis.dir;
             out.seen = true;
