@@ -1671,6 +1671,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   DateTime _lastReaderTap = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _pendingTapAction;
   DateTime? _highlightTapAt;
+  // The page's Listener has seen a pointer, so it sees every tap here. The
+  // WebView's own tap reports, there for iOS, then only repeat a tap late.
+  bool _flutterSeesTaps = false;
 
   /// Shared tap handler: left quarter = previous page, right quarter = next,
   /// center = toggle controls, or whatever the tap grid says. [frac] and [fy]
@@ -1688,6 +1691,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // zone editor covers the page the same way, and a press on its card has
     // turned the page beneath it on e-ink readers.
     if (_autoScroll || _editingTapZones) return;
+    // Opening the bars lays the page out again, and the WebView's copy of
+    // that tap could arrive after the debounce and turn the page.
+    if (_flutterSeesTaps && source != 'flutterPtr') {
+      debugPrint('[ReaderTap] DROPPED frac=${frac.toStringAsFixed(2)} src=$source (handled by the Listener)');
+      return;
+    }
     final now = DateTime.now();
     final sinceMs = now.difference(_lastReaderTap).inMilliseconds;
     if (sinceMs < 350) {
@@ -2030,14 +2039,23 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             var win = e.view || window;
             var sel = win.getSelection ? win.getSelection() : null;
             if (sel && String(sel).length > 0) return; // selecting text, not a tap
-            var w = win.innerWidth || window.innerWidth;
-            if (!w) return;
             var cx = (e.clientX != null) ? e.clientX
               : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null);
             if (cx == null) return;
-            var h = win.innerHeight || window.innerHeight;
             var cy = (e.clientY != null) ? e.clientY
               : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : null);
+            // A section's frame is as wide as all its pages, so place the tap
+            // on the screen, not in the frame.
+            var fe = win.frameElement, view = win;
+            if (fe) {
+              var box = fe.getBoundingClientRect();
+              cx += box.left;
+              if (cy != null) cy += box.top;
+              view = fe.ownerDocument.defaultView || window;
+            }
+            var w = view.innerWidth || window.innerWidth;
+            if (!w) return;
+            var h = view.innerHeight || window.innerHeight;
             send(cx / w, kind, h && cy != null ? cy / h : 0.5);
           } catch(err){}
         }
@@ -7460,6 +7478,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
               builder: (ctx, cons) => Listener(
                 behavior: HitTestBehavior.translucent,
                 onPointerDown: (e) {
+                  _flutterSeesTaps = true;
                   _ptrDownX = e.localPosition.dx;
                   _ptrDownY = e.localPosition.dy;
                   _curlDragDown(e);
