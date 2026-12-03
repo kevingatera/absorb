@@ -1997,6 +1997,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   DateTime? _highlightTapAt;
   int _tapRun = 0;
   bool _highlightMenuOpen = false;
+  // The page's Listener has seen a pointer, so it sees every tap here. The
+  // WebView's own tap reports, there for iOS, then only repeat a tap late.
+  bool _flutterSeesTaps = false;
 
   /// Shared tap handler: left quarter = previous page, right quarter = next,
   /// center = toggle controls, or whatever the tap grid says. [frac] and [fy]
@@ -2014,6 +2017,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // zone editor covers the page the same way, and a press on its card has
     // turned the page beneath it on e-ink readers.
     if (_autoScroll || _editingTapZones || _pinchStart != null) return;
+    // Opening the bars lays the page out again, and the WebView's copy of
+    // that tap could arrive after the debounce and turn the page.
+    if (_flutterSeesTaps && source != 'flutterPtr') {
+      debugPrint('[ReaderTap] DROPPED frac=${frac.toStringAsFixed(2)} src=$source (handled by the Listener)');
+      return;
+    }
     final now = DateTime.now();
     final sinceMs = now.difference(_lastReaderTap).inMilliseconds;
     if (sinceMs < 350) {
@@ -8416,6 +8425,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
               builder: (ctx, cons) => Listener(
                 behavior: HitTestBehavior.translucent,
                 onPointerDown: (e) {
+                  _flutterSeesTaps = true;
                   _ptrDownX = e.localPosition.dx;
                   _ptrDownY = e.localPosition.dy;
                   _pinchDown(e);
