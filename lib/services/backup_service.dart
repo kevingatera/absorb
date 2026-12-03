@@ -184,6 +184,7 @@ class BackupService {
       'readAlongStyle': await PlayerSettings.getReadAlongStyle(),
       'widgetColors': await PlayerSettings.getWidgetColors(),
       'readAlongAsReading': await PlayerSettings.getReadAlongAsReading(),
+      'readAlongWholeSentences': await PlayerSettings.getReadAlongWholeSentences(),
       'lyricsFontSize': await PlayerSettings.getLyricsFontSize(),
       'readAlongInReader': await PlayerSettings.getReadAlongInReader(),
       'transcriptionEnabled': await PlayerSettings.getTranscriptionEnabled(),
@@ -794,6 +795,7 @@ class BackupService {
     if (s['readAlongStyle'] is String) await PlayerSettings.setReadAlongStyle(s['readAlongStyle'] as String);
     if (s['widgetColors'] is String) await PlayerSettings.setWidgetColors(s['widgetColors'] as String);
     if (s['readAlongAsReading'] is bool) await PlayerSettings.setReadAlongAsReading(s['readAlongAsReading'] as bool);
+    if (s['readAlongWholeSentences'] is bool) await PlayerSettings.setReadAlongWholeSentences(s['readAlongWholeSentences'] as bool);
     if (s['lyricsFontSize'] is num) await PlayerSettings.setLyricsFontSize((s['lyricsFontSize'] as num).toDouble());
     if (s['readAlongInReader'] is bool) await PlayerSettings.setReadAlongInReader(s['readAlongInReader'] as bool);
     if (s['transcriptionEnabled'] is bool) await PlayerSettings.setTranscriptionEnabled(s['transcriptionEnabled'] as bool);
