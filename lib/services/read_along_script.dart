@@ -1032,6 +1032,7 @@ const String _body = r'''
         var at = RA.locateOffset(map, sStart), r0 = doc.createRange();
         r0.setStart(at.node, at.offset);
         var cfi = c.cfiFromRange(r0);
+        out.anchor = cfi;
         var spans = RA.light(c, { sStart: sStart, sEnd: sEnd, words: words, first: first,
           wordMode: lightWords, wordRanges: wordRanges, wordFirst: wordFirst, cfi: cfi });
         // Where the sentence sits is judged from the spans themselves, now
