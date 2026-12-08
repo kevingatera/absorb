@@ -261,16 +261,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   bool _didScheduleCatchUp = false;
   bool _offeredPageToAudio = false;
   bool _offeredAudioToPage = false;
-  // Listening ahead: the runway fills faster with the playhead standing
-  // still, and nobody wants to hear words the page can't show yet. Armed at
-  // start; the first gated tick pauses a playing book (resumed by itself
-  // when ready) or notes a paused one (a toast when ready).
-  bool _readAlongGateArmed = false;
-  bool _readAlongGatePaused = false;
-  bool _readAlongGateWaiting = false;
   // Start-up card in the middle of the page: 'finding' while the audio's
-  // spot is located in the book, 'listening' while the runway builds.
+  // spot is located in the book, 'listening' until the transcript reaches
+  // the playhead.
   String? _readAlongPrep;
+  // Since read along was switched on, for timing the first lit sentence.
+  Stopwatch? _readAlongSince;
   Timer? _readAlongTimer;
   double? _readAlongLineStart;
   double _readAlongLineLastWord = 0;
@@ -6255,10 +6251,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     debugPrint('[ReadAlong] back in the foreground - picking up again');
-    await _startReadAlong(holdPlayback: false);
+    await _startReadAlong();
   }
 
-  Future<void> _startReadAlong({bool holdPlayback = true}) async {
+  Future<void> _startReadAlong() async {
     final player = AudioPlayerService();
     // Read along turns the pages itself, so the blind can't run at the same
     // time - one of them has to own the page.
@@ -6269,33 +6265,30 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         _autoScrollPaused = false;
       });
     }
-    // Pause first: the runway fills faster against a still playhead, and
-    // nobody wants to hear words the page can't show yet. A playing book
-    // resumes by itself once ready; a paused one gets a toast.
-    final wasPlaying = player.isPlaying;
-    final hold = holdPlayback && wasPlaying;
-    if (hold) await player.pause();
-    _readAlongGateArmed = false;
-    _readAlongGatePaused = hold;
-    _readAlongGateWaiting = !wasPlaying;
+    // Playback is never paused for this: the page catches up with the audio
+    // instead, a few seconds after the tap.
+    _readAlongSince = Stopwatch()..start();
     if (mounted) {
       setState(() {
         _readAlongOn = true;
         _readAlongPrep = 'finding';
       });
     }
-    // Go to where the audio is before anything else. Waiting for the first
-    // sentence to arrive and then paging forward from the saved spot took a
-    // page turn per page between the two.
-    await _readAlongJumpToAudio();
-    if (!mounted || !_readAlongOn) return;
-    setState(() => _readAlongPrep = 'listening');
+    // The transcript starts first. Its first window is around the playhead,
+    // so its lines are what finds the place in the book; a separate window
+    // for that transcribed the same audio twice before anything showed.
     if (!LyricsService.instance.isOn) {
       await LyricsService.instance.enableForCurrent();
       _readAlongStartedPipeline = true;
     }
     if (!mounted || !_readAlongOn) return;
     LyricsService.instance.readerOwns = true;
+    // Go to where the audio is before painting. Waiting for the first
+    // sentence to arrive and then paging forward from the saved spot took a
+    // page turn per page between the two.
+    await _readAlongJumpToAudio();
+    if (!mounted || !_readAlongOn) return;
+    setState(() => _readAlongPrep = 'listening');
     _readAlongColor = LyricsService.instance.readAlongColor;
     _readAlongMode = LyricsService.instance.readAlongMode;
     _readAlongStyle = LyricsService.instance.readAlongStyle;
@@ -6341,10 +6334,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         bgArgb: p.bgColor.toARGB32());
   }
 
-  /// Put the page where the audio is. The book's own lines at the playhead
-  /// are the best needle when the transcript already has them; otherwise
-  /// listen to a short window around the playhead. Not finding it is not
-  /// fatal - the whole-book scan still runs once lines arrive.
+  /// Put the page where the audio is, from the transcript's lines at the
+  /// playhead: saved ones when this stretch was transcribed before, else the
+  /// live transcript's first window as it lands. Not finding it is not fatal -
+  /// the whole-book scan still runs once lines arrive.
   Future<void> _readAlongJumpToAudio() async {
     final player = AudioPlayerService();
     final pos = player.position.inMilliseconds / 1000.0;
@@ -6358,86 +6351,67 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       if (t != null && t.isNotEmpty) chapterHint = t;
     }
     final store = TranscriptLineStore.instance;
-    String? text;
-    var source = 'transcript';
-    final near = store.lineNear(widget.itemId, pos, holdAfter: 4, preShow: 4);
-    if (near != null && near.exact && !near.approx) {
-      final run = store
-          .fromLine(widget.itemId, near.start, 3)
-          .where((l) => l.exact && !l.approx)
-          .map((l) => l.text.trim())
-          .join(' ');
-      text = run.isEmpty ? near.text.trim() : run;
-      source = 'cached lines';
-    }
+    final watch = Stopwatch()..start();
+    final cached = store.lineNear(widget.itemId, pos, holdAfter: 4, preShow: 4);
     Map<String, dynamic>? decision;
-    var err = 4.0;
-    try {
-      if (text != null) {
-        decision = await _decideFindTarget(text, chapterHint,
-            nearSeconds: pos);
+    TranscriptLine? near;
+    String? tried;
+    var count = 3;
+    var searches = 0;
+    while (mounted &&
+        _readAlongOn &&
+        watch.elapsed < const Duration(seconds: 45)) {
+      // A transcript that was already running may be aimed past the moment
+      // of the tap, and silence or music there leaves no lines at all; then
+      // the lines at the playhead now, or the next book line, will do.
+      near = store.lineNear(widget.itemId, pos, holdAfter: 4, preShow: 4) ??
+          store.lineNear(widget.itemId,
+              player.position.inMilliseconds / 1000.0,
+              holdAfter: 4, preShow: 4) ??
+          store.nextExactLine(widget.itemId, pos);
+      final run = near == null || near.approx
+          ? const <TranscriptLine>[]
+          : store
+              .fromLine(widget.itemId, near.start, count)
+              .where((l) => !l.approx)
+              .toList();
+      final text = run.map((l) => l.text.trim()).join(' ');
+      if (text.isNotEmpty && text != tried) {
+        tried = text;
+        searches++;
+        try {
+          decision = await _decideFindTarget(text, chapterHint,
+              nearSeconds: near!.start);
+        } catch (e) {
+          debugPrint('[ReadAlong] find place failed: $e');
+        }
+        // Words too ordinary to pin down: try again with more of them as
+        // the transcript adds lines, up to about half a minute of audio.
+        if (decision != null || run.length >= 9) break;
+        count = run.length + 3;
+        continue;
       }
-      // Whisper around the playhead: a short window first, a longer one if
-      // the words were too ordinary to pin down.
-      for (final window in const [12.0, 30.0]) {
-        if (decision != null || !mounted || !_readAlongOn) break;
-        final r = await _transcribeForJump(pos, window);
-        if (r == null) break;
-        source = '${window.toStringAsFixed(0)}s window';
-        err = window / 2;
-        decision = await _decideFindTarget(r, chapterHint, nearSeconds: pos);
-      }
-    } catch (e) {
-      debugPrint('[ReadAlong] find place failed: $e');
+      if (!LyricsService.instance.isOn) break;
+      await Future.delayed(const Duration(milliseconds: 200));
     }
     if (!mounted || !_readAlongOn) return;
-    if (decision == null) {
+    final source = cached != null && !cached.approx ? 'saved lines' : 'new lines';
+    if (decision == null || near == null) {
       debugPrint('[ReadAlong] could not place the audio in the book '
-          '(pos ${pos.toStringAsFixed(1)}s, $source) - following from here');
+          '(pos ${pos.toStringAsFixed(1)}s, $source, $searches searches, '
+          '${watch.elapsedMilliseconds}ms) - following from here');
       return;
     }
     final jumped = await _jumpToFindHit(
         decision['href'] as String, decision['excerpt'] as String);
-    debugPrint('[ReadAlong] placed the audio at ${pos.toStringAsFixed(1)}s '
-        'via $source -> ${decision['href']} jumped=$jumped');
-    // The window sat around the playhead, so its middle is where the audio
-    // was. The lines that follow pin it exactly.
-    if (jumped && decision['s'] is num && decision['e'] is num) {
-      final mid = ((decision['s'] as num) + (decision['e'] as num)) / 2;
-      unawaited(_rememberEbookHit(decision, pos, mid, err));
+    debugPrint('[ReadAlong] placed the audio at ${near.start.toStringAsFixed(1)}s '
+        'via $source -> ${decision['href']} jumped=$jumped '
+        '($searches searches, ${watch.elapsedMilliseconds}ms)');
+    // The hit starts where the run of lines does, give or take a word.
+    if (jumped && decision['s'] is num) {
+      unawaited(_rememberEbookHit(
+          decision, near.start, (decision['s'] as num).toDouble(), 2));
     }
-  }
-
-  /// A transcript of [window] seconds around [pos], or null when the engine
-  /// can't (busy for too long, nothing downloaded, silence).
-  Future<String?> _transcribeForJump(double pos, double window) async {
-    for (var attempt = 0; attempt < 8; attempt++) {
-      try {
-        final r = await TranscriptionService.instance.transcribeAt(
-          itemId: widget.itemId,
-          positionSeconds: pos + window / 2,
-          windowSeconds: window,
-          leadSeconds: window,
-          preferAccuracy: false,
-          feature: TranscriptionFeature.readAlong,
-        );
-        try {
-          final f = File(r.audioPath);
-          if (f.existsSync()) await f.delete();
-        } catch (_) {}
-        final t = r.text.trim();
-        return t.isEmpty ? null : t;
-      } on TranscriptionException catch (e) {
-        if (e.kind == TranscriptionError.busy) {
-          await Future.delayed(const Duration(milliseconds: 700));
-          if (!mounted || !_readAlongOn) return null;
-          continue;
-        }
-        debugPrint('[ReadAlong] find place transcription failed: $e');
-        return null;
-      }
-    }
-    return null;
   }
 
   /// Centre-screen card while read along gets going, like Find in ebook's:
@@ -6558,11 +6532,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             ),
           );
         }
-        // After the gate, a seek can still land outside the transcript; the
-        // next chunk takes a few seconds and until then nothing lights up.
-        final gate = _narrationReadAlong
-            ? null
-            : (svc.gateProgress ?? (svc.buffering ? 0.0 : null));
+        // A seek can land outside the transcript; the next chunk takes a few
+        // seconds and until then nothing lights up.
+        final gate = _narrationReadAlong || !svc.buffering ? null : 0.0;
         if (gate != null) {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -6687,21 +6659,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongLastMatch = null;
     _readAlongLost = false;
     _readAlongBrowsing = false;
-    _readAlongGateArmed = false;
-    _readAlongGateWaiting = false;
     if (_readAlongPrep != null) {
       _readAlongPrep = null;
       if (mounted) setState(() {});
-    }
-    // Leaving during the wait: put playback back the way it was found, or
-    // the book sits paused with nothing on screen to say why.
-    if (_readAlongGatePaused) {
-      _readAlongGatePaused = false;
-      final player = AudioPlayerService();
-      if (!player.isPlaying && player.currentItemId == widget.itemId) {
-        debugPrint('[ReadAlong] stopped while paused for the runway, resuming');
-        unawaited(player.play(logDetail: 'read along stopped', fromUi: true));
-      }
     }
     LyricsService.instance.readerOwns = false;
     _syncScreenWake();
@@ -6741,37 +6701,18 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       _epubController?.webViewController?.evaluateJavascript(
           source: 'window.__absorbRA && __absorbRA.setStyle(${jsonEncode(_readAlongStyle)})');
     }
-    // Same runway gate as the live transcript: painting before it is banked
-    // means the first stall leaves the page stuck on a stale sentence.
-    if (svc.gateProgress != null) {
-      if (_readAlongGateArmed) {
-        _readAlongGateArmed = false;
-        if (player.isPlaying) {
-          _readAlongGatePaused = true;
-          debugPrint('[ReadAlong] pausing while the runway builds');
-          await player.pause();
-        } else {
-          _readAlongGateWaiting = true;
-        }
-      } else if (_readAlongGatePaused && player.isPlaying) {
-        // Pressed play during the wait: their call, don't touch it again.
-        _readAlongGatePaused = false;
-      }
-      return;
-    }
-    _readAlongGateArmed = false;
-    if (_readAlongPrep != null && mounted) {
+    // Painting starts once the transcript reaches the playhead. The live
+    // transcript's banked runway is not waited for: with playback running it
+    // never fills on a device that transcribes slower than it plays, and
+    // read along does not pause playback to fill it.
+    if (_readAlongPrep != null) {
+      final at = player.position.inMilliseconds / 1000.0 -
+          svc.offsetSeconds +
+          0.15 * player.speed;
+      final first = TranscriptLineStore.instance
+          .lineNear(widget.itemId, at, preShow: 0.15);
+      if (first == null || first.approx) return;
       setState(() => _readAlongPrep = null);
-    }
-    if (_readAlongGatePaused) {
-      _readAlongGatePaused = false;
-      if (!player.isPlaying) {
-        debugPrint('[ReadAlong] runway ready, resuming');
-        await player.play(logDetail: 'read along ready', fromUi: true);
-      }
-    } else if (_readAlongGateWaiting) {
-      // The card leaving and the first sentence lighting up say it all.
-      _readAlongGateWaiting = false;
     }
     final pos = player.position.inMilliseconds / 1000.0;
     // Same sync offset the player uses, so headphones don't run the reader's
@@ -7196,6 +7137,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       debugPrint('[ReadAlong] "$head" -> page@$_readAlongAt '
           'words=$_readAlongPageWords visible=${d['visible']} '
           '${watch.elapsedMilliseconds}ms | page: "${d['sentence']}"');
+      final since = _readAlongSince;
+      if (since != null) {
+        _readAlongSince = null;
+        debugPrint('[ReadAlong] first sentence lit ${since.elapsedMilliseconds}ms '
+            'after read along was switched on');
+      }
       if (lineStart != null && d['si'] is num && _readAlongAt >= 0) {
         unawaited(SyncPointStore.instance.add(
           widget.itemId,
