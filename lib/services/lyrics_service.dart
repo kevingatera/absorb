@@ -108,6 +108,13 @@ class LyricsService extends ChangeNotifier {
     return covered;
   }
 
+  /// The runway progress to show next. Lead shrinks while the playhead moves
+  /// and the need drops once the device's rate is known, so the raw ratio
+  /// went back and forth on screen; what is shown only ever moves forward.
+  @visibleForTesting
+  static double gateProgressAfter(double shown, double lead, double need) =>
+      math.max(shown, (lead / need).clamp(0.0, 1.0).toDouble());
+
   void _markHole(String key, double start, double window) {
     (_holes[key] ??= []).add((start: start, end: start + window));
     debugPrint('[Lyrics] the window at ${start.toStringAsFixed(1)}s added '
@@ -348,7 +355,7 @@ class LyricsService extends ChangeNotifier {
             ((_chunkSeconds / r) * speed * 2.5).clamp(10.0, gateNeed);
         gateNeed = adaptive;
       }
-      final progress = (lead / gateNeed).clamp(0.0, 1.0).toDouble();
+      final progress = gateProgressAfter(_gateProgress, lead, gateNeed);
       final total = AudioPlayerService().totalDuration;
       final endInReach =
           _reachedEnd || (total > 0 && covered >= total - _chunkSeconds);
