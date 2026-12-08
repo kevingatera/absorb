@@ -48,6 +48,7 @@ import '../services/transcript_line_store.dart';
 import '../services/transcription_service.dart';
 import '../services/volume_key_service.dart';
 import '../utils/chapter_title_match.dart';
+import '../utils/passage_match.dart' show passageSearchOrder;
 import '../utils/percent_escapes.dart';
 import 'adaptive_modal.dart';
 import 'overlay_toast.dart';
@@ -4438,7 +4439,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     }
     debugPrint('[FindEbook] query="$cleaned" hintBases=$hintBases');
 
-    final raw = await _fuzzyFindPassage(cleaned, hintBases);
+    final raw = await _fuzzyFindPassage(cleaned, hintBases, nearSeconds: nearSeconds);
     if (raw == null) return null;
     final best = raw['best'] as Map<String, dynamic>?;
     final second = raw['second'] as Map<String, dynamic>?;
@@ -4522,11 +4523,40 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// exact search uses - never the live book, that wedges page turns). Token
   /// bag-of-words narrows candidate windows cheaply, then character-level
   /// Levenshtein on the normalized window ranks them. Returns the two best
-  /// candidates across the book, hinted sections first with early exit.
+  /// candidates across the book, hinted sections first, then outward from
+  /// where [nearSeconds] of audio should sit, with early exit.
   Future<Map<String, dynamic>?> _fuzzyFindPassage(
-      String transcript, List<String> hintBases) async {
+      String transcript, List<String> hintBases, {double? nearSeconds}) async {
     final wc = _epubController?.webViewController;
     if (wc == null) return null;
+    final watch = Stopwatch()..start();
+    final hrefs = await _spineHrefs();
+    String base(String href) => href.split('#').first.split('/').last.toLowerCase();
+    final hinted = [
+      for (final b in hintBases)
+        for (var i = 0; i < hrefs.length; i++)
+          if (base(hrefs[i]) == b) i,
+    ];
+    final player = AudioPlayerService();
+    double? estimate;
+    if (nearSeconds != null &&
+        player.currentItemId == widget.itemId &&
+        player.totalDuration > 0 &&
+        hrefs.isNotEmpty) {
+      estimate = SyncPointEstimator.sectionAt(nearSeconds, player.totalDuration,
+          hrefs.length, await SyncPointStore.instance.load(widget.itemId));
+    }
+    final order = passageSearchOrder(hrefs.length, hinted, estimate);
+    // A strong hit this close to where the audio says it is ends the search,
+    // as one in a hinted section does. Section lengths vary, so the audio
+    // fraction can be several sections out (6 of 79 in a test book).
+    final ring = max(3.0, hrefs.length * 0.1);
+    final stopAt = [
+      ...hinted,
+      if (estimate != null)
+        for (var i = 0; i < hrefs.length; i++)
+          if ((i + 0.5 - estimate).abs() <= ring) i,
+    ];
     final res = await wc.callAsyncJavaScript(
       functionBody: r'''
         var sb = window.__absorbSearchBook;
@@ -4536,7 +4566,6 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           window.__absorbSearchBook = sb;
         }
         function toks(s){ return (s.toLowerCase().match(/[\p{L}\p{N}']+/gu) || []); }
-        function base(h){ return (h||'').split('#')[0].split('/').pop().toLowerCase(); }
         function lev(a,b){
           var m=a.length,n=b.length; if(!m)return n; if(!n)return m;
           var prev=new Array(n+1), cur=new Array(n+1), i, j, tmp;
@@ -4553,22 +4582,26 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         var tNorm = T.join(' ');
         var W = T.length;
         var items = (sb.spine && sb.spine.spineItems) ? sb.spine.spineItems : [];
-        var order = [], i;
-        for (i=0;i<items.length;i++){ if (hints.indexOf(base(items[i].href))!==-1) order.push(i); }
-        for (i=0;i<items.length;i++){ if (order.indexOf(i)===-1) order.push(i); }
-        var best=null, second=null;
+        if (order.length !== items.length) { order = []; for (var i=0;i<items.length;i++) order.push(i); }
+        // Section text is kept: the jump's retries and later finds search again.
+        var texts = sb.absorbTexts || (sb.absorbTexts = {});
+        var best=null, second=null, oi;
         function offer(c){
           if (!best || c.fine > best.fine){ second = best; best = c; }
           else if (!second || c.fine > second.fine){ second = c; }
         }
-        for (var oi=0; oi<order.length; oi++){
-          var idx=order[oi], item=items[idx], text='';
-          try {
-            await item.load(book.load.bind(book));
-            var d=item.document;
-            text = d ? ((d.body && d.body.textContent) || (d.documentElement && d.documentElement.textContent) || '') : '';
-          } catch(e){ text=''; }
-          finally { try { item.unload(); } catch(e2){} }
+        for (oi=0; oi<order.length; oi++){
+          var idx=order[oi], item=items[idx], text=texts[idx];
+          if (text === undefined) {
+            text = '';
+            try {
+              await item.load(book.load.bind(book));
+              var d=item.document;
+              text = d ? ((d.body && d.body.textContent) || (d.documentElement && d.documentElement.textContent) || '') : '';
+            } catch(e){ text=''; }
+            finally { try { item.unload(); } catch(e2){} }
+            texts[idx] = text;
+          }
           if (!text) continue;
           var st=[], re=/[\p{L}\p{N}']+/gu, mm;
           while((mm=re.exec(text))!==null){ st.push({t:mm[0].toLowerCase(), s:mm.index, e:mm.index+mm[0].length}); }
@@ -4595,17 +4628,20 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                     fine:fine, coarse:picked[pc].m/W,
                     excerpt:text.substring(st[s1].s, st[e1].e) });
           }
-          // A strong hit inside a hinted section is trustworthy enough to stop.
-          if (best && best.fine >= 0.85 && hints.indexOf(base(item.href))!==-1) break;
+          if (best && best.fine >= 0.85 && stopAt.indexOf(best.idx)!==-1) break;
         }
-        return JSON.stringify({best:best, second:second, tokens:W});
+        return JSON.stringify({best:best, second:second, tokens:W, scanned:Math.min(oi+1, order.length)});
       ''',
-      arguments: {'transcript': transcript, 'hints': hintBases},
+      arguments: {'transcript': transcript, 'order': order, 'stopAt': stopAt},
     ).timeout(const Duration(seconds: 90), onTimeout: () => null);
     final raw = res?.value;
     if (raw is! String || raw.isEmpty) return null;
     try {
-      return jsonDecode(raw) as Map<String, dynamic>;
+      final out = jsonDecode(raw) as Map<String, dynamic>;
+      debugPrint('[FindEbook] searched ${out['scanned']}/${order.length} sections '
+          'in ${watch.elapsedMilliseconds}ms '
+          '(estimate ${estimate?.toStringAsFixed(1) ?? '-'}, hinted $hinted)');
+      return out;
     } catch (_) {
       return null;
     }
