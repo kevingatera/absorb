@@ -91,6 +91,30 @@ class SyncPointEstimator {
     return fromPoint(nearest, offset - nearest.off, fallbackRate);
   }
 
+  /// Which spine section the audio at [seconds] is probably in, as a
+  /// fractional index: a straight line between the sync points either side,
+  /// with the book's start and end as the outer points. With no points it is
+  /// the audio's fraction of the whole book.
+  static double sectionAt(
+      double seconds, double duration, int sections, List<SyncPoint> points) {
+    var beforeT = 0.0, beforeS = 0.0;
+    var afterT = duration, afterS = sections.toDouble();
+    for (final p in points) {
+      final s = p.si + 0.5;
+      if (p.t <= seconds && p.t >= beforeT) {
+        beforeT = p.t;
+        beforeS = s;
+      }
+      if (p.t >= seconds && p.t <= afterT) {
+        afterT = p.t;
+        afterS = s;
+      }
+    }
+    if (afterT <= beforeT) return beforeS;
+    final at = beforeS + (seconds - beforeT) / (afterT - beforeT) * (afterS - beforeS);
+    return at.clamp(0.0, sections.toDouble());
+  }
+
   /// Pace [chars] characters (negative = backwards) from [p] at [rate].
   static SyncEstimate fromPoint(SyncPoint p, double chars, double rate) {
     final est = p.t + chars * rate;
