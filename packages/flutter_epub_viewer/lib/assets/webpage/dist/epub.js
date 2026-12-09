@@ -7910,6 +7910,11 @@ class rendition_Rendition {
        * @memberof Rendition
        */
       this.emit(constants["c" /* EVENTS */].RENDITION.DISPLAY_ERROR, err);
+      // Absorb patch: settle the display, or it holds the queue and every
+      // later page turn waits behind it. A resize that clears the views
+      // mid-render fails a display this way.
+      if (this.displaying === displaying) this.displaying = undefined;
+      displaying.reject(err);
     });
     return displayed;
   }
