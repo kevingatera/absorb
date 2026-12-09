@@ -4534,8 +4534,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   }
 
   void _jumpToSearchResult(EpubSearchResult result) {
-    _rememberSpot(EbookSpotReason.beforeJump);
-    _holdOpenSpot = false;
+    // Also tells read along the reader is browsing, or it pulls the page
+    // straight back to the narration.
+    _userMoved('search');
     final wc = _epubController?.webViewController;
     final query = _lastSearchedQuery;
     final occ = _resultOccByCfi[result.cfi] ?? 0;
@@ -7013,7 +7014,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   void _userMoved(String how) {
     _readingActiveAt = DateTime.now();
     _userMovedAt = DateTime.now();
-    if (const {'chapter', 'highlight', 'bookmark', 'history'}.contains(how)) {
+    if (const {'chapter', 'search', 'highlight', 'bookmark', 'history'}.contains(how)) {
       _rememberSpot(EbookSpotReason.beforeJump);
     }
     if (_holdOpenSpot) {
