@@ -5667,6 +5667,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     if (_readAlongFollow.updatePlayback(player.isPlaying)) setState(() {});
+    _pushReadAlongFree();
     if (_narrationTickBusy || _readAlongReturnWaitingForLayout) return;
     final svc = LyricsService.instance;
     if (++_narrationRouteTick % 33 == 0) unawaited(svc.refreshRoute());
@@ -5930,6 +5931,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongLastPos = player.position.inMilliseconds / 1000.0;
     final wc = _epubController?.webViewController;
     await wc?.evaluateJavascript(source: _readAlongBootstrapSource());
+    _readAlongFreeSent = null;
     await wc?.evaluateJavascript(
         source: 'window.__absorbRA && __absorbRA.start()');
     await _applyReadAlongWholeSentences();
@@ -6308,6 +6310,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     if (_readAlongFollow.updatePlayback(player.isPlaying)) setState(() {});
+    _pushReadAlongFree();
     if (_readAlongLocating || _readAlongReturnWaitingForLayout) return;
     final svc = LyricsService.instance;
     // Changing the color or word/sentence tracking in settings applies without
@@ -6578,6 +6581,20 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     }
   }
 
+  bool? _readAlongFreeSent;
+
+  /// Tells the page whether a resize should hold the lit sentence on screen.
+  /// While browsing it must not: closing the contents or tapping with the
+  /// bars up resizes the page, and the hold took the reader straight back.
+  void _pushReadAlongFree() {
+    final free = _readAlongFollow.browsing;
+    if (free == _readAlongFreeSent) return;
+    _readAlongFreeSent = free;
+    _epubController?.webViewController
+        ?.evaluateJavascript(source: 'window.__absorbRA && (__absorbRA.free = $free)')
+        .catchError((_) => null);
+  }
+
   void _readAlongAnchorLost() {
     _readAlongLineStart = null;
     _readAlongPageWords = 0;
@@ -6614,6 +6631,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongSeenSince = null;
     final wasBrowsing = _readAlongFollow.browsing;
     _readAlongFollow.browse(playing: AudioPlayerService().isPlaying);
+    _pushReadAlongFree();
     if (wasBrowsing) return;
     debugPrint('[ReadAlong] browsing ($how) - not following the narration');
     if (mounted) setState(() {});
