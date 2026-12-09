@@ -2122,11 +2122,23 @@ function setupRenditionBlocking() {
         return Promise.resolve(rendition.location);
       }
       // A resize putting the page back is not the reader moving.
-      if (!window.__absorbResizeDisplaying) window.__absorbUserMoveAt = Date.now();
+      var resize = !!window.__absorbResizeDisplaying;
       if (window.__absorbLogMoves) {
-        blindNotify("absorbAutoScrollLog", "display " + cfi + (window.__absorbResizeDisplaying ? " (resize)" : ""));
+        blindNotify("absorbAutoScrollLog", "display " + cfi + (resize ? " (resize)" : ""));
       }
-      return originalDisplay(cfi);
+      if (resize) return originalDisplay(cfi);
+      window.__absorbUserMoveAt = Date.now();
+      // Until it lands, a resize must go where the reader is going, not to
+      // the page they are leaving: a contents jump hides the bars mid-move.
+      var move = { cfi: cfi, seq: (window.__absorbMoveSeq || 0) + 1 };
+      window.__absorbMoveSeq = move.seq;
+      window.__absorbMoving = move;
+      var landed = function () {
+        if (window.__absorbMoving === move) window.__absorbMoving = null;
+      };
+      var p = originalDisplay(cfi);
+      Promise.resolve(p).then(landed, landed);
+      return p;
     };
   }
 }
@@ -2155,8 +2167,16 @@ function holdSpotThroughResize(r) {
     // During read along the sentence being read is the spot, so it stays on
     // the page whatever the new size fits around it.
     var held = window.__absorbRA && window.__absorbRA.holdCfi ? window.__absorbRA.holdCfi() : "";
-    var anchor = window.__absorbAnchor ? window.__absorbAnchor.cfi : "";
-    var cfi = epubcfi || (same ? this.location.start.cfi : anchor || held || spot) || this.location.start.cfi;
+    var a = window.__absorbAnchor;
+    var moving = window.__absorbMoving;
+    // An anchor taken before the reader's latest move, or while it was still
+    // landing, marks the page they left.
+    var stale = a && (a.seq !== (window.__absorbMoveSeq || 0) || a.moving);
+    var anchor = a && !stale ? a.cfi : "";
+    // Its column break would go in the section the reader left.
+    if (stale || moving) window.__absorbAnchor = null;
+    var cfi = moving ? moving.cfi
+      : epubcfi || (same ? this.location.start.cfi : anchor || held || spot) || this.location.start.cfi;
     if (window.__absorbLogMoves) {
       blindNotify("absorbAutoScrollLog", "resize " + (size ? size.width + "x" + size.height : "?") +
         (same ? " (same size)" : "") + " -> " + cfi);
@@ -2218,7 +2238,8 @@ window.__absorbPrepareResize = function (delta) {
     if (!here || !here.start) return;
     var start = { cfi: here.start.cfi, index: here.start.index };
     var lit = window.__absorbRA && window.__absorbRA.fitCfi ? window.__absorbRA.fitCfi(delta) : "";
-    window.__absorbAnchor = { cfi: lit || start.cfi, index: start.index };
+    window.__absorbAnchor = { cfi: lit || start.cfi, index: start.index,
+      seq: window.__absorbMoveSeq || 0, moving: !!window.__absorbMoving };
   } catch (e) {}
 };
 
