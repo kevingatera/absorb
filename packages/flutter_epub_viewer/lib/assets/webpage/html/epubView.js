@@ -2138,6 +2138,7 @@ function setupRenditionBlocking() {
           window.__absorbMoving = null;
           // Its relocated event comes a couple of frames later; until then
           // a resize must not go back to the page it left.
+          try { move.index = book.spine.get(cfi).index; } catch (e) {}
           window.__absorbLanded = move;
         }
       };
@@ -2222,6 +2223,14 @@ function holdSpotThroughResize(r) {
   };
   r.on("relocated", function (location) {
     var cfi = location && location.start ? location.start.cfi : null;
+    // The page has reached the chapter a jump went to, so later resizes
+    // follow the page again.
+    var landed = window.__absorbLanded;
+    if (landed && location && location.start &&
+        (landed.index == null || location.start.index === landed.index)) {
+      window.__absorbLanded = null;
+      if (cfi) spot = cfi;
+    }
     // A move the reader asked for since the resize began is theirs to keep,
     // quiet window or not; only the pages the resize itself lands on are not.
     var moved = (window.__absorbUserMoveAt || 0) > resizeAt;
