@@ -33,6 +33,7 @@ import '../services/progress_sync_service.dart';
 import '../services/reader_font_service.dart';
 import '../services/scoped_prefs.dart';
 import '../services/lyrics_service.dart';
+import '../services/read_along_follow.dart';
 import '../services/read_along_script.dart';
 import '../services/read_listen_sync.dart';
 import '../services/ebook_history.dart';
@@ -48,6 +49,7 @@ import '../services/transcript_line_store.dart';
 import '../services/transcription_service.dart';
 import '../services/volume_key_service.dart';
 import '../utils/chapter_title_match.dart';
+import '../utils/passage_match.dart' show passageSearchOrder;
 import '../utils/percent_escapes.dart';
 import 'adaptive_modal.dart';
 import 'overlay_toast.dart';
@@ -258,18 +260,15 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   bool _didScheduleCatchUp = false;
   bool _offeredPageToAudio = false;
   bool _offeredAudioToPage = false;
-  // Listening ahead: the runway fills faster with the playhead standing
-  // still, and nobody wants to hear words the page can't show yet. Armed at
-  // start; the first gated tick pauses a playing book (resumed by itself
-  // when ready) or notes a paused one (a toast when ready).
-  bool _readAlongGateArmed = false;
-  bool _readAlongGatePaused = false;
-  bool _readAlongGateWaiting = false;
   // Start-up card in the middle of the page: 'finding' while the audio's
-  // spot is located in the book, 'listening' while the runway builds.
+  // spot is located in the book, 'listening' until the transcript reaches
+  // the playhead.
   String? _readAlongPrep;
+  // Since read along was switched on, for timing the first lit sentence.
+  Stopwatch? _readAlongSince;
   Timer? _readAlongTimer;
   double? _readAlongLineStart;
+  ({double time, String cfi})? _readAlongAnchor;
   double _readAlongLineLastWord = 0;
   int _readAlongColor = PlayerSettings.defaultReadAlongColor;
   String _readAlongMode = 'word';
@@ -299,9 +298,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   DateTime? _readAlongLastMatch;
   bool _readAlongLost = false;
   // You moved the page yourself while read along runs. The narration keeps
-  // its coloring wherever it is, but the page stops following it until you
-  // tap Back to narration or the narration reaches the page you are on.
-  bool _readAlongBrowsing = false;
+  // its coloring wherever it is. Play or Back to narration returns to it.
+  final _readAlongFollow = ReadAlongFollow();
   DateTime _readAlongBrowseAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   // Sentence mode: the book a sentence (or a few) at a time in a view over
@@ -857,8 +855,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     final shown = sec == _sentenceSection &&
         i >= _sentenceIndex &&
         i < _sentenceIndex + _sentencesAtATime;
-    if (_readAlongBrowsing) {
-      if (shown) setState(() => _readAlongBrowsing = false);
+    if (_readAlongFollow.browsing) {
+      if (shown) setState(_readAlongFollow.caughtUp);
       return;
     }
     if (shown) return;
@@ -4223,8 +4221,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   }
 
   void _jumpToSearchResult(EpubSearchResult result) {
-    _rememberSpot(EbookSpotReason.beforeJump);
-    _holdOpenSpot = false;
+    // Also tells read along the reader is browsing, or it pulls the page
+    // straight back to the narration.
+    _userMoved('search');
     final wc = _epubController?.webViewController;
     final query = _lastSearchedQuery;
     final occ = _resultOccByCfi[result.cfi] ?? 0;
@@ -4438,7 +4437,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     }
     debugPrint('[FindEbook] query="$cleaned" hintBases=$hintBases');
 
-    final raw = await _fuzzyFindPassage(cleaned, hintBases);
+    final raw = await _fuzzyFindPassage(cleaned, hintBases, nearSeconds: nearSeconds);
     if (raw == null) return null;
     final best = raw['best'] as Map<String, dynamic>?;
     final second = raw['second'] as Map<String, dynamic>?;
@@ -4522,11 +4521,40 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// exact search uses - never the live book, that wedges page turns). Token
   /// bag-of-words narrows candidate windows cheaply, then character-level
   /// Levenshtein on the normalized window ranks them. Returns the two best
-  /// candidates across the book, hinted sections first with early exit.
+  /// candidates across the book, hinted sections first, then outward from
+  /// where [nearSeconds] of audio should sit, with early exit.
   Future<Map<String, dynamic>?> _fuzzyFindPassage(
-      String transcript, List<String> hintBases) async {
+      String transcript, List<String> hintBases, {double? nearSeconds}) async {
     final wc = _epubController?.webViewController;
     if (wc == null) return null;
+    final watch = Stopwatch()..start();
+    final hrefs = await _spineHrefs();
+    String base(String href) => href.split('#').first.split('/').last.toLowerCase();
+    final hinted = [
+      for (final b in hintBases)
+        for (var i = 0; i < hrefs.length; i++)
+          if (base(hrefs[i]) == b) i,
+    ];
+    final player = AudioPlayerService();
+    double? estimate;
+    if (nearSeconds != null &&
+        player.currentItemId == widget.itemId &&
+        player.totalDuration > 0 &&
+        hrefs.isNotEmpty) {
+      estimate = SyncPointEstimator.sectionAt(nearSeconds, player.totalDuration,
+          hrefs.length, await SyncPointStore.instance.load(widget.itemId));
+    }
+    final order = passageSearchOrder(hrefs.length, hinted, estimate);
+    // A strong hit this close to where the audio says it is ends the search,
+    // as one in a hinted section does. Section lengths vary, so the audio
+    // fraction can be several sections out (6 of 79 in a test book).
+    final ring = max(3.0, hrefs.length * 0.1);
+    final stopAt = [
+      ...hinted,
+      if (estimate != null)
+        for (var i = 0; i < hrefs.length; i++)
+          if ((i + 0.5 - estimate).abs() <= ring) i,
+    ];
     final res = await wc.callAsyncJavaScript(
       functionBody: r'''
         var sb = window.__absorbSearchBook;
@@ -4536,7 +4564,6 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           window.__absorbSearchBook = sb;
         }
         function toks(s){ return (s.toLowerCase().match(/[\p{L}\p{N}']+/gu) || []); }
-        function base(h){ return (h||'').split('#')[0].split('/').pop().toLowerCase(); }
         function lev(a,b){
           var m=a.length,n=b.length; if(!m)return n; if(!n)return m;
           var prev=new Array(n+1), cur=new Array(n+1), i, j, tmp;
@@ -4553,22 +4580,26 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         var tNorm = T.join(' ');
         var W = T.length;
         var items = (sb.spine && sb.spine.spineItems) ? sb.spine.spineItems : [];
-        var order = [], i;
-        for (i=0;i<items.length;i++){ if (hints.indexOf(base(items[i].href))!==-1) order.push(i); }
-        for (i=0;i<items.length;i++){ if (order.indexOf(i)===-1) order.push(i); }
-        var best=null, second=null;
+        if (order.length !== items.length) { order = []; for (var i=0;i<items.length;i++) order.push(i); }
+        // Section text is kept: the jump's retries and later finds search again.
+        var texts = sb.absorbTexts || (sb.absorbTexts = {});
+        var best=null, second=null, oi;
         function offer(c){
           if (!best || c.fine > best.fine){ second = best; best = c; }
           else if (!second || c.fine > second.fine){ second = c; }
         }
-        for (var oi=0; oi<order.length; oi++){
-          var idx=order[oi], item=items[idx], text='';
-          try {
-            await item.load(book.load.bind(book));
-            var d=item.document;
-            text = d ? ((d.body && d.body.textContent) || (d.documentElement && d.documentElement.textContent) || '') : '';
-          } catch(e){ text=''; }
-          finally { try { item.unload(); } catch(e2){} }
+        for (oi=0; oi<order.length; oi++){
+          var idx=order[oi], item=items[idx], text=texts[idx];
+          if (text === undefined) {
+            text = '';
+            try {
+              await item.load(book.load.bind(book));
+              var d=item.document;
+              text = d ? ((d.body && d.body.textContent) || (d.documentElement && d.documentElement.textContent) || '') : '';
+            } catch(e){ text=''; }
+            finally { try { item.unload(); } catch(e2){} }
+            texts[idx] = text;
+          }
           if (!text) continue;
           var st=[], re=/[\p{L}\p{N}']+/gu, mm;
           while((mm=re.exec(text))!==null){ st.push({t:mm[0].toLowerCase(), s:mm.index, e:mm.index+mm[0].length}); }
@@ -4595,17 +4626,20 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                     fine:fine, coarse:picked[pc].m/W,
                     excerpt:text.substring(st[s1].s, st[e1].e) });
           }
-          // A strong hit inside a hinted section is trustworthy enough to stop.
-          if (best && best.fine >= 0.85 && hints.indexOf(base(item.href))!==-1) break;
+          if (best && best.fine >= 0.85 && stopAt.indexOf(best.idx)!==-1) break;
         }
-        return JSON.stringify({best:best, second:second, tokens:W});
+        return JSON.stringify({best:best, second:second, tokens:W, scanned:Math.min(oi+1, order.length)});
       ''',
-      arguments: {'transcript': transcript, 'hints': hintBases},
+      arguments: {'transcript': transcript, 'order': order, 'stopAt': stopAt},
     ).timeout(const Duration(seconds: 90), onTimeout: () => null);
     final raw = res?.value;
     if (raw is! String || raw.isEmpty) return null;
     try {
-      return jsonDecode(raw) as Map<String, dynamic>;
+      final out = jsonDecode(raw) as Map<String, dynamic>;
+      debugPrint('[FindEbook] searched ${out['scanned']}/${order.length} sections '
+          'in ${watch.elapsedMilliseconds}ms '
+          '(estimate ${estimate?.toStringAsFixed(1) ?? '-'}, hinted $hinted)');
+      return out;
     } catch (_) {
       return null;
     }
@@ -5613,7 +5647,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       setState(() {
         _readAlongOn = true;
         _narrationReadAlong = true;
-        _readAlongBrowsing = false;
+        _readAlongFollow.caughtUp();
       });
     }
     ScreenWake.hold('reader', true);
@@ -5625,15 +5659,17 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     debugPrint('[ReadAlong] following the narration for ${widget.itemId}');
   }
 
-  Future<void> _narrationTick({bool force = false}) async {
+  Future<void> _narrationTick() async {
     final n = _narration;
     if (!mounted || !_readAlongOn || !_narrationReadAlong || n == null) return;
-    if (_narrationTickBusy) return;
     final player = AudioPlayerService();
     if (player.currentItemId != widget.itemId) {
       _stopReadAlong();
       return;
     }
+    if (_readAlongFollow.updatePlayback(player.isPlaying)) setState(() {});
+    _pushReadAlongFree();
+    if (_narrationTickBusy || _readAlongReturnWaitingForLayout) return;
     final svc = LyricsService.instance;
     if (++_narrationRouteTick % 33 == 0) unawaited(svc.refreshRoute());
     // The playhead runs ahead of what headphones are playing, so the clip is
@@ -5650,6 +5686,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     final id = clip?.fragment;
     if (clip == null || id == null) return;
     if (_sentenceMode) {
+      _readAlongFollow.takeReturn();
       _sentenceFollowClip(clip);
       return;
     }
@@ -5673,13 +5710,16 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       if (where is String && where != _narrationWhere && mounted) {
         setState(() => _narrationWhere = where as String);
       }
-      if (_readAlongBrowsing) {
+      if (where != 'missing') _narrationWentTo = null;
+      if (_readAlongFollow.browsing) {
         // The narration reached the page being browsed: follow it again.
         if (_narrationOnScreen && DateTime.now().difference(_readAlongBrowseAt) > const Duration(seconds: 2)) {
-          if (mounted) setState(() => _readAlongBrowsing = false);
+          if (mounted) setState(_readAlongFollow.caughtUp);
         }
         return;
       }
+      if (!mounted || !_readAlongOn || _readAlongReturnWaitingForLayout) return;
+      final force = _readAlongFollow.takeReturn();
       // A finger on the page is turning it. A swipe moves the page before
       // the finger lifts, and following the voice in that moment pulled the
       // page straight back, so it is the reader's until they let go.
@@ -5711,7 +5751,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         _narrationTurnAt = now;
         _readAlongTurnPending = now;
         unawaited(_turnPage(where == 'after', fresh: true));
-      } else if (where == 'missing' && !identical(_narrationWentTo, clip)) {
+      } else if (where == 'missing' && (force || !identical(_narrationWentTo, clip))) {
         _narrationWentTo = clip;
         _narrationTurnAt = now;
         _readAlongTurnPending = now;
@@ -5849,10 +5889,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     debugPrint('[ReadAlong] back in the foreground - picking up again');
-    await _startReadAlong(holdPlayback: false);
+    await _startReadAlong();
   }
 
-  Future<void> _startReadAlong({bool holdPlayback = true}) async {
+  Future<void> _startReadAlong() async {
     final player = AudioPlayerService();
     // Read along turns the pages itself, so the blind can't run at the same
     // time - one of them has to own the page.
@@ -5863,38 +5903,36 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         _autoScrollPaused = false;
       });
     }
-    // Pause first: the runway fills faster against a still playhead, and
-    // nobody wants to hear words the page can't show yet. A playing book
-    // resumes by itself once ready; a paused one gets a toast.
-    final wasPlaying = player.isPlaying;
-    final hold = holdPlayback && wasPlaying;
-    if (hold) await player.pause();
-    _readAlongGateArmed = false;
-    _readAlongGatePaused = hold;
-    _readAlongGateWaiting = !wasPlaying;
+    // Playback is never paused for this: the page catches up with the audio
+    // instead, a few seconds after the tap.
+    _readAlongSince = Stopwatch()..start();
     if (mounted) {
       setState(() {
         _readAlongOn = true;
         _readAlongPrep = 'finding';
       });
     }
-    // Go to where the audio is before anything else. Waiting for the first
-    // sentence to arrive and then paging forward from the saved spot took a
-    // page turn per page between the two.
-    await _readAlongJumpToAudio();
-    if (!mounted || !_readAlongOn) return;
-    setState(() => _readAlongPrep = 'listening');
+    // The transcript starts first. Its first window is around the playhead,
+    // so its lines are what finds the place in the book; a separate window
+    // for that transcribed the same audio twice before anything showed.
     if (!LyricsService.instance.isOn) {
       await LyricsService.instance.enableForCurrent();
       _readAlongStartedPipeline = true;
     }
     if (!mounted || !_readAlongOn) return;
     LyricsService.instance.readerOwns = true;
+    // Go to where the audio is before painting. Waiting for the first
+    // sentence to arrive and then paging forward from the saved spot took a
+    // page turn per page between the two.
+    await _readAlongJumpToAudio();
+    if (!mounted || !_readAlongOn) return;
+    setState(() => _readAlongPrep = 'listening');
     _readAlongColor = LyricsService.instance.readAlongColor;
     _readAlongMode = LyricsService.instance.readAlongMode;
     _readAlongLastPos = player.position.inMilliseconds / 1000.0;
     final wc = _epubController?.webViewController;
     await wc?.evaluateJavascript(source: _readAlongBootstrapSource());
+    _readAlongFreeSent = null;
     await wc?.evaluateJavascript(
         source: 'window.__absorbRA && __absorbRA.start()');
     await _applyReadAlongWholeSentences();
@@ -5902,7 +5940,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongAllowBack = true;
     _readAlongLastMatch = DateTime.now();
     _readAlongLost = false;
-    _readAlongBrowsing = false;
+    _readAlongFollow.caughtUp();
     _readAlongSeekAt = null;
     ScreenWake.hold('reader', true);
     _readAlongTimer?.cancel();
@@ -5933,10 +5971,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         bgArgb: p.bgColor.toARGB32());
   }
 
-  /// Put the page where the audio is. The book's own lines at the playhead
-  /// are the best needle when the transcript already has them; otherwise
-  /// listen to a short window around the playhead. Not finding it is not
-  /// fatal - the whole-book scan still runs once lines arrive.
+  /// Put the page where the audio is, from the transcript's lines at the
+  /// playhead: saved ones when this stretch was transcribed before, else the
+  /// live transcript's first window as it lands. Not finding it is not fatal -
+  /// the whole-book scan still runs once lines arrive.
   Future<void> _readAlongJumpToAudio() async {
     final player = AudioPlayerService();
     final pos = player.position.inMilliseconds / 1000.0;
@@ -5950,86 +5988,67 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       if (t != null && t.isNotEmpty) chapterHint = t;
     }
     final store = TranscriptLineStore.instance;
-    String? text;
-    var source = 'transcript';
-    final near = store.lineNear(widget.itemId, pos, holdAfter: 4, preShow: 4);
-    if (near != null && near.exact && !near.approx) {
-      final run = store
-          .fromLine(widget.itemId, near.start, 3)
-          .where((l) => l.exact && !l.approx)
-          .map((l) => l.text.trim())
-          .join(' ');
-      text = run.isEmpty ? near.text.trim() : run;
-      source = 'cached lines';
-    }
+    final watch = Stopwatch()..start();
+    final cached = store.lineNear(widget.itemId, pos, holdAfter: 4, preShow: 4);
     Map<String, dynamic>? decision;
-    var err = 4.0;
-    try {
-      if (text != null) {
-        decision = await _decideFindTarget(text, chapterHint,
-            nearSeconds: pos);
+    TranscriptLine? near;
+    String? tried;
+    var count = 3;
+    var searches = 0;
+    while (mounted &&
+        _readAlongOn &&
+        watch.elapsed < const Duration(seconds: 45)) {
+      // A transcript that was already running may be aimed past the moment
+      // of the tap, and silence or music there leaves no lines at all; then
+      // the lines at the playhead now, or the next book line, will do.
+      near = store.lineNear(widget.itemId, pos, holdAfter: 4, preShow: 4) ??
+          store.lineNear(widget.itemId,
+              player.position.inMilliseconds / 1000.0,
+              holdAfter: 4, preShow: 4) ??
+          store.nextExactLine(widget.itemId, pos);
+      final run = near == null || near.approx
+          ? const <TranscriptLine>[]
+          : store
+              .fromLine(widget.itemId, near.start, count)
+              .where((l) => !l.approx)
+              .toList();
+      final text = run.map((l) => l.text.trim()).join(' ');
+      if (text.isNotEmpty && text != tried) {
+        tried = text;
+        searches++;
+        try {
+          decision = await _decideFindTarget(text, chapterHint,
+              nearSeconds: near!.start);
+        } catch (e) {
+          debugPrint('[ReadAlong] find place failed: $e');
+        }
+        // Words too ordinary to pin down: try again with more of them as
+        // the transcript adds lines, up to about half a minute of audio.
+        if (decision != null || run.length >= 9) break;
+        count = run.length + 3;
+        continue;
       }
-      // Whisper around the playhead: a short window first, a longer one if
-      // the words were too ordinary to pin down.
-      for (final window in const [12.0, 30.0]) {
-        if (decision != null || !mounted || !_readAlongOn) break;
-        final r = await _transcribeForJump(pos, window);
-        if (r == null) break;
-        source = '${window.toStringAsFixed(0)}s window';
-        err = window / 2;
-        decision = await _decideFindTarget(r, chapterHint, nearSeconds: pos);
-      }
-    } catch (e) {
-      debugPrint('[ReadAlong] find place failed: $e');
+      if (!LyricsService.instance.isOn) break;
+      await Future.delayed(const Duration(milliseconds: 200));
     }
     if (!mounted || !_readAlongOn) return;
-    if (decision == null) {
+    final source = cached != null && !cached.approx ? 'saved lines' : 'new lines';
+    if (decision == null || near == null) {
       debugPrint('[ReadAlong] could not place the audio in the book '
-          '(pos ${pos.toStringAsFixed(1)}s, $source) - following from here');
+          '(pos ${pos.toStringAsFixed(1)}s, $source, $searches searches, '
+          '${watch.elapsedMilliseconds}ms) - following from here');
       return;
     }
     final jumped = await _jumpToFindHit(
         decision['href'] as String, decision['excerpt'] as String);
-    debugPrint('[ReadAlong] placed the audio at ${pos.toStringAsFixed(1)}s '
-        'via $source -> ${decision['href']} jumped=$jumped');
-    // The window sat around the playhead, so its middle is where the audio
-    // was. The lines that follow pin it exactly.
-    if (jumped && decision['s'] is num && decision['e'] is num) {
-      final mid = ((decision['s'] as num) + (decision['e'] as num)) / 2;
-      unawaited(_rememberEbookHit(decision, pos, mid, err));
+    debugPrint('[ReadAlong] placed the audio at ${near.start.toStringAsFixed(1)}s '
+        'via $source -> ${decision['href']} jumped=$jumped '
+        '($searches searches, ${watch.elapsedMilliseconds}ms)');
+    // The hit starts where the run of lines does, give or take a word.
+    if (jumped && decision['s'] is num) {
+      unawaited(_rememberEbookHit(
+          decision, near.start, (decision['s'] as num).toDouble(), 2));
     }
-  }
-
-  /// A transcript of [window] seconds around [pos], or null when the engine
-  /// can't (busy for too long, nothing downloaded, silence).
-  Future<String?> _transcribeForJump(double pos, double window) async {
-    for (var attempt = 0; attempt < 8; attempt++) {
-      try {
-        final r = await TranscriptionService.instance.transcribeAt(
-          itemId: widget.itemId,
-          positionSeconds: pos + window / 2,
-          windowSeconds: window,
-          leadSeconds: window,
-          preferAccuracy: false,
-          feature: TranscriptionFeature.readAlong,
-        );
-        try {
-          final f = File(r.audioPath);
-          if (f.existsSync()) await f.delete();
-        } catch (_) {}
-        final t = r.text.trim();
-        return t.isEmpty ? null : t;
-      } on TranscriptionException catch (e) {
-        if (e.kind == TranscriptionError.busy) {
-          await Future.delayed(const Duration(milliseconds: 700));
-          if (!mounted || !_readAlongOn) return null;
-          continue;
-        }
-        debugPrint('[ReadAlong] find place transcription failed: $e');
-        return null;
-      }
-    }
-    return null;
   }
 
   /// Centre-screen card while read along gets going, like Find in ebook's:
@@ -6150,11 +6169,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             ),
           );
         }
-        // After the gate, a seek can still land outside the transcript; the
-        // next chunk takes a few seconds and until then nothing lights up.
-        final gate = _narrationReadAlong
-            ? null
-            : (svc.gateProgress ?? (svc.buffering ? 0.0 : null));
+        // A seek can land outside the transcript; the next chunk takes a few
+        // seconds and until then nothing lights up.
+        final gate = _narrationReadAlong || !svc.buffering ? null : 0.0;
         if (gate != null) {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -6263,6 +6280,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           .catchError((_) => null);
     } catch (_) {}
     _readAlongLineStart = null;
+    _readAlongAnchor = null;
     _readAlongPageWords = 0;
     _readAlongLineWords = 0;
     _readAlongWordIndex = -1;
@@ -6271,22 +6289,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongSeekAt = null;
     _readAlongLastMatch = null;
     _readAlongLost = false;
-    _readAlongBrowsing = false;
-    _readAlongGateArmed = false;
-    _readAlongGateWaiting = false;
+    _readAlongFollow.caughtUp();
     if (_readAlongPrep != null) {
       _readAlongPrep = null;
       if (mounted) setState(() {});
-    }
-    // Leaving during the wait: put playback back the way it was found, or
-    // the book sits paused with nothing on screen to say why.
-    if (_readAlongGatePaused) {
-      _readAlongGatePaused = false;
-      final player = AudioPlayerService();
-      if (!player.isPlaying && player.currentItemId == widget.itemId) {
-        debugPrint('[ReadAlong] stopped while paused for the runway, resuming');
-        unawaited(player.play(logDetail: 'read along stopped', fromUi: true));
-      }
     }
     LyricsService.instance.readerOwns = false;
     _syncScreenWake();
@@ -6298,12 +6304,15 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   }
 
   Future<void> _readAlongTick() async {
-    if (!mounted || !_readAlongOn) return;
+    if (!mounted || !_readAlongOn || _narrationReadAlong) return;
     final player = AudioPlayerService();
     if (player.currentItemId != widget.itemId) {
       _stopReadAlong();
       return;
     }
+    if (_readAlongFollow.updatePlayback(player.isPlaying)) setState(() {});
+    _pushReadAlongFree();
+    if (_readAlongLocating || _readAlongReturnWaitingForLayout) return;
     final svc = LyricsService.instance;
     // Changing the color or word/sentence tracking in settings applies without
     // leaving the reader.
@@ -6317,37 +6326,18 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       _readAlongMode = svc.readAlongMode;
       _readAlongLineStart = null;
     }
-    // Same runway gate as the live transcript: painting before it is banked
-    // means the first stall leaves the page stuck on a stale sentence.
-    if (svc.gateProgress != null) {
-      if (_readAlongGateArmed) {
-        _readAlongGateArmed = false;
-        if (player.isPlaying) {
-          _readAlongGatePaused = true;
-          debugPrint('[ReadAlong] pausing while the runway builds');
-          await player.pause();
-        } else {
-          _readAlongGateWaiting = true;
-        }
-      } else if (_readAlongGatePaused && player.isPlaying) {
-        // Pressed play during the wait: their call, don't touch it again.
-        _readAlongGatePaused = false;
-      }
-      return;
-    }
-    _readAlongGateArmed = false;
-    if (_readAlongPrep != null && mounted) {
+    // Painting starts once the transcript reaches the playhead. The live
+    // transcript's banked runway is not waited for: with playback running it
+    // never fills on a device that transcribes slower than it plays, and
+    // read along does not pause playback to fill it.
+    if (_readAlongPrep != null) {
+      final at = player.position.inMilliseconds / 1000.0 -
+          svc.offsetSeconds +
+          0.15 * player.speed;
+      final first = TranscriptLineStore.instance
+          .lineNear(widget.itemId, at, preShow: 0.15);
+      if (first == null || first.approx) return;
       setState(() => _readAlongPrep = null);
-    }
-    if (_readAlongGatePaused) {
-      _readAlongGatePaused = false;
-      if (!player.isPlaying) {
-        debugPrint('[ReadAlong] runway ready, resuming');
-        await player.play(logDetail: 'read along ready', fromUi: true);
-      }
-    } else if (_readAlongGateWaiting) {
-      // The card leaving and the first sentence lighting up say it all.
-      _readAlongGateWaiting = false;
     }
     final pos = player.position.inMilliseconds / 1000.0;
     // Same sync offset the player uses, so headphones don't run the reader's
@@ -6366,6 +6356,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongLastPos = pos;
     if (seeked) {
       _readAlongAt = -1;
+      _readAlongAnchor = null;
       _readAlongLineStart = null;
       _readAlongPageWords = 0;
       _readAlongAllowBack = true;
@@ -6392,7 +6383,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // locating carries on, and the next hit clears the message.
     final lastMatch = _readAlongLastMatch;
     if (!_readAlongLost &&
-        !_readAlongBrowsing &&
+        !_readAlongFollow.browsing &&
         lastMatch != null &&
         player.isPlaying &&
         DateTime.now().difference(lastMatch) > const Duration(seconds: 45)) {
@@ -6410,6 +6401,27 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // tentative, and anchoring on one freezes the never-go-backwards guard
     // when the real line lands - so read along waits for real coverage.
     if (line == null || line.approx || line.text.trim().isEmpty) return;
+    final returning = _readAlongFollow.takeReturn();
+    if (returning) {
+      _readAlongAllowBack = true;
+      _readAlongTurnPending = null;
+      _readAlongStepped = false;
+      _readAlongMissSince = null;
+      _readAlongLastMatch = DateTime.now();
+      _readAlongLastScan = DateTime.fromMillisecondsSinceEpoch(0);
+      _readAlongAnchorLost();
+      final anchor = _readAlongAnchor;
+      if (anchor != null && anchor.time == line.start) {
+        // The CFI was made before coloring, so it survives an unloaded iframe.
+        _readAlongLocating = true;
+        try {
+          await _displayReadAlongAnchor(anchor.cfi);
+        } finally {
+          _readAlongLocating = false;
+        }
+        return;
+      }
+    }
     if (!seeked &&
         _readAlongLineStart != null &&
         line.start < _readAlongLineStart!) {
@@ -6429,7 +6441,6 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     if (line.start != _readAlongLineStart) {
-      if (_readAlongLocating) return;
       _readAlongLineStart = line.start;
       _readAlongLineLastWord = line.wordStarts.isNotEmpty
           ? min(line.end, line.wordStarts.last + 0.35)
@@ -6460,13 +6471,14 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         await _paintReadAlongLine(needle,
             exact: needleExact,
             wordMode: wordMode,
-            lineStart: needleExact && needle == line.text.trim() ? line.start : null);
+            returning: returning,
+            lineStart: needle == line.text.trim() ? line.start : null);
       } finally {
         _readAlongLocating = false;
       }
       return;
     }
-    if (_readAlongLocating || _readAlongPageWords == 0) return;
+    if (_readAlongPageWords == 0) return;
     // Following by sentence, the whole sentence stays lit, but the page still
     // turns once the words being heard have run onto the next one; a long
     // sentence ending a page used to leave you waiting on its last line. A
@@ -6500,11 +6512,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         wordIndex - _readAlongWordIndex <= 4) {
       wordIndex = _readAlongWordIndex + 1;
     }
-    if (wordIndex == _readAlongWordIndex) return;
+    if (wordIndex == _readAlongWordIndex && !_readAlongFollow.browsing) return;
     _readAlongWordIndex = wordIndex;
     final raw = await _epubController?.webViewController?.evaluateJavascript(
         source: 'window.__absorbRA ? __absorbRA.word($wordIndex) : ""');
-    if (!mounted || !_readAlongOn) return;
+    if (!mounted || !_readAlongOn || _readAlongFollow.returning ||
+        _readAlongLocating || _readAlongLineStart != line.start) return;
     Map<String, dynamic>? d;
     if (raw is String && raw.isNotEmpty) {
       try {
@@ -6514,9 +6527,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // The page turned into a different section and took the anchor with it:
     // locate the sentence again on the next tick.
     if (d == null || d['held'] != true) {
-      _readAlongLineStart = null;
-      _readAlongPageWords = 0;
-      _readAlongAt = -1;
+      _readAlongAnchorLost();
       return;
     }
     // The narration has run onto the next page mid-sentence. Turn there now
@@ -6541,27 +6552,61 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// painted, to tell when the voice has left the page.
   Future<void> _readAlongHeardWord(int lineIndex) async {
     if (lineIndex < 0) return;
+    final lineStart = _readAlongLineStart;
     final scaled = _readAlongLineWords > 0
         ? (lineIndex * _readAlongPageWords / _readAlongLineWords).floor()
         : lineIndex;
     final idx = scaled.clamp(0, _readAlongPageWords - 1);
-    if (idx == _readAlongHeardIndex) return;
+    if (idx == _readAlongHeardIndex && !_readAlongFollow.browsing) return;
     _readAlongHeardIndex = idx;
     final raw = await _epubController?.webViewController?.evaluateJavascript(
         source: 'window.__absorbRA ? __absorbRA.heard($idx) : ""');
-    if (!mounted || !_readAlongOn) return;
+    if (!mounted || !_readAlongOn || _readAlongFollow.returning ||
+        _readAlongLocating || _readAlongLineStart != lineStart) return;
     Map<String, dynamic>? d;
     if (raw is String && raw.isNotEmpty) {
       try {
         d = jsonDecode(raw) as Map<String, dynamic>;
       } catch (_) {}
     }
-    if (d == null || d['held'] != true) return;
+    if (d == null || d['held'] != true) {
+      _readAlongAnchorLost();
+      return;
+    }
     _readAlongLastMatch = DateTime.now();
     if (d['visible'] == false) {
       _readAlongTurn(d['cfi'], d['dir'],
           why: 'the voice is on to the next page mid-sentence (word $idx)');
+    } else if (d['seen'] == true) {
+      _readAlongCaughtUp();
     }
+  }
+
+  bool? _readAlongFreeSent;
+
+  /// Tells the page whether a resize should hold the lit sentence on screen.
+  /// While browsing it must not: closing the contents or tapping with the
+  /// bars up resizes the page, and the hold took the reader straight back.
+  void _pushReadAlongFree() {
+    final free = _readAlongFollow.browsing;
+    if (free == _readAlongFreeSent) return;
+    _readAlongFreeSent = free;
+    _epubController?.webViewController
+        ?.evaluateJavascript(source: 'window.__absorbRA && (__absorbRA.free = $free)')
+        .catchError((_) => null);
+  }
+
+  void _readAlongAnchorLost() {
+    _readAlongLineStart = null;
+    _readAlongPageWords = 0;
+    _readAlongAt = -1;
+  }
+
+  Future<void> _displayReadAlongAnchor(String cfi) async {
+    await _epubController?.webViewController?.callAsyncJavaScript(
+      functionBody: 'await rendition.display(cfi);',
+      arguments: {'cfi': cfi},
+    ).timeout(const Duration(seconds: 3), onTimeout: () => null);
   }
 
   /// A page turn, jump or scroll the reader asked for. From here on the
@@ -6571,7 +6616,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   void _userMoved(String how) {
     _readingActiveAt = DateTime.now();
     _userMovedAt = DateTime.now();
-    if (const {'chapter', 'highlight', 'bookmark', 'history'}.contains(how)) {
+    if (const {'chapter', 'search', 'highlight', 'bookmark', 'history'}.contains(how)) {
       _rememberSpot(EbookSpotReason.beforeJump);
     }
     if (_holdOpenSpot) {
@@ -6585,16 +6630,19 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     if (!_readAlongOn) return;
     _readAlongBrowseAt = DateTime.now();
     _readAlongSeenSince = null;
-    if (_readAlongBrowsing) return;
+    final wasBrowsing = _readAlongFollow.browsing;
+    _readAlongFollow.browse(playing: AudioPlayerService().isPlaying);
+    _pushReadAlongFree();
+    if (wasBrowsing) return;
     debugPrint('[ReadAlong] browsing ($how) - not following the narration');
-    if (mounted) setState(() => _readAlongBrowsing = true);
+    if (mounted) setState(() {});
   }
 
   /// Following picks back up once the narration has stayed on screen for a
   /// moment with the page at rest. Judged straight after a tap, the old page
   /// is still showing and the turn would be pulled back.
   void _readAlongCaughtUp() {
-    if (!_readAlongBrowsing) return;
+    if (!_readAlongFollow.browsing) return;
     final now = DateTime.now();
     final seen = _readAlongSeenSince ??= now;
     if (now.difference(_readAlongBrowseAt) < const Duration(seconds: 2) ||
@@ -6602,44 +6650,19 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     debugPrint('[ReadAlong] the narration is on this page - following again');
-    if (mounted) setState(() => _readAlongBrowsing = false);
+    if (mounted) setState(_readAlongFollow.caughtUp);
   }
 
-  /// Back from browsing: show the sentence being read now. Straight there
-  /// when it is still lit in a loaded section; otherwise the same way a seek
-  /// finds it again.
-  Future<void> _backToNarration() async {
+  // The next tick handles the return once the controls finish resizing the page.
+  bool get _readAlongReturnWaitingForLayout =>
+      _readAlongFollow.returning && (_barsMoving || _barsInLayout != _barsWanted);
+
+  void _backToNarration() {
     if (!_readAlongOn) return;
     setState(() {
-      _readAlongBrowsing = false;
+      _readAlongFollow.requestReturn();
       _showControls = false;
     });
-    if (_narrationReadAlong) {
-      _narrationWentTo = null;
-      await _narrationTick(force: true);
-      return;
-    }
-    _readAlongAllowBack = true;
-    _readAlongTurnPending = null;
-    _readAlongStepped = false;
-    _readAlongMissSince = null;
-    _readAlongLastMatch = DateTime.now();
-    final wc = _epubController?.webViewController;
-    final raw = await wc?.evaluateJavascript(
-        source: 'window.__absorbRA ? __absorbRA.curCfi() : ""');
-    if (!mounted || !_readAlongOn) return;
-    if (raw is String && raw.startsWith('epubcfi(')) {
-      debugPrint('[ReadAlong] back to narration: showing the lit sentence');
-      _readAlongLastTurn = DateTime.now();
-      _epubController?.display(cfi: raw);
-      return;
-    }
-    debugPrint('[ReadAlong] back to narration: finding the sentence again');
-    await wc?.evaluateJavascript(source: 'window.__absorbRA && __absorbRA.clear()');
-    _readAlongAt = -1;
-    _readAlongLineStart = null;
-    _readAlongPageWords = 0;
-    _readAlongLastScan = DateTime.fromMillisecondsSinceEpoch(0);
   }
 
   /// Whether the section the narration was last found in ends on the page on
@@ -6656,10 +6679,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// a word on the next page take turns dragging the spread back and forth.
   void _readAlongTurn(Object? cfi, Object? dir, {required String why}) {
     if (dir is! num || dir == 0) return;
-    if (_readAlongBrowsing) {
+    if (_readAlongFollow.browsing) {
       _readAlongSeenSince = null;
       return;
     }
+    if (_readAlongFollow.returning) return;
     if (_curlPointer != null) return;
     // A finger on a scrolling page is moving it; it is yours until you let go.
     final down = _touchDownAt;
@@ -6701,10 +6725,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// line that isn't in the rendered sections (chapter boundary) is found via
   /// the search book when its text is ebook-exact; Whisper-flavored lines
   /// that don't match are skipped - the next exact line re-anchors.
-  /// [lineStart] is the audio time the sentence starts at, when the needle is
-  /// a book line heard at a known moment; every such hit is a sync point.
+  /// [lineStart] is the audio time of the needle, when it's the current line.
+  /// An exact hit at a known time is also a sync point.
   Future<void> _paintReadAlongLine(String needle,
-      {required bool exact, required bool wordMode, double? lineStart}) async {
+      {required bool exact, required bool wordMode, required bool returning,
+      double? lineStart}) async {
     final wc = _epubController?.webViewController;
     if (wc == null) return;
     final watch = Stopwatch()..start();
@@ -6744,12 +6769,22 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       _readAlongSentenceLit = !wordMode;
       _readAlongHeardIndex = -1;
       _readAlongAt = (d['at'] as num?)?.toInt() ?? -1;
+      final anchor = d['anchor'];
+      if (lineStart != null && anchor is String && anchor.isNotEmpty) {
+        _readAlongAnchor = (time: lineStart, cfi: anchor);
+      }
       // Logs the heard line against the page sentence it landed on, so a
       // mis-mapping shows up as two different sentences on one line.
       debugPrint('[ReadAlong] "$head" -> page@$_readAlongAt '
           'words=$_readAlongPageWords visible=${d['visible']} '
           '${watch.elapsedMilliseconds}ms | page: "${d['sentence']}"');
-      if (lineStart != null && d['si'] is num && _readAlongAt >= 0) {
+      final since = _readAlongSince;
+      if (since != null) {
+        _readAlongSince = null;
+        debugPrint('[ReadAlong] first sentence lit ${since.elapsedMilliseconds}ms '
+            'after read along was switched on');
+      }
+      if (exact && lineStart != null && d['si'] is num && _readAlongAt >= 0) {
         unawaited(SyncPointStore.instance.add(
           widget.itemId,
           SyncPoint(
@@ -6764,7 +6799,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         ));
       }
       if (d['visible'] == false) {
-        _readAlongTurn(d['cfi'], d['dir'], why: 'sentence is off the page');
+        if (returning && !_readAlongFollow.browsing && !_readAlongFollow.returning &&
+            anchor is String && anchor.isNotEmpty) {
+          await _displayReadAlongAnchor(anchor);
+        } else {
+          _readAlongTurn(d['cfi'], d['dir'], why: 'sentence is off the page');
+        }
       } else if (d['seen'] == true) {
         _readAlongCaughtUp();
       }
@@ -6781,7 +6821,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     if (!exact) return;
     // While you read elsewhere the narration moving into a section that isn't
     // loaded is expected, and the step or scan below would move your page.
-    if (_readAlongBrowsing) return;
+    if (_readAlongFollow.browsing || _readAlongFollow.returning) return;
     // That scan loads every section of the book, which takes seconds and
     // stalls the page while it runs, and it lands on the section start, not
     // the sentence. One miss is usually a sentence sitting off the current
@@ -6849,7 +6889,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return JSON.stringify({href: found});
     ''', arguments: {'needle': needle});
     final hraw = hres?.value;
-    if (!mounted || !_readAlongOn || hraw is! String) return;
+    if (!mounted || !_readAlongOn || hraw is! String ||
+        _readAlongFollow.browsing || _readAlongFollow.returning) return;
     String href = '';
     try {
       href = (jsonDecode(hraw) as Map<String, dynamic>)['href'] as String? ?? '';
@@ -8607,8 +8648,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 // A line that missed gets another look once the page moves:
                 // stepping into the next chapter renders the sentence that
                 // wasn't on the pages before.
-                if (_readAlongPageWords == 0 && !_readAlongLocating) {
-                  _readAlongLineStart = null;
+                if (!_readAlongLocating) {
+                  if (_readAlongPageWords == 0) _readAlongLineStart = null;
+                  _readAlongWordIndex = -1;
+                  _readAlongHeardIndex = -1;
                 }
                 // Ignore relocations while backgrounded: the recents/resize
                 // re-paginate fires a stray one that would save the wrong page.
@@ -8754,7 +8797,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                               child: Center(
                                 // Browsing with the lit sentence still in
                                 // view leaves nothing to go back to.
-                                child: _readAlongBrowsing && !(_narrationReadAlong && _narrationOnScreen)
+                                 child: _readAlongFollow.browsing && !(_narrationReadAlong && _narrationOnScreen)
                                     ? _backToNarrationButton(accent)
                                     : _readAlongSyncPill(fg),
                               ),

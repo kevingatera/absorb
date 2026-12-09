@@ -3957,6 +3957,26 @@ class default_DefaultViewManager {
     this.resize();
   }
   resize(width, height, epubcfi) {
+    // Absorb patch: a resize clears the views, and a display still rendering
+    // into them then never finishes, holding every later page move behind
+    // it. Wait for the display in flight (a jump, a read along turn or the
+    // last resize's own), 3 s at most, then resize once to the latest size.
+    var mv = window.__absorbPending;
+    if (mv && mv.done && !mv.resizeForced) {
+      mv.resizeArgs = arguments;
+      if (!mv.resizeWaiting) {
+        mv.resizeWaiting = true;
+        var self = this;
+        var go = function () {
+          if (mv.resizeForced) return;
+          mv.resizeForced = true;
+          self.resize.apply(self, mv.resizeArgs);
+        };
+        mv.done.then(go, go);
+        setTimeout(go, 3000);
+      }
+      return;
+    }
     let stageSize = this.stage.size(width, height);
 
     // For Safari, wait for orientation to catch up
@@ -7905,6 +7925,11 @@ class rendition_Rendition {
        * @memberof Rendition
        */
       this.emit(constants["c" /* EVENTS */].RENDITION.DISPLAY_ERROR, err);
+      // Absorb patch: settle the display, or it holds the queue and every
+      // later page turn waits behind it. A resize that clears the views
+      // mid-render fails a display this way.
+      if (this.displaying === displaying) this.displaying = undefined;
+      displaying.reject(err);
     });
     return displayed;
   }

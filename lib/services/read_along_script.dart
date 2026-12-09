@@ -406,10 +406,15 @@ const String _body = r'''
     return JSON.stringify(RA.settling && RA.held ? { held: true, visible: true, dir: 0 } : { held: false });
   };
 
+  // Set while the reader browses away from the narration: a resize then
+  // keeps their page, not the lit sentence.
+  RA.free = false;
+
   // Where a resize should put the reader back: the lit sentence, when it
   // was on screen. Made before its spans went in, so it reads the same in
   // the fresh page the resize builds.
   RA.holdCfi = function() {
+    if (RA.free) return '';
     var st = RA.cur || RA.held;
     if (!st || !st.shown || !st.cfi) return '';
     var flow = (rendition.settings && rendition.settings.flow) || '';
@@ -421,6 +426,7 @@ const String _body = r'''
   // would no longer fit, so the page starts with it instead. '' when they
   // fit, or nothing lit is on screen.
   RA.fitCfi = function(delta) {
+    if (RA.free) return '';
     var st = RA.cur;
     if (!st || !st.shown || !st.cfi || delta >= 0) return '';
     var doc = st.doc, body = doc.body, bottom = -Infinity;
@@ -936,6 +942,7 @@ const String _body = r'''
         var at = RA.locateOffset(map, sStart), r0 = doc.createRange();
         r0.setStart(at.node, at.offset);
         var cfi = c.cfiFromRange(r0);
+        out.anchor = cfi;
         var spans = RA.light(c, { sStart: sStart, sEnd: sEnd, words: words, first: first,
           wordMode: lightWords, wordRanges: wordRanges, wordFirst: wordFirst, cfi: cfi });
         // Where the sentence sits is judged from the spans themselves, now
