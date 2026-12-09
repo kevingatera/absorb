@@ -2137,7 +2137,8 @@ function setupRenditionBlocking() {
         if (window.__absorbMoving === move) window.__absorbMoving = null;
       };
       var p = originalDisplay(cfi);
-      Promise.resolve(p).then(landed, landed);
+      move.done = Promise.resolve(p);
+      move.done.then(landed, landed);
       return p;
     };
   }
