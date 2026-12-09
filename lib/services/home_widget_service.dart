@@ -1681,7 +1681,7 @@ class HomeWidgetService {
     // The version moves when the cover is replaced on the server.
     final cacheKey = '$itemId|$coverUrl|${_coverVersion(itemId)}';
     if (_lastCoverItemId == cacheKey) {
-      debugPrint('[WidgetDebug] cover unchanged, skipping (key=$cacheKey)');
+      debugPrint('[WidgetDebug] cover unchanged, skipping ($itemId)');
       return;
     }
     _lastCoverItemId = cacheKey;
