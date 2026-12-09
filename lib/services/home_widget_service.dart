@@ -1419,7 +1419,7 @@ class HomeWidgetService {
     final coverUrl = player.currentCoverUrl;
     final cacheKey = '$itemId|$coverUrl';
     if (_lastCoverItemId == cacheKey) {
-      debugPrint('[WidgetDebug] cover unchanged, skipping (key=$cacheKey)');
+      debugPrint('[WidgetDebug] cover unchanged, skipping ($itemId)');
       return;
     }
     _lastCoverItemId = cacheKey;
