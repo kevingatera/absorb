@@ -1563,7 +1563,16 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
 
   Future<void> _updateMarginH(int margin) async {
     // Side margins resize the WebView (handled in _buildViewerArea), so just
-    // rebuild - no CSS re-apply needed.
+    // rebuild - no CSS re-apply needed. Like the bars, mark the words the
+    // page starts with first, or the narrower page starts earlier.
+    if (margin == _marginH) return;
+    if (!_scroll) {
+      try {
+        await _epubController?.webViewController
+            ?.evaluateJavascript(source: 'window.__absorbPrepareResize && __absorbPrepareResize(0)');
+      } catch (_) {}
+      if (!mounted) return;
+    }
     setState(() => _marginH = margin);
     await ScopedPrefs.setInt(_kMarginH, margin);
   }
