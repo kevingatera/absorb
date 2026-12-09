@@ -1541,7 +1541,16 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
 
   Future<void> _updateMarginH(int margin) async {
     // Side margins resize the WebView (handled in _buildViewerArea), so just
-    // rebuild - no CSS re-apply needed.
+    // rebuild - no CSS re-apply needed. Like the bars, mark the words the
+    // page starts with first, or the narrower page starts earlier.
+    if (margin == _marginH) return;
+    if (!_scroll) {
+      try {
+        await _epubController?.webViewController
+            ?.evaluateJavascript(source: 'window.__absorbPrepareResize && __absorbPrepareResize(0)');
+      } catch (_) {}
+      if (!mounted) return;
+    }
     setState(() => _marginH = margin);
     await ScopedPrefs.setInt(_kMarginH, margin);
   }
@@ -7193,7 +7202,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       desktopScrollWrap: false,
-      builder: (ctx) => AdaptiveDraggableScrollableSheet(
+      // The lists live with the sheet so a swiped-away row updates the counts.
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheetState) => AdaptiveDraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.6,
         maxChildSize: 0.9,
@@ -7209,7 +7219,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                     Text(AppLocalizations.of(ctx)!.readerAnnotations, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     Text(
-                      '${_annotations.length}',
+                      '${highlights.length + bookmarks.length}',
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     if (ModalSurface.isDesktopOf(ctx)) ...[
@@ -7256,7 +7266,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                                   color: cs.error,
                                   child: Icon(Icons.delete_rounded, color: cs.onError),
                                 ),
-                                onDismissed: (_) => _removeHighlight(h),
+                                onDismissed: (_) {
+                                  setSheetState(() => highlights.remove(h));
+                                  _removeHighlight(h);
+                                },
                                 child: ListTile(
                                   leading: Container(
                                     width: 4,
@@ -7319,7 +7332,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                                   color: cs.error,
                                   child: Icon(Icons.delete_rounded, color: cs.onError),
                                 ),
-                                onDismissed: (_) => _removeBookmarkAnnotation(bm),
+                                onDismissed: (_) {
+                                  setSheetState(() => bookmarks.remove(bm));
+                                  _removeBookmarkAnnotation(bm);
+                                },
                                 child: ListTile(
                                   trailing: AppPlatform.isTv
                                       ? _tvNoteActions(ctx, bm, () => _removeBookmarkAnnotation(bm))
@@ -7350,7 +7366,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 
