@@ -6912,6 +6912,11 @@ class layout_Layout {
     }
     if (this.name === "reflowable" && this._flow === "paginated" && !(_gap >= 0)) {
       gap = section % 2 === 0 ? section : section - 1;
+      // Absorb patch: half the gap pads each side of a page, and a twelfth of
+      // the width there kept the app's side margin setting from going small.
+      // A single page takes its margins from that setting; a spread keeps the
+      // wider gutter between its two pages.
+      if (divisor === 1) gap = 8;
     }
     if (this.name === "pre-paginated") {
       gap = 0;
