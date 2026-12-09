@@ -2136,7 +2136,12 @@ function setupRenditionBlocking() {
       window.__absorbMoveSeq = move.seq;
       window.__absorbMoving = move;
       var landed = function () {
-        if (window.__absorbMoving === move) window.__absorbMoving = null;
+        if (window.__absorbMoving === move) {
+          window.__absorbMoving = null;
+          // Its relocated event comes a couple of frames later; until then
+          // a resize must not go back to the page it left.
+          window.__absorbLanded = move;
+        }
       };
       var p = originalDisplay(cfi);
       move.done = Promise.resolve(p);
@@ -2171,7 +2176,7 @@ function holdSpotThroughResize(r) {
     // the page whatever the new size fits around it.
     var held = window.__absorbRA && window.__absorbRA.holdCfi ? window.__absorbRA.holdCfi() : "";
     var a = window.__absorbAnchor;
-    var moving = window.__absorbMoving;
+    var moving = window.__absorbMoving || window.__absorbLanded;
     // An anchor taken before the reader's latest move, or while it was still
     // landing, marks the page they left.
     var stale = a && (a.seq !== (window.__absorbMoveSeq || 0) || a.moving);
@@ -2234,7 +2239,10 @@ function holdSpotThroughResize(r) {
         (settling && moved ? " (kept: reader moved)" : ""));
     }
     if (settling && !moved) return;
-    if (cfi) spot = cfi;
+    if (cfi) {
+      spot = cfi;
+      window.__absorbLanded = null;
+    }
   });
 }
 
