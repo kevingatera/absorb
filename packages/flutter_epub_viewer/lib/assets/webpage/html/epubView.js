@@ -2152,6 +2152,18 @@ function setupRenditionBlocking() {
       return originalPrev();
     };
 
+    // The display still rendering, which a resize waits for (see the view
+    // manager's resize in epub.js).
+    var pending = function (p) {
+      var entry = { done: Promise.resolve(p) };
+      window.__absorbPending = entry;
+      var clear = function () {
+        if (window.__absorbPending === entry) window.__absorbPending = null;
+      };
+      entry.done.then(clear, clear);
+      return p;
+    };
+
     // Override display() - this is what actually changes the page
     rendition.display = function (cfi) {
       // A resize has to draw its page whatever else is going on: see
@@ -2166,7 +2178,7 @@ function setupRenditionBlocking() {
       if (window.__absorbLogMoves) {
         blindNotify("absorbAutoScrollLog", "display " + cfi + (resize ? " (resize)" : ""));
       }
-      if (resize) return originalDisplay(cfi);
+      if (resize) return pending(originalDisplay(cfi));
       window.__absorbUserMoveAt = Date.now();
       // Until it lands, a resize must go where the reader is going, not to
       // the page they are leaving: a contents jump hides the bars mid-move.
@@ -2182,7 +2194,7 @@ function setupRenditionBlocking() {
           window.__absorbLanded = move;
         }
       };
-      var p = originalDisplay(cfi);
+      var p = pending(originalDisplay(cfi));
       move.done = Promise.resolve(p);
       move.done.then(landed, landed);
       return p;
