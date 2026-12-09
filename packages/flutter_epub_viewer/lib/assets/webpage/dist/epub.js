@@ -3959,9 +3959,9 @@ class default_DefaultViewManager {
   resize(width, height, epubcfi) {
     // Absorb patch: a resize clears the views, and a display still rendering
     // into them then never finishes, holding every later page move behind
-    // it. Wait for a jump the reader made to land, 3 s at most, then resize
-    // once to the latest size.
-    var mv = window.__absorbMoving;
+    // it. Wait for the display in flight (a jump, a read along turn or the
+    // last resize's own), 3 s at most, then resize once to the latest size.
+    var mv = window.__absorbPending;
     if (mv && mv.done && !mv.resizeForced) {
       mv.resizeArgs = arguments;
       if (!mv.resizeWaiting) {
