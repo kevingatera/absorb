@@ -3957,6 +3957,26 @@ class default_DefaultViewManager {
     this.resize();
   }
   resize(width, height, epubcfi) {
+    // Absorb patch: a resize clears the views, and a display still rendering
+    // into them then never finishes, holding every later page move behind
+    // it. Wait for a jump the reader made to land, 3 s at most, then resize
+    // once to the latest size.
+    var mv = window.__absorbMoving;
+    if (mv && mv.done && !mv.resizeForced) {
+      mv.resizeArgs = arguments;
+      if (!mv.resizeWaiting) {
+        mv.resizeWaiting = true;
+        var self = this;
+        var go = function () {
+          if (mv.resizeForced) return;
+          mv.resizeForced = true;
+          self.resize.apply(self, mv.resizeArgs);
+        };
+        mv.done.then(go, go);
+        setTimeout(go, 3000);
+      }
+      return;
+    }
     let stageSize = this.stage.size(width, height);
 
     // For Safari, wait for orientation to catch up
