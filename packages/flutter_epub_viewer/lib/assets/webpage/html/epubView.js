@@ -2124,7 +2124,7 @@ function setupRenditionBlocking() {
         return Promise.resolve(rendition.location);
       }
       // A resize putting the page back is not the reader moving.
-      var resize = !!window.__absorbResizeDisplaying;
+      var resize = !!window.__absorbResizeCall;
       if (window.__absorbLogMoves) {
         blindNotify("absorbAutoScrollLog", "display " + cfi + (resize ? " (resize)" : ""));
       }
@@ -2193,7 +2193,10 @@ function holdSpotThroughResize(r) {
     if (hasActiveSelection()) clearSelection();
     // The relocated event for this display comes a couple of frames after it
     // resolves.
+    var settled = false;
     var settle = function () {
+      if (settled) return;
+      settled = true;
       resizing--;
       if (resizing <= 0) {
         window.__absorbResizeDisplaying = false;
@@ -2208,7 +2211,15 @@ function holdSpotThroughResize(r) {
       }
       quietUntil = Date.now() + 500;
     };
-    Promise.resolve(this.display(cfi)).then(settle, settle);
+    // Marks only this call as the resize's own: a page move the reader makes
+    // while it is still landing is theirs.
+    var p;
+    window.__absorbResizeCall = true;
+    try { p = this.display(cfi); } finally { window.__absorbResizeCall = false; }
+    Promise.resolve(p).then(settle, settle);
+    // A display that never lands must not leave every later move counted as
+    // part of this resize.
+    setTimeout(settle, 3000);
   };
   r.on("relocated", function (location) {
     var cfi = location && location.start ? location.start.cfi : null;
