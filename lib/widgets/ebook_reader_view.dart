@@ -284,7 +284,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// Disappearing Ink writes the pages in its own time, so the reader can't
   /// turn them. After a jump from the menu the page is theirs again until the
   /// narration is back on screen.
-  bool get _inkHoldsPage => _readAlongOn && _inkOn && !_readAlongBrowsing;
+  bool get _inkHoldsPage => _readAlongOn && _inkOn && !_readAlongFollow.browsing;
   bool _inkHeld = false;
 
   void _syncInkHold() {
@@ -5956,7 +5956,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     _syncInkHold();
-    final rest = _readAlongBrowsing;
+    final rest = _readAlongFollow.browsing;
     if (rest == _inkResting && ++_inkRestTick % 5 != 0) return;
     _inkResting = rest;
     try {
@@ -6677,7 +6677,6 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _readAlongSeekAt = null;
     _readAlongLastMatch = null;
     _readAlongLost = false;
-    _readAlongBrowsing = false;
     _readAlongFollow.caughtUp();
     if (_readAlongPrep != null) {
       _readAlongPrep = null;
@@ -7033,7 +7032,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     _pushReadAlongFree();
     if (wasBrowsing) return;
     debugPrint('[ReadAlong] browsing ($how) - not following the narration');
-    if (mounted) setState(() => _readAlongBrowsing = true);
+    if (mounted) setState(() {});
     _syncInkRest();
   }
 
