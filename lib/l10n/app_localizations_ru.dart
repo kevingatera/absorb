@@ -12855,6 +12855,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Когда выключено, в статистике это считается временем прослушивания.';
 
   @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
+
+  @override
   String get readAlongColor => 'Цвет чтения вместе с аудио';
 
   @override
@@ -17226,4 +17233,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authorLookupNone => 'No author details for this book';
+
+  @override
+  String absorbingPageDotLabel(int current, int total) {
+    return 'Card $current of $total';
+  }
 }

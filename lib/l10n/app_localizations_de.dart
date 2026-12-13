@@ -12804,6 +12804,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wenn das aus ist, zählt es in deinen Statistiken als Hörzeit.';
 
   @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
+
+  @override
   String get readAlongColor => 'Mitlesefarbe';
 
   @override

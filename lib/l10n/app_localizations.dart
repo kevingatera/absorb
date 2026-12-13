@@ -21641,6 +21641,18 @@ abstract class AppLocalizations {
   /// **'When this is off, it counts as listening time in your stats.'**
   String get readAlongAsReadingHint;
 
+  /// No description provided for @readAlongWholeSentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each sentence on one page'**
+  String get readAlongWholeSentences;
+
+  /// No description provided for @readAlongWholeSentencesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In page mode, a sentence that would run over the page edge starts the next page.'**
+  String get readAlongWholeSentencesHint;
+
   /// No description provided for @readAlongColor.
   ///
   /// In en, this message translates to:
@@ -28558,6 +28570,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No author details for this book'**
   String get authorLookupNone;
+
+  /// No description provided for @absorbingPageDotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {current} of {total}'**
+  String absorbingPageDotLabel(int current, int total);
 }
 
 class _AppLocalizationsDelegate

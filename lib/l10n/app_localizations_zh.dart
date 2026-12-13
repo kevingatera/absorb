@@ -12220,6 +12220,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readAlongAsReadingHint => '关闭时，它会在统计中计为收听时间。';
 
   @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
+
+  @override
   String get readAlongColor => '跟读颜色';
 
   @override
@@ -16263,4 +16270,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authorLookupNone => 'No author details for this book';
+
+  @override
+  String absorbingPageDotLabel(int current, int total) {
+    return 'Card $current of $total';
+  }
 }
