@@ -302,6 +302,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   // spot is located in the book, 'listening' until the transcript reaches
   // the playhead.
   String? _readAlongPrep;
+  // The prep card stays up until a sentence has actually been located and lit
+  // on the page, not just until a transcript line exists near the playhead.
+  bool _readAlongLitOnce = false;
   // Since read along was switched on, for timing the first lit sentence.
   Stopwatch? _readAlongSince;
   Timer? _readAlongTimer;
@@ -6721,6 +6724,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // Playback is never paused for this: the page catches up with the audio
     // instead, a few seconds after the tap.
     _readAlongSince = Stopwatch()..start();
+    _readAlongLitOnce = false;
     if (mounted) {
       _stopSentenceAuto();
       setState(() {
@@ -7172,13 +7176,18 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // never fills on a device that transcribes slower than it plays, and
     // read along does not pause playback to fill it.
     if (_readAlongPrep != null) {
-      final at = player.position.inMilliseconds / 1000.0 -
-          svc.offsetSeconds +
-          0.15 * player.speed;
-      final first = TranscriptLineStore.instance
-          .lineNear(widget.itemId, at, preShow: 0.15);
-      if (first == null || first.approx) return;
-      setState(() => _readAlongPrep = null);
+      if (_readAlongLitOnce) {
+        setState(() => _readAlongPrep = null);
+      } else {
+        final at = player.position.inMilliseconds / 1000.0 -
+            svc.offsetSeconds +
+            0.15 * player.speed;
+        final first = TranscriptLineStore.instance
+            .lineNear(widget.itemId, at, preShow: 0.15);
+        if (first == null || first.approx) return;
+        // A real line exists, but the card stays until locating it actually
+        // lights a sentence on the page (below); a miss must not drop it.
+      }
     }
     final pos = player.position.inMilliseconds / 1000.0;
     // Same sync offset the player uses, so headphones don't run the reader's
@@ -7625,6 +7634,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       return;
     }
     if (d != null && d['found'] == true) {
+      if (!_readAlongLitOnce) {
+        _readAlongLitOnce = true;
+        if (_readAlongPrep != null && mounted) {
+          setState(() => _readAlongPrep = null);
+        }
+      }
       _readAlongMissSince = null;
       _readAlongStepped = false;
       _readAlongLastMatch = DateTime.now();
