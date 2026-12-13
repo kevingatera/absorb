@@ -264,6 +264,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   DateTime? _touchDownAt;
   double? _ptrDownX;
   double? _ptrDownY;
+  DateTime? _ptrDownAt;
 
   // Key to force-rebuild EpubViewer when layout mode changes
   int _viewerKey = 0;
@@ -2036,6 +2037,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       debugPrint('[ReaderTap] DROPPED frac=${frac.toStringAsFixed(2)} src=$source (handled by the Listener)');
       return;
     }
+    // A selection is up: the press that made it ended here, and taps from now
+    // belong to the selection (its handles and toolbar), not to the page.
+    if (_selectionText != null) {
+      debugPrint('[ReaderTap] DROPPED frac=${frac.toStringAsFixed(2)} src=$source (selection active)');
+      return;
+    }
     final now = DateTime.now();
     final sinceMs = now.difference(_lastReaderTap).inMilliseconds;
     if (sinceMs < 350) {
@@ -2527,10 +2534,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           try {
             // Track the touch start and whether the gesture became a drag, so a
             // swipe doesn't fall through to a center-tap (menu toggle) on release.
-            var _tsx=null,_tsy=null,_dragged=false;
+            var _tsx=null,_tsy=null,_dragged=false,_touchAt=null,_heldTap=false;
             doc.addEventListener('touchstart',function(e){
-              if(e.touches.length===1){_tsx=e.touches[0].clientX;_tsy=e.touches[0].clientY;_dragged=false;}
-              else{_tsx=null;}
+              if(e.touches.length===1){_tsx=e.touches[0].clientX;_tsy=e.touches[0].clientY;_dragged=false;_touchAt=Date.now();_heldTap=false;}
+              else{_tsx=null;_touchAt=null;}
             },{passive:true});
             // In scroll mode nothing moves sideways, and a listener that can
             // cancel makes every scroll wait on this script.
@@ -2544,6 +2551,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             },{passive:scrolled});
             function onTapGuarded(e,kind){
               if(_dragged){ if(kind==='touchend')_dragged=false; return; }
+              // A press held past the long-press point selects text; it is not
+              // a tap, and the click that trails it is not either.
+              var held=_touchAt!=null && Date.now()-_touchAt>500;
+              if(kind==='touchend'){ _touchAt=null; if(held)_heldTap=true; }
+              if(held||_heldTap){ if(kind==='click')_heldTap=false; return; }
               onTap(e,kind);
             }
             doc.addEventListener('click', function(e){ onTapGuarded(e,'click'); }, true);
@@ -8533,6 +8545,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   _ptrDownX = e.localPosition.dx;
                   _ptrDownY = e.localPosition.dy;
                   _pinchDown(e);
+                  _ptrDownAt = DateTime.now();
                   _curlDragDown(e);
                   _pageDragDown(e);
                 },
@@ -8544,6 +8557,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 },
                 onPointerCancel: (e) {
                   _pinchUp(e);
+                  _ptrDownAt = null;
                   _curlDragUp(e, cancelled: true);
                   _pageDragUp(e, cancelled: true);
                 },
@@ -8554,15 +8568,24 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   final w = cons.maxWidth;
                   final dx = _ptrDownX != null ? (e.localPosition.dx - _ptrDownX!).abs() : 0.0;
                   final dy = _ptrDownY != null ? (e.localPosition.dy - _ptrDownY!).abs() : 0.0;
+                  // Past the long-press point the press is selecting text,
+                  // whatever the selection callback has managed to report.
+                  final heldLong =
+                      _ptrDownAt != null &&
+                      DateTime.now().difference(_ptrDownAt!) > const Duration(milliseconds: 500);
                   _ptrDownX = null;
                   _ptrDownY = null;
+                  _ptrDownAt = null;
                   if (_curlDragUp(e) || pinched) return;
                   if (!_scroll &&
                       !_inkHoldsPage &&
+                      _selectionText == null &&
+                      !heldLong &&
                       dragMovesPage(dx: dx, dy: dy, slop: 16, scroll: false, swipeTurns: _swipeTurns)) {
                     _userMoved('swipe');
                   }
                   if (dx > 16 || dy > 16 || w <= 0) return;
+                  if (heldLong || _selectionText != null) return;
                   final h = cons.maxHeight;
                   final fy = h > 0 ? e.localPosition.dy / h : 0.5;
                   if (_tookDoubleTap(e.localPosition, e.localPosition.dx / w, fy)) return;
@@ -9976,9 +9999,13 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 // rejecting it, otherwise no taps register at all.
                 final dx = _touchDownX != null ? (x - _touchDownX!).abs() : 0.0;
                 final dy = _touchDownY != null ? (y - _touchDownY!).abs() : 0.0;
+                final heldLong =
+                    _touchDownAt != null &&
+                    DateTime.now().difference(_touchDownAt!) > const Duration(milliseconds: 500);
                 _touchDownX = null;
                 _touchDownY = null;
                 _touchDownAt = null;
+                if (heldLong && dx <= 0.05 && dy <= 0.05) return;
                 if (dx > 0.05 || dy > 0.05) {
                   // Disappearing Ink holds the page: a swipe moved nothing.
                   if (_inkHoldsPage) return;
