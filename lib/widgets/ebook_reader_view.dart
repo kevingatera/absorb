@@ -2255,7 +2255,25 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     return run == _curlRun;
   }
 
-  Future<ui.Image?> _pictureOfPage() async {
+  Future<ui.Image?>? _pictureInFlight;
+
+  /// One screenshot at a time, shared by every caller. A screenshot blocks
+  /// the platform thread in GL until the renderer answers (seconds on a slow
+  /// device), and a caller timing out does not cancel that work: rapid bars
+  /// toggles queued a capture per flip until input timed out (ANR trace in
+  /// round 3: main thread in glGenFramebuffers over the emulator's GPU pipe).
+  Future<ui.Image?> _pictureOfPage() {
+    final running = _pictureInFlight;
+    if (running != null) return running;
+    final flight = _pictureOfPageOnce();
+    _pictureInFlight = flight;
+    flight.whenComplete(() {
+      if (identical(_pictureInFlight, flight)) _pictureInFlight = null;
+    });
+    return flight;
+  }
+
+  Future<ui.Image?> _pictureOfPageOnce() async {
     final wc = _epubController?.webViewController;
     if (wc == null) return null;
     final started = DateTime.now();
