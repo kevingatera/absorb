@@ -240,7 +240,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginWaitingForSso => 'SSOを待機中…';
 
   @override
-  String get loginRedirectUri => 'リダイレクトURI: absorb://oauth';
+  String loginRedirectUri(String redirectUri) {
+    return 'リダイレクトURI: $redirectUri';
+  }
 
   @override
   String get loginOrSignInManually => 'または手動でログイン';
@@ -10498,14 +10500,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authSetRedirectUris => '許可されたモバイルリダイレクトURI';
 
   @override
-  String get authSetRedirectUrisInfo =>
-      'ログイン後、アプリはこれらのアドレスにのみ戻ることができます。Absorbはabsorb://oauthを使用します。アスタリスク(*)のみを指定すると、すべてのアドレスが許可されます。';
+  String authSetRedirectUrisInfo(String redirectUri) {
+    return 'ログイン後、アプリはこれらのアドレスにのみ戻ることができます。Absorbはabsorb://oauthを使用します。アスタリスク(*)のみを指定すると、すべてのアドレスが許可されます。';
+  }
 
   @override
   String get authSetAddRedirectUri => 'URIを追加';
 
   @override
-  String get authSetAddAbsorbRedirect => 'absorb://oauthを追加';
+  String authSetAddAbsorbRedirect(String redirectUri) {
+    return 'absorb://oauthを追加';
+  }
 
   @override
   String get authSetSubfolder => 'リダイレクトURLのサブフォルダ';
@@ -12239,6 +12244,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get readAlongAsReadingHint =>
       'When this is off, it counts as listening time in your stats.';
+
+  @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
 
   @override
   String get readAlongColor => '同時朗読の色';
@@ -16174,5 +16186,22 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '他で完了した$count件のダウンロードを削除しました',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get chooseAuthor => 'Choose an author';
+
+  @override
+  String get loadingAuthors => 'Loading authors...';
+
+  @override
+  String get authorLookupFailed => 'Couldn\'t load author details';
+
+  @override
+  String get authorLookupNone => 'No author details for this book';
+
+  @override
+  String absorbingPageDotLabel(int current, int total) {
+    return 'Card $current of $total';
   }
 }

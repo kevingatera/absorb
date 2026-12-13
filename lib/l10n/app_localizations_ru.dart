@@ -246,7 +246,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginWaitingForSso => 'Ожидаем SSO...';
 
   @override
-  String get loginRedirectUri => 'Редирект URI: absorb://oauth';
+  String loginRedirectUri(String redirectUri) {
+    return 'Редирект URI: $redirectUri';
+  }
 
   @override
   String get loginOrSignInManually => 'или войти вручную';
@@ -10876,14 +10878,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authSetRedirectUris => 'Разрешённые мобильные URI перенаправления';
 
   @override
-  String get authSetRedirectUrisInfo =>
-      'После входа приложения могут возвращаться только по этим адресам. Absorb использует absorb://oauth. Звёздочка (*) в качестве единственной записи разрешает любой адрес.';
+  String authSetRedirectUrisInfo(String redirectUri) {
+    return 'После входа приложения могут возвращаться только по этим адресам. Absorb использует absorb://oauth. Звёздочка (*) в качестве единственной записи разрешает любой адрес.';
+  }
 
   @override
   String get authSetAddRedirectUri => 'Добавить URI';
 
   @override
-  String get authSetAddAbsorbRedirect => 'Добавить absorb://oauth';
+  String authSetAddAbsorbRedirect(String redirectUri) {
+    return 'Добавить absorb://oauth';
+  }
 
   @override
   String get authSetSubfolder => 'Подпапка для URL перенаправления';
@@ -12676,6 +12681,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get readAlongAsReadingHint =>
       'When this is off, it counts as listening time in your stats.';
+
+  @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
 
   @override
   String get readAlongColor => 'Цвет чтения вместе с аудио';
@@ -16828,5 +16840,22 @@ class AppLocalizationsRu extends AppLocalizations {
       one: 'Удалена $count загрузка, завершённая в другом месте',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get chooseAuthor => 'Choose an author';
+
+  @override
+  String get loadingAuthors => 'Loading authors...';
+
+  @override
+  String get authorLookupFailed => 'Couldn\'t load author details';
+
+  @override
+  String get authorLookupNone => 'No author details for this book';
+
+  @override
+  String absorbingPageDotLabel(int current, int total) {
+    return 'Card $current of $total';
   }
 }

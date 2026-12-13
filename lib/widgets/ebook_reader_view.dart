@@ -1963,6 +1963,22 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     });
   }
 
+  /// True when [position] (global) is on a shown bar. While the bars settle
+  /// into the layout they still overlap the page, and this Listener would
+  /// otherwise take taps meant for bar buttons as taps on the page.
+  bool _pointInShownBar(Offset position) {
+    if (!_showControls) return false;
+    for (final key in [_topBarBox, _bottomBarBox]) {
+      final box = key.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      final origin = box.localToGlobal(Offset.zero);
+      if (Rect.fromLTWH(origin.dx, origin.dy, box.size.width, box.size.height).contains(position)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   void _toggleControls() {
     _wakeScreenAgain();
     setState(() => _showControls = !_showControls);
@@ -8580,6 +8596,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   _ptrDownY = null;
                   _ptrDownAt = null;
                   if (_curlDragUp(e) || pinched) return;
+                  if (_pointInShownBar(e.position)) return;
                   if (!_scroll &&
                       !_inkHoldsPage &&
                       _selectionText == null &&
