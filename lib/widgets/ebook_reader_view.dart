@@ -2296,7 +2296,13 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   // On iOS the page can't hear touches inside the book's frame, so drags
   // that slide or plainly turn the page are passed to it from here.
   bool get _pageDragFromApp =>
-      AppPlatform.isIOS && !_curlOn && !_scroll && !_autoScroll && !_editingTapZones && !_inkHoldsPage;
+      AppPlatform.isIOS &&
+      _swipeTurns &&
+      !_curlOn &&
+      !_scroll &&
+      !_autoScroll &&
+      !_editingTapZones &&
+      !_inkHoldsPage;
   int? _pageDragPointer;
   Offset? _pageDragDownAt;
   double _pageDragDownMs = 0;
