@@ -6225,6 +6225,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         return;
       }
       if (!mounted || !_readAlongOn || _readAlongReturnWaitingForLayout) return;
+      // Under a selection the page blocks display() and page turns, and a
+      // scroll reveal fights the selection's relocated guard. Wait instead.
+      if (_selectionText != null) return;
       final force = _readAlongFollow.takeReturn();
       // A finger on the page is turning it. A swipe moves the page before
       // the finger lifts, and following the voice in that moment pulled the
@@ -7226,6 +7229,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
 
   void _readAlongTurn(Object? cfi, Object? dir, {required String why}) {
     if (dir is! num || dir == 0) return;
+    // The page refuses to turn under a selection, so asking only churns the
+    // pending-turn bookkeeping (and, with a drawn turn, animates a turn that
+    // will not happen). The next tick after the selection goes turns as usual.
+    if (_selectionText != null) return;
     if (_readAlongFollow.browsing) {
       _readAlongSeenSince = null;
       return;
