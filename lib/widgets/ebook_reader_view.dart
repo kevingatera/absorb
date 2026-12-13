@@ -2055,7 +2055,13 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   // On iOS the page can't hear touches inside the book's frame, so drags
   // that slide or plainly turn the page are passed to it from here.
   bool get _pageDragFromApp =>
-      AppPlatform.isIOS && !_curlOn && !_scroll && !_autoScroll && !_editingTapZones && !_inkHoldsPage;
+      AppPlatform.isIOS &&
+      _swipeTurns &&
+      !_curlOn &&
+      !_scroll &&
+      !_autoScroll &&
+      !_editingTapZones &&
+      !_inkHoldsPage;
   int? _pageDragPointer;
   Offset? _pageDragDownAt;
   double _pageDragDownMs = 0;
@@ -8255,7 +8261,13 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   _ptrDownAt = null;
                   if (_curlDragUp(e)) return;
                   if (_pointInShownBar(e.position)) return;
-                  if (!_scroll && dx > 16 && dx > dy && !_inkHoldsPage && _selectionText == null && !heldLong) {
+                  if (!_scroll &&
+                      _swipeTurns &&
+                      dx > 16 &&
+                      dx > dy &&
+                      !_inkHoldsPage &&
+                      _selectionText == null &&
+                      !heldLong) {
                     _userMoved('swipe');
                   }
                   if (dx > 16 || dy > 16 || w <= 0) return;
@@ -9325,7 +9337,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   if (_inkHoldsPage) return;
                   // A swipe turns the page on Android, and a drag scrolls it
                   // in scroll mode.
-                  if (_scroll ? dy > 0.05 : dx > dy) {
+                  if (_scroll ? dy > 0.05 : (_swipeTurns && dx > dy)) {
                     _userMoved(_scroll ? 'scroll' : 'swipe');
                     // The page can relocate before the finger lifts, while
                     // the place was still held, so save where it came to.
