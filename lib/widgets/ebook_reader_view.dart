@@ -1972,7 +1972,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       final box = key.currentContext?.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize) continue;
       final origin = box.localToGlobal(Offset.zero);
-      if (Rect.fromLTWH(origin.dx, origin.dy, box.size.width, box.size.height).contains(position)) {
+      final rect = Rect.fromLTWH(origin.dx, origin.dy, box.size.width, box.size.height);
+      if (rect.contains(position)) {
         return true;
       }
     }
@@ -8675,6 +8676,34 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             inset: _curlInset,
           ),
         ),
+        // While the bars move into the layout the page still extends under
+        // them, and the WebView then wins the gesture arena over bar buttons
+        // tapped in that window: they vanish. Absorb the bar rects for the
+        // move so the buttons have the arena to themselves.
+        if (_barsMoving) ...[
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: _topBarHeight,
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerUp: (_) {},
+              child: const SizedBox.expand(),
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: _bottomBarHeight,
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerUp: (_) {},
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ],
         if (_editingTapZones)
           Positioned.fill(
             child: Padding(
