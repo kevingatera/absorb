@@ -567,8 +567,8 @@ abstract class AppLocalizations {
   /// No description provided for @loginRedirectUri.
   ///
   /// In en, this message translates to:
-  /// **'Redirect URI: absorb://oauth'**
-  String get loginRedirectUri;
+  /// **'Redirect URI: {redirectUri}'**
+  String loginRedirectUri(String redirectUri);
 
   /// No description provided for @loginOrSignInManually.
   ///
@@ -18212,8 +18212,8 @@ abstract class AppLocalizations {
   /// No description provided for @authSetRedirectUrisInfo.
   ///
   /// In en, this message translates to:
-  /// **'Apps can only return to these addresses after sign-in. Absorb uses absorb://oauth. An asterisk (*) as the only entry allows any address.'**
-  String get authSetRedirectUrisInfo;
+  /// **'Apps can only return to these addresses after sign-in. Absorb uses {redirectUri}. An asterisk (*) as the only entry allows any address.'**
+  String authSetRedirectUrisInfo(String redirectUri);
 
   /// No description provided for @authSetAddRedirectUri.
   ///
@@ -18224,8 +18224,8 @@ abstract class AppLocalizations {
   /// No description provided for @authSetAddAbsorbRedirect.
   ///
   /// In en, this message translates to:
-  /// **'Add absorb://oauth'**
-  String get authSetAddAbsorbRedirect;
+  /// **'Add {redirectUri}'**
+  String authSetAddAbsorbRedirect(String redirectUri);
 
   /// No description provided for @authSetSubfolder.
   ///
@@ -21262,6 +21262,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When this is off, it counts as listening time in your stats.'**
   String get readAlongAsReadingHint;
+
+  /// No description provided for @readAlongWholeSentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each sentence on one page'**
+  String get readAlongWholeSentences;
+
+  /// No description provided for @readAlongWholeSentencesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In page mode, a sentence that would run over the page edge starts the next page.'**
+  String get readAlongWholeSentencesHint;
 
   /// No description provided for @readAlongColor.
   ///
@@ -27712,6 +27724,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Deleted 1 download finished elsewhere} other{Deleted {count} downloads finished elsewhere}}'**
   String lpDeletedFinishedElsewhere(int count);
+
+  /// No description provided for @chooseAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an author'**
+  String get chooseAuthor;
+
+  /// No description provided for @loadingAuthors.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading authors...'**
+  String get loadingAuthors;
+
+  /// No description provided for @authorLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load author details'**
+  String get authorLookupFailed;
+
+  /// No description provided for @authorLookupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No author details for this book'**
+  String get authorLookupNone;
+
+  /// No description provided for @absorbingPageDotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {current} of {total}'**
+  String absorbingPageDotLabel(int current, int total);
 }
 
 class _AppLocalizationsDelegate

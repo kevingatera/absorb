@@ -236,7 +236,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginWaitingForSso => '正在等待单点登录(SSO)...';
 
   @override
-  String get loginRedirectUri => '重定向 URI: audiobookshelf://oauth';
+  String loginRedirectUri(String redirectUri) {
+    return '重定向 URI: $redirectUri';
+  }
 
   @override
   String get loginOrSignInManually => '或手动登录';
@@ -10269,14 +10271,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authSetRedirectUris => '允许的移动端重定向 URI';
 
   @override
-  String get authSetRedirectUrisInfo =>
-      '登录后，应用只能返回到这些地址。Absorb 使用 absorb://oauth。如果唯一的条目是星号 (*)，则允许任何地址。';
+  String authSetRedirectUrisInfo(String redirectUri) {
+    return '登录后，应用只能返回到这些地址。Absorb 使用 absorb://oauth。如果唯一的条目是星号 (*)，则允许任何地址。';
+  }
 
   @override
   String get authSetAddRedirectUri => '添加 URI';
 
   @override
-  String get authSetAddAbsorbRedirect => '添加 absorb://oauth';
+  String authSetAddAbsorbRedirect(String redirectUri) {
+    return '添加 absorb://oauth';
+  }
 
   @override
   String get authSetSubfolder => '重定向 URL 的子文件夹';
@@ -11978,6 +11983,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get readAlongAsReadingHint =>
       'When this is off, it counts as listening time in your stats.';
+
+  @override
+  String get readAlongWholeSentences => 'Keep each sentence on one page';
+
+  @override
+  String get readAlongWholeSentencesHint =>
+      'In page mode, a sentence that would run over the page edge starts the next page.';
 
   @override
   String get readAlongColor => '跟读颜色';
@@ -15772,5 +15784,22 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '已删除 $count 个在其他地方听完的下载',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get chooseAuthor => 'Choose an author';
+
+  @override
+  String get loadingAuthors => 'Loading authors...';
+
+  @override
+  String get authorLookupFailed => 'Couldn\'t load author details';
+
+  @override
+  String get authorLookupNone => 'No author details for this book';
+
+  @override
+  String absorbingPageDotLabel(int current, int total) {
+    return 'Card $current of $total';
   }
 }
