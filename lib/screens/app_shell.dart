@@ -1765,6 +1765,7 @@ class _AppShellState extends State<AppShell>
                 enabled: i == _currentIndex,
                 child: _pages[i] ?? const SizedBox.shrink(),
               ),
+            ),
           ),
         ),
       ),
