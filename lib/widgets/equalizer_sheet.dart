@@ -7,6 +7,7 @@ import 'remote_slider.dart';
 import 'remote_tap.dart';
 import 'tints.dart';
 import 'tonal_book_theme.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Show the equalizer & audio enhancements bottom sheet.
 ///
@@ -302,7 +303,7 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(message, style: tt.labelSmall?.copyWith(
-              color: cs.onSurface.withValues(alpha: 0.75), height: 1.3)),
+              color: cs.muted, height: 1.3)),
           ),
         ]),
       ),
@@ -374,7 +375,7 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
                   Expanded(
                     child: Text(l.equalizerPerBookEq,
                       style: tt.labelMedium?.copyWith(
-                        color: _eq.perItem ? accent : cs.onSurface.withValues(alpha: 0.75),
+                        color: _eq.perItem ? accent : cs.muted,
                         fontWeight: FontWeight.w600)),
                   ),
                   Transform.scale(
@@ -400,7 +401,7 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
                 const SizedBox(height: 8),
                 // ── Presets ──
                 Text(l.presets, style: tt.labelSmall?.copyWith(
-                  color: cs.onSurface.withValues(alpha: 0.3), letterSpacing: 1.5, fontWeight: FontWeight.w600)),
+                  color: cs.muted, letterSpacing: 1.5, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8, runSpacing: 8,
@@ -422,8 +423,8 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
                           _presetLabel(l, name),
                           style: TextStyle(
                             color: _vEnabled
-                                ? (isActive ? accent : cs.onSurface.withValues(alpha: 0.7))
-                                : cs.onSurface.withValues(alpha: 0.24),
+                                ? (isActive ? accent : cs.muted)
+                                : cs.muted,
                             fontSize: 12,
                             fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                           ),
@@ -462,7 +463,7 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
 
                 // ── EQ Bands ──
                 Text(l.equalizer, style: tt.labelSmall?.copyWith(
-                  color: cs.onSurface.withValues(alpha: 0.3), letterSpacing: 1.5, fontWeight: FontWeight.w600)),
+                  color: cs.muted, letterSpacing: 1.5, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 200,
@@ -487,7 +488,7 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
 
                 // ── Audio Effects ──
                 Text(l.effects, style: tt.labelSmall?.copyWith(
-                  color: cs.onSurface.withValues(alpha: 0.3), letterSpacing: 1.5, fontWeight: FontWeight.w600)),
+                  color: cs.muted, letterSpacing: 1.5, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 12),
 
                 // Bass Boost
@@ -545,11 +546,11 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
                   child: Row(
                     children: [
                       Icon(Icons.headphones_rounded, size: 18,
-                        color: _vMono ? accent.withValues(alpha: 0.7) : cs.onSurface.withValues(alpha: 0.2)),
+                        color: _vMono ? accent.withValues(alpha: 0.7) : cs.mutedIcon),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(l.monoAudio, style: TextStyle(
-                          color: _vMono ? cs.onSurface.withValues(alpha: 0.7) : cs.onSurface.withValues(alpha: 0.24),
+                          color: _vMono ? cs.muted : cs.muted,
                           fontSize: 12, fontWeight: FontWeight.w500)),
                       ),
                       Transform.scale(
@@ -577,11 +578,11 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
                     child: Row(
                       children: [
                         Icon(Icons.fast_forward_rounded, size: 18,
-                          color: _vSkipSilence ? accent.withValues(alpha: 0.7) : cs.onSurface.withValues(alpha: 0.2)),
+                          color: _vSkipSilence ? accent.withValues(alpha: 0.7) : cs.mutedIcon),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(l.skipSilence, style: TextStyle(
-                            color: _vSkipSilence ? cs.onSurface.withValues(alpha: 0.7) : cs.onSurface.withValues(alpha: 0.24),
+                            color: _vSkipSilence ? cs.muted : cs.muted,
                             fontSize: 12, fontWeight: FontWeight.w500)),
                         ),
                         Transform.scale(
@@ -656,7 +657,7 @@ class _EQBandSlider extends StatelessWidget {
       children: [
         Text(eqBandLabel(level),
           style: TextStyle(
-            color: enabled ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.2),
+            color: enabled ? cs.onSurfaceVariant : cs.muted,
             fontSize: 10, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         Expanded(
@@ -689,10 +690,10 @@ class _EQBandSlider extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(label, style: TextStyle(
-          color: enabled ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.15),
+          color: enabled ? cs.onSurfaceVariant : cs.muted,
           fontSize: 10, fontWeight: FontWeight.w500)),
         Text(eq.freqName(frequency), style: TextStyle(
-          color: enabled ? cs.onSurfaceVariant.withValues(alpha: 0.5) : cs.onSurface.withValues(alpha: 0.1),
+          color: enabled ? cs.muted : cs.muted,
           fontSize: 9, fontWeight: FontWeight.w400)),
       ],
     );
@@ -736,7 +737,7 @@ class _PitchRow extends StatelessWidget {
           SizedBox(
             width: 72,
             child: Text(label, style: TextStyle(
-              color: cs.onSurface.withValues(alpha: 0.7),
+              color: cs.muted,
               fontSize: 12, fontWeight: FontWeight.w500)),
           ),
           Expanded(
@@ -804,12 +805,12 @@ class _EffectRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: enabled ? accent.withValues(alpha: 0.7) : cs.onSurface.withValues(alpha: 0.2)),
+          Icon(icon, size: 18, color: enabled ? accent.withValues(alpha: 0.7) : cs.mutedIcon),
           const SizedBox(width: 10),
           SizedBox(
             width: 72,
             child: Text(label, style: TextStyle(
-              color: enabled ? cs.onSurface.withValues(alpha: 0.7) : cs.onSurface.withValues(alpha: 0.24),
+              color: enabled ? cs.muted : cs.muted,
               fontSize: 12, fontWeight: FontWeight.w500)),
           ),
           Expanded(
@@ -839,7 +840,7 @@ class _EffectRow extends StatelessWidget {
             child: Text('${(value * 100).round()}%',
               textAlign: TextAlign.right,
               style: TextStyle(
-                color: enabled ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.15),
+                color: enabled ? cs.onSurfaceVariant : cs.muted,
                 fontSize: 11, fontWeight: FontWeight.w600)),
           ),
         ],

@@ -8,6 +8,7 @@ import '../services/jump_undo.dart';
 import '../utils/haptics.dart';
 import 'absorb_slider.dart';
 import 'expressive.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 // ─── EDGE PROGRESS BAR (thin strip at card top) ───────────────────────
 //
@@ -447,7 +448,7 @@ class _CardEdgeProgressBarState extends State<CardEdgeProgressBar>
                             style: tt.labelSmall?.copyWith(
                               color: _dragValue != null
                                   ? widget.accent
-                                  : cs.onSurface.withValues(alpha: 0.7),
+                                  : cs.muted,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               fontFeatures: const [FontFeature.tabularFigures()],
@@ -465,7 +466,7 @@ class _CardEdgeProgressBarState extends State<CardEdgeProgressBar>
                             style: tt.labelSmall?.copyWith(
                               color: _dragValue != null
                                   ? widget.accent
-                                  : cs.onSurface.withValues(alpha: 0.6),
+                                  : cs.muted,
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               fontFeatures: const [FontFeature.tabularFigures()],

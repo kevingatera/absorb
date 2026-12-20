@@ -17,6 +17,7 @@ import '../widgets/overlay_toast.dart';
 import 'achievements_screen.dart';
 import 'book_requests_screen.dart';
 import '../widgets/adaptive_modal.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// A notification that just came in, shown as a toast wherever the app is.
 /// Tapping it opens the list. The list itself shows new ones as they come.
@@ -273,11 +274,11 @@ class _ServerNotificationsScreenState extends State<ServerNotificationsScreen> {
                   ? ListView(children: [
                       const SizedBox(height: 120),
                       Icon(_failed ? Icons.cloud_off_rounded : Icons.notifications_none_rounded,
-                          size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                          size: 40, color: cs.mutedIcon),
                       const SizedBox(height: 12),
                       Center(
                         child: Text(_failed ? l.boNotificationsLoadFailed : l.boNotificationsEmpty,
-                            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                            style: tt.bodyMedium?.copyWith(color: cs.muted)),
                       ),
                     ])
                   : ListView.builder(
@@ -396,7 +397,7 @@ class _NotificationTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     [when, if (n.count > 1) l.boNotificationsOccurrences(n.count)].where((s) => s.isNotEmpty).join('  ·  '),
-                    style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                    style: tt.labelSmall?.copyWith(color: cs.muted),
                   ),
                 ]),
               ),
@@ -531,7 +532,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
           Text(l.boNotificationsSettingsIntro, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: 2),
           Text(l.boNotificationsProblemsHint,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7))),
+              style: tt.bodySmall?.copyWith(color: cs.muted)),
           if (levels == null && !_failed)
             const Padding(padding: EdgeInsets.all(32), child: Center(child: AdaptiveSpinner())),
           if (_failed)
@@ -544,7 +545,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet> {
               const SizedBox(height: 20),
               Text(_groupLabel(l, group).toUpperCase(),
                   style: tt.labelSmall?.copyWith(
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+                      color: cs.muted, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
               for (final category in categories)
                 if ((category != 'bookRequests' || _requests) && (category != 'readAloud' || _readAlongs))
                   _categoryRow(cs, tt, l, category, levels[category] ?? notificationLevelAll),

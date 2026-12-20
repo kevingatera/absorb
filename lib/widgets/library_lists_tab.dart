@@ -6,6 +6,7 @@ import '../services/server_backend.dart';
 import '../utils/desktop_workspace.dart';
 import 'library_grid_tiles.dart';
 import 'library_list_row.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Library "Lists" tab: a stacked-cover grid of all collections and playlists
 /// together (sorted by the screen). Each [entry] carries an injected
@@ -94,7 +95,7 @@ class LibraryListsTab extends StatelessWidget {
                                 ? Icons.cloud_off_rounded
                                 : Icons.collections_bookmark_outlined,
                             size: 56,
-                            color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+                            color: cs.mutedIcon),
                         const SizedBox(height: 12),
                         Text(
                             hasError

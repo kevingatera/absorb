@@ -20,6 +20,7 @@ import 'sleep_timer_sheet.dart';
 import 'stable_cached_network_image.dart';
 import 'jump_undo_slot.dart';
 import 'player_cover_flight.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class DesktopNowPlayingBar extends StatefulWidget {
   final AudioPlayerService player;
@@ -652,7 +653,7 @@ class _NowPlayingIdentity extends StatelessWidget {
       color: cs.surfaceContainerHighest,
       child: Icon(
         Icons.auto_stories_rounded,
-        color: cs.onSurfaceVariant.withValues(alpha: 0.55),
+        color: cs.mutedIcon,
       ),
     );
 

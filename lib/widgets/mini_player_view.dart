@@ -13,7 +13,7 @@ import '../utils/local_path.dart';
 import '../utils/web_mini_stub.dart'
     if (dart.library.js_interop) '../utils/web_mini_web.dart';
 import 'absorbing_shared.dart';
-import '../utils/tonal_scheme.dart' show onColor;
+import '../utils/tonal_scheme.dart' show onColor, MutedColors;
 
 /// What the mini player shows: the book that is loaded, or with nothing
 /// loaded the book waiting in the full player, ready to start.
@@ -422,7 +422,7 @@ class _MiniPlayerViewState extends State<MiniPlayerView> with _MiniFeed {
                         : Icon(
                             _player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                             size: 26,
-                            color: canPlay ? onFill : cs.onSurface.withValues(alpha: 0.24),
+                            color: canPlay ? onFill : cs.mutedIcon,
                           ),
                   ),
                 ),
@@ -443,7 +443,7 @@ class _MiniPlayerViewState extends State<MiniPlayerView> with _MiniFeed {
   }
 
   Color _ink(ColorScheme cs, bool on) =>
-      on ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.24);
+      on ? cs.onSurfaceVariant : cs.mutedIcon;
 
   Widget _button(Widget icon, VoidCallback? onTap) => InkResponse(
         radius: 24,

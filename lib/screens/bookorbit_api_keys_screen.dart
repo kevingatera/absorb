@@ -16,6 +16,7 @@ import '../widgets/bookorbit_pickers.dart';
 import '../widgets/overlay_toast.dart';
 import '../widgets/setup_link_share_sheet.dart';
 import 'bookorbit_admin_screen.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// The BookOrbit API keys of the signed-in user, or of [user] for an
 /// administrator who manages users. A key is shown once, when it is made;
@@ -327,7 +328,7 @@ class _BookOrbitApiKeysScreenState extends State<BookOrbitApiKeysScreen> {
                           Padding(
                             padding: const EdgeInsets.fromLTRB(4, 24, 4, 0),
                             child: Column(children: [
-                              Icon(Icons.vpn_key_outlined, size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                              Icon(Icons.vpn_key_outlined, size: 40, color: cs.mutedIcon),
                               const SizedBox(height: 10),
                               Text(l.boApiKeysEmpty,
                                   textAlign: TextAlign.center,

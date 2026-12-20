@@ -7,6 +7,7 @@ import '../utils/app_platform.dart';
 import '../utils/desktop_right_click.dart';
 import '../utils/media_card_gesture_policy.dart';
 import 'episode_detail_sheet.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class EpisodeRow extends StatefulWidget {
   final Map<String, dynamic> episode;
@@ -135,7 +136,7 @@ class _EpisodeRowState extends State<EpisodeRow> {
                               ),
                             )
                           : Icon(Icons.circle_outlined, size: 18,
-                              color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+                              color: cs.mutedIcon),
                 ),
                 const SizedBox(width: 12),
 
@@ -149,7 +150,7 @@ class _EpisodeRowState extends State<EpisodeRow> {
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: isFinished
-                              ? cs.onSurfaceVariant.withValues(alpha: 0.5)
+                              ? cs.muted
                               : cs.onSurface,
                         ),
                         maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -161,7 +162,7 @@ class _EpisodeRowState extends State<EpisodeRow> {
                             if (season != null) l.episodeRowSeasonShort(season),
                             if (episodeNumber != null) l.episodeRowEpisodeShort(episodeNumber),
                           ].join(' '),
-                          style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                          style: TextStyle(fontSize: 11, color: cs.muted),
                         ),
                       ],
                       const SizedBox(height: 4),
@@ -171,21 +172,21 @@ class _EpisodeRowState extends State<EpisodeRow> {
                             Flexible(
                               child: Text(dateLabel,
                                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                                style: TextStyle(fontSize: 11, color: cs.muted),
                               ),
                             ),
                           if (dateLabel.isNotEmpty && durationLabel.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 6),
                               child: Text('·',
-                                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                                style: TextStyle(fontSize: 11, color: cs.muted),
                               ),
                             ),
                           if (durationLabel.isNotEmpty)
                             Flexible(
                               child: Text(durationLabel,
                                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                                style: TextStyle(fontSize: 11, color: cs.muted),
                               ),
                             ),
                           if (!AppPlatform.lacksDownloads) ListenableBuilder(
@@ -241,7 +242,7 @@ class _EpisodeRowState extends State<EpisodeRow> {
                         return IconButton(
                           onPressed: widget.onDownload,
                           icon: Icon(Icons.download_rounded, size: 20,
-                            color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                            color: cs.mutedIcon),
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                         );
@@ -314,7 +315,7 @@ class SelectableEpisodeRow extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: isFinished ? cs.onSurfaceVariant.withValues(alpha: 0.5) : cs.onSurface,
+            color: isFinished ? cs.muted : cs.onSurface,
           ),
           maxLines: 1, overflow: TextOverflow.ellipsis,
         ),
@@ -323,7 +324,7 @@ class SelectableEpisodeRow extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 8),
           child: Text(durationLabel,
-            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+            style: TextStyle(fontSize: 11, color: cs.muted)),
         ),
     ]);
   }

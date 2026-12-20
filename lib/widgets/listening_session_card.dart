@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import 'absorb_wave_icon.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class ListeningSessionCard extends StatelessWidget {
   const ListeningSessionCard({
@@ -110,7 +111,7 @@ class ListeningSessionCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: cs.onSurface.withValues(alpha: 0.6),
+                            color: cs.muted,
                             fontSize: 12,
                           ),
                         ),
@@ -135,7 +136,7 @@ class ListeningSessionCard extends StatelessWidget {
                       Text(
                         _relativeDate(updatedAt, l),
                         style: TextStyle(
-                          color: cs.onSurface.withValues(alpha: 0.5),
+                          color: cs.muted,
                           fontSize: 11,
                         ),
                       ),

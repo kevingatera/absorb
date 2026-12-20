@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../screens/settings_search_index.dart';
 import 'tints.dart';
 import 'settings_tiles.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Filter and rank the search index for [query]. Every whitespace-separated
 /// word must appear somewhere in the entry (title, subtitles, or section
@@ -96,7 +97,7 @@ class SettingsSearchResults extends StatelessWidget {
                         ?.copyWith(color: cs.onSurfaceVariant),
                   ),
             trailing: Icon(Icons.chevron_right_rounded,
-                size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                size: 18, color: cs.mutedIcon),
             onTap: () => onOpen(e),
           ),
       ],

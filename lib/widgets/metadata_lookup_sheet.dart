@@ -10,6 +10,7 @@ import '../services/api_service.dart';
 import '../services/metadata_override_service.dart';
 import '../utils/desktop_workspace.dart';
 import 'overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 const double metadataFieldPickerDesktopMaxWidth = 540;
 const double metadataFieldPickerDesktopMaxHeight = 720;
@@ -487,7 +488,7 @@ class _MetadataLookupSheetState extends State<MetadataLookupSheet>
         child: _isSearching
             ? ListView(controller: widget.scrollController, children: [
                 const SizedBox(height: 80),
-                Center(child: AdaptiveSpinner(strokeWidth: 2, color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                Center(child: AdaptiveSpinner(strokeWidth: 2, color: cs.mutedIcon)),
               ])
             : _results.isEmpty
                 ? ListView(controller: widget.scrollController, children: [
@@ -569,7 +570,6 @@ class _MetadataLookupSheetState extends State<MetadataLookupSheet>
           labelText: label,
           hintText: hint,
           labelStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
-          hintStyle: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 13),
           filled: true,
           fillColor: cs.onSurface.withValues(alpha: 0.06),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -677,11 +677,11 @@ class _MetadataLookupSheetState extends State<MetadataLookupSheet>
               if (desc.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(desc, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7), height: 1.3)),
+                    style: tt.labelSmall?.copyWith(color: cs.muted, height: 1.3)),
               ],
             ])),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+            Icon(Icons.chevron_right_rounded, size: 20, color: cs.mutedIcon),
           ]),
         ),
       ),
@@ -691,7 +691,7 @@ class _MetadataLookupSheetState extends State<MetadataLookupSheet>
   Widget _placeholder(ColorScheme cs) {
     return Container(
       color: cs.surfaceContainerHighest,
-      child: Center(child: Icon(Icons.headphones_rounded, size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.4))),
+      child: Center(child: Icon(Icons.headphones_rounded, size: 20, color: cs.mutedIcon)),
     );
   }
 

@@ -10,6 +10,7 @@ import '../services/notes_service.dart';
 import 'adaptive_modal.dart';
 import 'tonal_book_theme.dart';
 import '../utils/share_origin.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Bottom sheet displaying notes for a library item.
 class NotesSheet extends StatefulWidget {
@@ -247,10 +248,10 @@ class _NotesSheetState extends State<NotesSheet> {
                           color: cs.onSurface.withValues(alpha: 0.15)),
                         const SizedBox(height: 12),
                         Center(child: Text(l.noNotesYet, style: tt.bodyMedium?.copyWith(
-                          color: cs.onSurface.withValues(alpha: 0.4)))),
+                          color: cs.muted))),
                         const SizedBox(height: 8),
                         Center(child: Text(l.markdownIsSupported, style: tt.bodySmall?.copyWith(
-                          color: cs.onSurface.withValues(alpha: 0.25)))),
+                          color: cs.muted))),
                       ])
                     : ListView.separated(
                         controller: widget.scrollController,
@@ -525,7 +526,7 @@ class _NoteEditorState extends State<_NoteEditor> {
                       ),
                       child: _bodyCtrl.text.trim().isEmpty
                           ? Text(l.nothingToPreview, style: tt.bodySmall?.copyWith(
-                              color: cs.onSurface.withValues(alpha: 0.3)))
+                              color: cs.muted))
                           : MarkdownBody(
                               data: _bodyCtrl.text,
                               selectable: true,

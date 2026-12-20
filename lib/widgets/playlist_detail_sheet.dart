@@ -31,6 +31,7 @@ import '../utils/local_path.dart';
 import '../utils/app_platform.dart';
 import '../utils/haptics.dart';
 import 'book_details_card.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class PlaylistDetailSheet extends StatefulWidget {
   final String playlistId;
@@ -864,7 +865,7 @@ class _PlaylistDetailSheetState extends State<PlaylistDetailSheet> {
     return Container(
       color: cs.surfaceContainerHigh,
       child: Icon(Icons.music_note_rounded, size: 20,
-        color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+        color: cs.mutedIcon),
     );
   }
 }
