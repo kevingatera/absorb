@@ -23,6 +23,7 @@ import '../utils/duration_format.dart';
 import '../utils/app_platform.dart';
 import '../utils/share_origin.dart';
 import '../widgets/tints.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class AdminUsersScreen extends StatefulWidget {
   final List<dynamic> users;
@@ -141,7 +142,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 ? green
                 : null;
     final borderColor = isOnline ? green : cs.onSurface.withValues(alpha: 0.08);
-    final textColor = isActive ? cs.onSurface : cs.onSurface.withValues(alpha: 0.35);
+    final textColor = isActive ? cs.onSurface : cs.muted;
 
     final String subtext;
     final Color subColor;
@@ -153,10 +154,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       subColor = green.withValues(alpha: 0.85);
     } else if (lastSeen != null) {
       subtext = _timeAgo(DateTime.fromMillisecondsSinceEpoch(lastSeen.toInt()));
-      subColor = cs.onSurface.withValues(alpha: 0.32);
+      subColor = cs.muted;
     } else {
       subtext = l.adminUsersNever;
-      subColor = cs.onSurface.withValues(alpha: 0.32);
+      subColor = cs.muted;
     }
 
     return GestureDetector(
@@ -420,7 +421,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
               Text(
                 _isOnline ? l.adminUsersOnlineNow : l.adminUsersLastSeen(_lastSeenStr),
                 style: tt.labelSmall?.copyWith(
-                  color: _isOnline ? const Color(0xFF4CAF50).withValues(alpha: 0.8) : cs.onSurface.withValues(alpha: 0.3),
+                  color: _isOnline ? const Color(0xFF4CAF50).withValues(alpha: 0.8) : cs.muted,
                   fontSize: 11,
                 ),
               ),
@@ -456,7 +457,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
                             const SizedBox(height: 80),
                             Center(child: Icon(Icons.menu_book_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.08))),
                             const SizedBox(height: 12),
-                            Center(child: Text(l.adminUsersNoReadingActivity, style: tt.bodyMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.24)))),
+                            Center(child: Text(l.adminUsersNoReadingActivity, style: tt.bodyMedium?.copyWith(color: cs.muted))),
                           ])
                         : ListView(
                             padding: const EdgeInsets.only(bottom: 40),
@@ -477,10 +478,10 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
                                         borderRadius: BorderRadius.circular(14),
                                       ),
                                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                        Icon(Icons.history_rounded, size: 16, color: cs.onSurface.withValues(alpha: 0.4)),
+                                        Icon(Icons.history_rounded, size: 16, color: cs.mutedIcon),
                                         const SizedBox(width: 8),
                                         Text(l.statsRecentSessions, style: tt.bodySmall?.copyWith(
-                                          color: cs.onSurface.withValues(alpha: 0.5), fontWeight: FontWeight.w600)),
+                                          color: cs.muted, fontWeight: FontWeight.w600)),
                                       ]),
                                     ),
                                   ),
@@ -489,13 +490,13 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
                                 Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 24),
                                   child: Center(child: SizedBox(width: 16, height: 16,
-                                    child: AdaptiveSpinner(strokeWidth: 2, color: cs.onSurface.withValues(alpha: 0.2)))),
+                                    child: AdaptiveSpinner(strokeWidth: 2, color: cs.mutedIcon))),
                                 )
                               else if (_sessions.isNotEmpty) ...[
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                                   child: Text(l.statsRecentSessions, style: tt.titleSmall?.copyWith(
-                                    color: cs.onSurface.withValues(alpha: 0.5), fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+                                    color: cs.muted, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
                                 ),
                                 ..._sessions.map((s) => _sessionTile(cs, tt, s)),
                                 if (_sessions.length < _sessionsTotal)
@@ -512,13 +513,13 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
                                         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                           if (_loadingMoreSessions)
                                             SizedBox(width: 12, height: 12,
-                                              child: AdaptiveSpinner(strokeWidth: 2, color: cs.onSurface.withValues(alpha: 0.3)))
+                                              child: AdaptiveSpinner(strokeWidth: 2, color: cs.mutedIcon))
                                           else
-                                            Icon(Icons.expand_more_rounded, size: 14, color: cs.onSurface.withValues(alpha: 0.4)),
+                                            Icon(Icons.expand_more_rounded, size: 14, color: cs.mutedIcon),
                                           const SizedBox(width: 6),
                                           Text(_loadingMoreSessions ? l.adminUsersLoadingDots : l.adminUsersLoadMoreSessions,
                                             style: tt.bodySmall?.copyWith(
-                                              color: cs.onSurface.withValues(alpha: 0.5), fontWeight: FontWeight.w600)),
+                                              color: cs.muted, fontWeight: FontWeight.w600)),
                                         ]),
                                       ),
                                     ),
@@ -528,7 +529,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
                                   child: Text(l.adminUsersNoRecentSessions, style: tt.bodySmall?.copyWith(
-                                    color: cs.onSurface.withValues(alpha: 0.24))),
+                                    color: cs.muted)),
                                 ),
                               ],
                               // Progress items
@@ -536,7 +537,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                                   child: Text(l.adminUsersLibraryProgress, style: tt.titleSmall?.copyWith(
-                                    color: cs.onSurface.withValues(alpha: 0.5), fontWeight: FontWeight.w600, letterSpacing: 0.5)),
+                                    color: cs.muted, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
                                 ),
                                 ..._progressItems.take(_visibleCount).map((p) => _progressTile(cs, tt, p)),
                                 if (_visibleCount < _progressItems.length)
@@ -553,14 +554,14 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
                                         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                           if (_fetchingMore)
                                             SizedBox(width: 14, height: 14,
-                                              child: AdaptiveSpinner(strokeWidth: 2, color: cs.onSurface.withValues(alpha: 0.3)))
+                                              child: AdaptiveSpinner(strokeWidth: 2, color: cs.mutedIcon))
                                           else
-                                            Icon(Icons.expand_more_rounded, size: 16, color: cs.onSurface.withValues(alpha: 0.4)),
+                                            Icon(Icons.expand_more_rounded, size: 16, color: cs.mutedIcon),
                                           const SizedBox(width: 8),
                                           Text(
                                             _fetchingMore ? l.adminUsersLoadingDots : l.adminUsersLoadMoreRemaining(_progressItems.length - _visibleCount),
                                             style: tt.bodySmall?.copyWith(
-                                              color: cs.onSurface.withValues(alpha: 0.5), fontWeight: FontWeight.w600)),
+                                              color: cs.muted, fontWeight: FontWeight.w600)),
                                         ]),
                                       ),
                                     ),
@@ -583,7 +584,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
         child: Column(children: [
           Text(value, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: color)),
           const SizedBox(height: 2),
-          Text(label, style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.3), fontSize: 10)),
+          Text(label, style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10)),
         ]),
       ),
     );
@@ -645,7 +646,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
               maxLines: 1, overflow: TextOverflow.ellipsis),
             if (subtitle.isNotEmpty) ...[
               const SizedBox(height: 1),
-              Text(subtitle, style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.3), fontSize: 10),
+              Text(subtitle, style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10),
                 maxLines: 1, overflow: TextOverflow.ellipsis),
             ],
             const SizedBox(height: 6),
@@ -665,16 +666,16 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
               const SizedBox(width: 10),
               Text(isFinished ? AppLocalizations.of(context)!.finished : '$percent%',
                 style: tt.labelSmall?.copyWith(
-                  color: isFinished ? Colors.green.withValues(alpha: 0.8) : cs.onSurfaceVariant.withValues(alpha: 0.6),
+                  color: isFinished ? Colors.green.withValues(alpha: 0.8) : cs.muted,
                   fontWeight: FontWeight.w600, fontSize: 10)),
             ]),
             const SizedBox(height: 3),
             Row(children: [
               Text('${formatHm(currentTime.toDouble())} / ${formatHm(duration.toDouble())}',
-                style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.2), fontSize: 9)),
+                style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 9)),
               if (lastUpdateStr.isNotEmpty) ...[
                 const Spacer(),
-                Text(lastUpdateStr, style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.2), fontSize: 9)),
+                Text(lastUpdateStr, style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 9)),
               ],
             ]),
           ])),
@@ -721,7 +722,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
             ),
             child: Center(
               child: absorbClientIcon(clientName, size: 16, color: Colors.tealAccent.withValues(alpha: 0.7)) ??
-                  Icon(_clientIcon(clientName), size: 15, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                  Icon(_clientIcon(clientName), size: 15, color: cs.mutedIcon),
             ),
           ),
           const SizedBox(width: 10),
@@ -730,14 +731,14 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
               style: tt.bodySmall?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w600, fontSize: 12)),
             if (author.isNotEmpty)
               Text(author, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: cs.onSurface.withValues(alpha: 0.3), fontSize: 10)),
+                style: TextStyle(color: cs.muted, fontSize: 10)),
           ])),
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(formatHm(duration), style: tt.labelSmall?.copyWith(
-              color: cs.onSurface.withValues(alpha: 0.4), fontWeight: FontWeight.w600, fontSize: 11)),
+              color: cs.muted, fontWeight: FontWeight.w600, fontSize: 11)),
             if (updatedAt != null)
-              Text(_relativeDate(updatedAt), style: TextStyle(color: cs.onSurface.withValues(alpha: 0.18), fontSize: 9)),
+              Text(_relativeDate(updatedAt), style: TextStyle(color: cs.muted, fontSize: 9)),
           ]),
         ]),
       ),
@@ -784,7 +785,7 @@ class _UserDetailScreenState extends State<_UserDetailScreen> {
   Widget _coverFallback(ColorScheme cs) => Container(
     width: 44, height: 44,
     decoration: BoxDecoration(color: cs.onSurface.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(8)),
-    child: Icon(Icons.auto_stories_rounded, size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+    child: Icon(Icons.auto_stories_rounded, size: 18, color: cs.mutedIcon),
   );
 
   void _showEditor() {
@@ -1052,9 +1053,9 @@ class _UserEditorSheetState extends State<_UserEditorSheet> {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: sel ? cs.primary.withValues(alpha: 0.3) : cs.onSurface.withValues(alpha: 0.06))),
                     child: Row(children: [
-                      Icon(sel ? Icons.check_circle_rounded : Icons.circle_outlined, size: 18, color: sel ? cs.primary : cs.onSurface.withValues(alpha: 0.24)),
+                      Icon(sel ? Icons.check_circle_rounded : Icons.circle_outlined, size: 18, color: sel ? cs.primary : cs.mutedIcon),
                       const SizedBox(width: 10),
-                      Text(name, style: TextStyle(color: sel ? cs.onSurface : cs.onSurface.withValues(alpha: 0.54), fontWeight: sel ? FontWeight.w600 : FontWeight.w400)),
+                      Text(name, style: TextStyle(color: sel ? cs.onSurface : cs.muted, fontWeight: sel ? FontWeight.w600 : FontWeight.w400)),
                     ]),
                   ),
                 ));
@@ -1086,10 +1087,10 @@ class _UserEditorSheetState extends State<_UserEditorSheet> {
       ]));
   }
 
-  Widget _lbl(ColorScheme cs, TextTheme tt, String t) => Text(t, style: tt.labelMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.54), fontWeight: FontWeight.w600));
+  Widget _lbl(ColorScheme cs, TextTheme tt, String t) => Text(t, style: tt.labelMedium?.copyWith(color: cs.muted, fontWeight: FontWeight.w600));
 
   InputDecoration _deco(ColorScheme cs, String hint) => InputDecoration(
-    hintText: hint, hintStyle: TextStyle(color: cs.onSurface.withValues(alpha: 0.2)),
+    hintText: hint,
     filled: true, fillColor: cs.onSurface.withValues(alpha: 0.04),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cs.onSurface.withValues(alpha: 0.08))),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cs.onSurface.withValues(alpha: 0.08))),
@@ -1106,15 +1107,15 @@ class _UserEditorSheetState extends State<_UserEditorSheet> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: on ? cs.primary.withValues(alpha: 0.4) : cs.onSurface.withValues(alpha: 0.06))),
         child: Column(children: [
-          Icon(ic, size: 20, color: on ? cs.primary : cs.onSurface.withValues(alpha: 0.3)), const SizedBox(height: 4),
+          Icon(ic, size: 20, color: on ? cs.primary : cs.mutedIcon), const SizedBox(height: 4),
           Text(label,
-            style: tt.labelSmall?.copyWith(color: on ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.6), fontWeight: on ? FontWeight.w700 : FontWeight.w500, fontSize: 11)),
+            style: tt.labelSmall?.copyWith(color: on ? cs.primary : cs.muted, fontWeight: on ? FontWeight.w700 : FontWeight.w500, fontSize: 11)),
         ]))));
   }
 
   Widget _sw(ColorScheme cs, String l, bool v, ValueChanged<bool> cb, {String? sub}) => SwitchListTile(dense: true, contentPadding: EdgeInsets.zero,
     title: Text(l, style: TextStyle(color: cs.onSurface, fontSize: 14)),
-    subtitle: sub != null ? Text(sub, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)) : null,
+    subtitle: sub != null ? Text(sub, style: TextStyle(color: cs.muted, fontSize: 11)) : null,
     value: v, onChanged: cb);
 
   Future<void> _save() async {
@@ -1357,10 +1358,10 @@ class _AdminSessionDetailsSheet extends StatelessWidget {
                                 fit: BoxFit.cover,
                                 errorWidget: (_, __, ___) => Icon(
                                     Icons.menu_book_rounded,
-                                    color: cs.onSurface.withValues(alpha: 0.3)),
+                                    color: cs.mutedIcon),
                               )
                             : Icon(Icons.menu_book_rounded,
-                                color: cs.onSurface.withValues(alpha: 0.3)),
+                                color: cs.mutedIcon),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -1443,7 +1444,7 @@ class _AdminSessionDetailsSheet extends StatelessWidget {
         Expanded(
             child: Text(label,
                 style: tt.bodyMedium?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.55)))),
+                    color: cs.muted))),
         Text(value,
             style: tt.bodyMedium?.copyWith(
                 color: cs.onSurface, fontWeight: FontWeight.w600)),

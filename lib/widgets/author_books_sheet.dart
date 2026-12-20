@@ -20,6 +20,7 @@ import 'library_search_results.dart';
 import 'series_books_sheet.dart';
 import 'stackable_sheet.dart';
 import 'book_details_card.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Show a bottom sheet with author info and books.
 void showAuthorDetailSheet(BuildContext context, {
@@ -672,7 +673,7 @@ class _AuthorBooksSheetState extends State<AuthorBooksSheet> {
         html: _description!,
         maxLines: 4,
         style: tt.bodySmall?.copyWith(
-          color: cs.onSurface.withValues(alpha: 0.7),
+          color: cs.muted,
           height: 1.5,
         ),
       ),

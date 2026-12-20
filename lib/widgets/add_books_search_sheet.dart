@@ -14,6 +14,7 @@ import 'overlay_toast.dart';
 import 'stackable_sheet.dart';
 import '../utils/local_path.dart';
 import '../utils/haptics.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// A stay-open search picker for bulk-adding books to a target (collection or
 /// playlist). Type to search the library, tap a result to add it (or tap an
@@ -359,13 +360,13 @@ class _AddBooksSearchSheetState extends State<AddBooksSearchSheet> {
   Widget _coverPh(ColorScheme cs) => Container(
         color: cs.surfaceContainerHighest,
         child: Icon(Icons.book_rounded,
-            size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+            size: 18, color: cs.mutedIcon),
       );
 
   Widget _hint(ColorScheme cs, TextTheme tt, IconData icon, String text) {
     return Center(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+        Icon(icon, size: 40, color: cs.mutedIcon),
         const SizedBox(height: 12),
         Text(text,
             textAlign: TextAlign.center,

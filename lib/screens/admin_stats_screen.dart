@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../utils/duration_format.dart';
 import '../widgets/absorb_page_header.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Read-only server-wide statistics: library totals (GET /api/stats/server)
 /// and an admin year-in-review (GET /api/stats/year/:year).
@@ -137,7 +138,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                       child: Row(children: [
                         Expanded(child: Text(l.statsYearReview,
                             style: tt.labelLarge?.copyWith(
-                                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+                                color: cs.muted,
                                 fontWeight: FontWeight.w600, letterSpacing: 0.5))),
                         _yearDropdown(cs, tt),
                       ]),
@@ -184,7 +185,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
         padding: const EdgeInsets.all(28),
         child: Center(
           child: Text(l.statsNoYearData,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+              style: tt.bodyMedium?.copyWith(color: cs.muted)),
         ),
       );
     }
@@ -243,7 +244,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
         child: Text(t,
             style: tt.labelLarge?.copyWith(
-                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+                color: cs.muted,
                 fontWeight: FontWeight.w600, letterSpacing: 0.5)),
       );
 
@@ -259,7 +260,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
               maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 2),
           Text(label, textAlign: TextAlign.center,
-              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 10)),
+              style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10)),
         ]),
       );
 }

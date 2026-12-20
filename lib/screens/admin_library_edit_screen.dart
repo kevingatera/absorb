@@ -7,6 +7,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/filesystem_picker_screen.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 enum _LibraryEditorSection { details, settings, scanner, schedule, tools }
 
@@ -920,7 +921,7 @@ class _AdminLibraryEditScreenState extends State<AdminLibraryEditScreen> {
         Text(
           l.libFolders,
           style: textTheme.labelLarge?.copyWith(
-            color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+            color: colors.muted,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -939,7 +940,7 @@ class _AdminLibraryEditScreenState extends State<AdminLibraryEditScreen> {
                   child: Text(
                     l.libNoFolders,
                     style: textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+                      color: colors.muted,
                     ),
                   ),
                 ),

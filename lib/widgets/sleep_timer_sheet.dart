@@ -7,6 +7,7 @@ import '../utils/app_platform.dart';
 import 'adaptive_modal.dart';
 import 'tints.dart';
 import 'tonal_book_theme.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 // ─── SHARED SLEEP TIMER SHEET ─────────────────────────────────
 void showSleepTimerSheet(BuildContext context, Color accent) {
@@ -574,10 +575,10 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(l.sleepTimerSheetMinShort(1),
               style: TextStyle(
-                  color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+                  color: cs.muted, fontSize: 11)),
           Text(l.sleepTimerSheetMinShort(120),
               style: TextStyle(
-                  color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+                  color: cs.muted, fontSize: 11)),
         ]),
       ),
       const SizedBox(height: 12),
@@ -684,7 +685,7 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
     final cs = Theme.of(context).colorScheme;
     return Column(children: [
       Icon(Icons.podcasts_outlined,
-          size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+          size: 40, color: cs.mutedIcon),
       const SizedBox(height: 16),
       // Stops at the end of the current episode (no counter — episodes only roll
       // forward when a queue mode is feeding the next one).
@@ -729,19 +730,19 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
       Row(children: [
         Icon(Icons.replay_rounded,
             size: 18,
-            color: isEnabled ? accent : cs.onSurface.withValues(alpha: 0.24)),
+            color: isEnabled ? accent : cs.mutedIcon),
         const SizedBox(width: 10),
         Expanded(
             child: Text(l.sleepTimerSheetRewindOnSleep,
                 style: TextStyle(
                     color: isEnabled
-                        ? cs.onSurface.withValues(alpha: 0.7)
+                        ? cs.muted
                         : cs.onSurfaceVariant,
                     fontSize: 13,
                     fontWeight: FontWeight.w500))),
         Text(isEnabled ? _rewindLabel(_sleepRewindSeconds, l) : l.off,
             style: TextStyle(
-                color: isEnabled ? accent : cs.onSurface.withValues(alpha: 0.3),
+                color: isEnabled ? accent : cs.muted,
                 fontSize: 13,
                 fontWeight: FontWeight.w600)),
       ]),
@@ -778,10 +779,10 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(l.off,
               style: TextStyle(
-                  color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+                  color: cs.muted, fontSize: 11)),
           Text(l.sleepTimerSheetMinShort(120),
               style: TextStyle(
-                  color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+                  color: cs.muted, fontSize: 11)),
         ]),
       ),
       if (isEnabled)
@@ -791,7 +792,7 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
             l.sleepRewindUndoNote(
                 SleepTimerService.sleepRewindUndoWindow.inMinutes),
             style: TextStyle(
-                color: cs.onSurface.withValues(alpha: 0.45), fontSize: 11),
+                color: cs.muted, fontSize: 11),
           ),
         ),
     ]);
@@ -814,7 +815,7 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
       Row(children: [
         Icon(Icons.vibration_rounded,
             size: 18,
-            color: isEnabled ? accent : cs.onSurface.withValues(alpha: 0.24)),
+            color: isEnabled ? accent : cs.mutedIcon),
         const SizedBox(width: 10),
         Expanded(
             child:
@@ -822,13 +823,13 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
           Text(l.sleepTimerSheetShake,
               style: TextStyle(
                   color: isEnabled
-                      ? cs.onSurface.withValues(alpha: 0.7)
+                      ? cs.muted
                       : cs.onSurfaceVariant,
                   fontSize: 13,
                   fontWeight: FontWeight.w500)),
           Text(subtitle,
               style: TextStyle(
-                  color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+                  color: cs.muted, fontSize: 11)),
         ])),
       ]),
       const SizedBox(height: 10),
@@ -916,7 +917,7 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
           shape: BoxShape.circle,
         ),
         child: Icon(icon,
-            color: enabled ? accent : cs.onSurface.withValues(alpha: 0.24),
+            color: enabled ? accent : cs.mutedIcon,
             size: 24),
       ),
     );

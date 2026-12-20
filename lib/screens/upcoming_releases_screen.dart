@@ -33,6 +33,7 @@ import '../widgets/tints.dart';
 import '../widgets/adaptive_modal.dart';
 import 'companion_admin_screen.dart';
 import '../services/web_address.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class UpcomingReleasesScreen extends StatefulWidget {
   /// Opens the Scan series chooser as soon as the screen is up, for entry
@@ -1148,7 +1149,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                           ? '${l.upcomingReleasesServerScan} ${_cacheAgeLabel(l)}'
                           : _cacheAgeLabel(l),
                       style: tt.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant.withValues(alpha: 0.5), fontSize: 11)),
+                        color: cs.muted, fontSize: 11)),
                   ],
                   if (_service.skippedCount > 0) ...[
                     const SizedBox(width: 6),
@@ -1260,7 +1261,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.event_available_rounded, size: 48, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+            Icon(Icons.event_available_rounded, size: 48, color: cs.mutedIcon),
             const SizedBox(height: 12),
             if (_service.fromServer && !_service.serverHasScan) ...[
               Text(l.upcomingReleasesServerNoScanYet, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
@@ -1275,7 +1276,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
             const SizedBox(height: 4),
             Text(l.upcomingReleasesCheckedSeries(
                 _service.fromServer ? (_service.lastReport?.checked ?? 0) : _service.totalSeries),
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+              style: tt.bodySmall?.copyWith(color: cs.muted),
               textAlign: TextAlign.center),
             ],
             if (_service.skippedCount > 0) ...[
@@ -1402,7 +1403,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
             if (_service.isRunning) ...[
               const AdaptiveSpinner(strokeWidth: 2),
             ] else ...[
-              Icon(Icons.check_circle_outline_rounded, size: 48, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              Icon(Icons.check_circle_outline_rounded, size: 48, color: cs.mutedIcon),
               const SizedBox(height: 12),
               Text(l.upcomingReleasesNoMissing,
                 style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
@@ -1603,7 +1604,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 1),
                           child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontSize: 11)),
+                            style: tt.bodySmall?.copyWith(color: cs.muted, fontSize: 11)),
                         ),
                       const SizedBox(height: 4),
                       if (authors.isNotEmpty)
@@ -1613,28 +1614,28 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                       Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
                         if (releaseDate.isNotEmpty) ...[
                           Icon(isUpcoming ? Icons.event_rounded : Icons.calendar_today_rounded,
-                            size: 11, color: isUpcoming ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                            size: 11, color: isUpcoming ? cs.primary : cs.mutedIcon),
                           const SizedBox(width: 3),
                           Text(_formatDate(releaseDate, l),
                             style: TextStyle(fontSize: 10,
                               fontWeight: isUpcoming ? FontWeight.w600 : FontWeight.w400,
-                              color: isUpcoming ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                              color: isUpcoming ? cs.primary : cs.muted)),
                         ],
                         if (releaseDate.isNotEmpty && runtime.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Text('.', style: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.3), fontSize: 10)),
+                            child: Text('.', style: TextStyle(color: cs.muted, fontSize: 10)),
                           ),
                         if (runtime.isNotEmpty) ...[
-                          Icon(Icons.schedule_rounded, size: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                          Icon(Icons.schedule_rounded, size: 11, color: cs.mutedIcon),
                           const SizedBox(width: 3),
-                          Text(runtime, style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                          Text(runtime, style: TextStyle(fontSize: 10, color: cs.muted)),
                         ],
                         if (seriesAsin.isNotEmpty) ...[
                           if (releaseDate.isNotEmpty || runtime.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 6),
-                              child: Text('.', style: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.3), fontSize: 10)),
+                              child: Text('.', style: TextStyle(color: cs.muted, fontSize: 10)),
                             ),
                           GestureDetector(
                             onTap: () {
@@ -1643,7 +1644,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                             },
                             child: Text(seriesAsin,
                               style: TextStyle(fontSize: 10, letterSpacing: 0.3,
-                                color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                                color: cs.muted)),
                           ),
                         ],
                       ]),
@@ -1818,7 +1819,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 1),
                           child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontSize: 11)),
+                            style: tt.bodySmall?.copyWith(color: cs.muted, fontSize: 11)),
                         ),
                       const SizedBox(height: 6),
                       if (authors.isNotEmpty)
@@ -1826,33 +1827,33 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, fontSize: 11)),
                       if (narrators.isNotEmpty)
                         Text(l.narratedBy(narrators), maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 10)),
+                          style: tt.bodySmall?.copyWith(color: cs.muted, fontSize: 10)),
                       const SizedBox(height: 4),
                       Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
                         if (releaseDate.isNotEmpty) ...[
                           Icon(isUpcoming ? Icons.event_rounded : Icons.calendar_today_rounded,
-                            size: 11, color: isUpcoming ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                            size: 11, color: isUpcoming ? cs.primary : cs.mutedIcon),
                           const SizedBox(width: 3),
                           Text(_formatDate(releaseDate, l),
                             style: TextStyle(fontSize: 10,
                               fontWeight: isUpcoming ? FontWeight.w600 : FontWeight.w400,
-                              color: isUpcoming ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                              color: isUpcoming ? cs.primary : cs.muted)),
                         ],
                         if (releaseDate.isNotEmpty && runtime.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Text('.', style: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.3), fontSize: 10)),
+                            child: Text('.', style: TextStyle(color: cs.muted, fontSize: 10)),
                           ),
                         if (runtime.isNotEmpty) ...[
-                          Icon(Icons.schedule_rounded, size: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                          Icon(Icons.schedule_rounded, size: 11, color: cs.mutedIcon),
                           const SizedBox(width: 3),
-                          Text(runtime, style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                          Text(runtime, style: TextStyle(fontSize: 10, color: cs.muted)),
                         ],
                         if (seriesAsin.isNotEmpty) ...[
                           if (releaseDate.isNotEmpty || runtime.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 6),
-                              child: Text('.', style: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.3), fontSize: 10)),
+                              child: Text('.', style: TextStyle(color: cs.muted, fontSize: 10)),
                             ),
                           GestureDetector(
                             onTap: () {
@@ -1861,7 +1862,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                             },
                             child: Text(seriesAsin,
                               style: TextStyle(fontSize: 10, letterSpacing: 0.3,
-                                color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                                color: cs.muted)),
                           ),
                         ],
                       ]),
@@ -1879,7 +1880,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
   Widget _placeholder(ColorScheme cs) {
     return Container(
       color: cs.surfaceContainerHighest,
-      child: Center(child: Icon(Icons.auto_stories_rounded, color: cs.onSurface.withValues(alpha: 0.15), size: 28)),
+      child: Center(child: Icon(Icons.auto_stories_rounded, color: cs.mutedIcon, size: 28)),
     );
   }
 }
@@ -2523,7 +2524,7 @@ class _SkippedSeriesSheetState extends State<_SkippedSeriesSheet> {
                   icon: Icon(
                     selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                     size: 22,
-                    color: selected ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.4),
+                    color: selected ? cs.primary : cs.mutedIcon,
                   ),
                   onPressed: () => _toggleSelected(s.seriesId),
                 ),
