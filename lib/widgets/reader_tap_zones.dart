@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../utils/tonal_scheme.dart' show onColor;
 import 'overlay_toast.dart';
 
 /// Where a tap on the page goes: a 3x3 grid whose lines can be moved, each
@@ -277,22 +278,30 @@ class _TapZonesEditorState extends State<TapZonesEditor> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: _tint(_zones.cells[r * 3 + c]).withValues(alpha: 0.7),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 0.5),
+                          border: Border.all(
+                              color: onColor(_tint(_zones.cells[r * 3 + c])), width: 1),
                         ),
                         alignment: Alignment.center,
                         padding: const EdgeInsets.all(4),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(_actionIcon(_zones.cells[r * 3 + c]), color: Colors.white, size: 22),
+                            Icon(_actionIcon(_zones.cells[r * 3 + c]),
+                                color: onColor(_tint(_zones.cells[r * 3 + c])), size: 22),
                             const SizedBox(height: 2),
                             Text(
                               tapActionLabel(l, _zones.cells[r * 3 + c]),
                               textAlign: TextAlign.center,
                               style: tt.labelMedium?.copyWith(
-                                color: Colors.white,
+                                color: onColor(_tint(_zones.cells[r * 3 + c])),
                                 fontWeight: FontWeight.w700,
-                                shadows: const [Shadow(blurRadius: 3, color: Colors.black54)],
+                                shadows: [
+                                  Shadow(
+                                      blurRadius: 3,
+                                      color: onColor(_tint(_zones.cells[r * 3 + c])) == Colors.white
+                                          ? Colors.black54
+                                          : Colors.white54)
+                                ],
                               ),
                             ),
                           ],
