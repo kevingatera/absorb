@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../services/lyrics_service.dart';
 import '../services/player_settings.dart';
 import '../services/transcript_line_store.dart';
+import '../utils/tonal_scheme.dart' show readableOnColor;
 import 'lyrics_overlay.dart';
 
 /// The words being read, on the player card where the cover was: the line
@@ -236,7 +237,7 @@ class _CardWordsState extends State<CardWords> with SingleTickerProviderStateMix
     final run = _run;
     final now = _current;
     final svc = LyricsService.instance;
-    final accent = readableOn(Color(svc.readAlongColor), widget.surface);
+    final accent = readableOnColor(Color(svc.readAlongColor), widget.surface);
     return AnimatedBuilder(
       animation: _glide,
       builder: (context, lines) => Transform.translate(offset: Offset(0, _above - run.at(_glide.value)), child: lines),
