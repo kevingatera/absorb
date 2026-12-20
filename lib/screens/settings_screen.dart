@@ -902,7 +902,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     IconData? icon,
   }) {
     final cs = Theme.of(context).colorScheme;
-    final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? Colors.white : Colors.black;
+    final ink = onColor(color);
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -920,8 +920,8 @@ class SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           child: selected
-              ? Icon(Icons.check_rounded, size: 20, color: onColor)
-              : (icon == null ? null : Icon(icon, size: 18, color: onColor.withValues(alpha: 0.8))),
+              ? Icon(Icons.check_rounded, size: 20, color: ink)
+              : (icon == null ? null : Icon(icon, size: 18, color: ink.withValues(alpha: 0.8))),
         ),
       ),
     );
