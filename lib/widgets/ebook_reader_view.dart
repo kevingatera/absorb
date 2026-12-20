@@ -58,6 +58,7 @@ import '../services/sleep_timer_service.dart';
 import '../services/volume_key_service.dart';
 import '../utils/chapter_title_match.dart';
 import '../utils/passage_match.dart' show passageSearchOrder;
+import '../utils/tonal_scheme.dart' show onColor;
 import '../utils/percent_escapes.dart';
 import '../utils/reader_drag.dart';
 import '../utils/desktop_workspace.dart';
@@ -9172,9 +9173,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                               child: Icon(
                                 playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                                 size: 26,
-                                color: ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
-                                    ? Colors.white
-                                    : Colors.black,
+                                color: onColor(accent),
                               ),
                             )
                           : Icon(
@@ -9372,9 +9371,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   color: accent,
                   child: Icon(icon,
                       size: 23,
-                      color: ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
-                          ? Colors.white
-                          : Colors.black),
+                      color: onColor(accent)),
                 )
               : Icon(playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded, color: accent),
         );

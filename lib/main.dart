@@ -123,10 +123,7 @@ ColorScheme manualColorScheme(Color seed, Brightness brightness) {
     dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
   );
   final primary = _legibleAccent(seed, brightness);
-  final onPrimary =
-      ThemeData.estimateBrightnessForColor(primary) == Brightness.dark
-          ? Colors.white
-          : Colors.black;
+  final onPrimary = onColor(primary);
   return base.copyWith(primary: primary, onPrimary: onPrimary);
 }
 

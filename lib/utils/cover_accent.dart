@@ -10,7 +10,7 @@ import 'package:palette_generator/palette_generator.dart';
 import '../main.dart' show colorSourceNotifier, tonalStrengthNotifier, trueCoverColorsNotifier, useColorEverywhereNotifier;
 import '../widgets/expressive.dart' show expressiveNotifier;
 import '../services/scoped_prefs.dart';
-import 'tonal_scheme.dart' show readableColor;
+import 'tonal_scheme.dart' show onColor, readableColor;
 
 /// A book's colors from its cover color: softened, or kept close to the
 /// cover when True cover colors is on.
@@ -90,7 +90,7 @@ ColorScheme vividInDark(ColorScheme scheme, Color seed) {
   );
   return scheme.copyWith(
     primary: primary,
-    onPrimary: primary.computeLuminance() > 0.3 ? Colors.black : Colors.white,
+    onPrimary: onColor(primary),
     surfaceTint: primary,
   );
 }
