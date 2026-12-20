@@ -11,6 +11,7 @@ import '../utils/haptics.dart';
 import 'card_buttons.dart';
 import 'expressive.dart';
 import 'reduce_motion.dart';
+import '../utils/tonal_scheme.dart' show onColor;
 
 /// A previous or next chapter button for the end of the chapter bar: as tall
 /// as the bar, round on the outside and tight on the side facing it, so the
@@ -225,11 +226,7 @@ class _CardPlaybackControlsState extends State<CardPlaybackControls> {
   ({Color fill, Color onFill}) _playColors(ColorScheme cs) {
     final tonal = CardTones.tonalOf(context);
     final fill = tonal ? cs.primary : Color.alphaBlend(widget.accent.withValues(alpha: 0.38), cs.surface);
-    final onFill = tonal
-        ? cs.onPrimary
-        : ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
-            ? Colors.white
-            : Colors.black;
+    final onFill = tonal ? cs.onPrimary : onColor(fill);
     return (fill: fill, onFill: onFill);
   }
 
