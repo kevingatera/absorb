@@ -23,12 +23,19 @@ const String _body = r'''
   MO.css = function() {
     if (MO.eink) {
       return '.absorb-mo-on { text-decoration: underline;' +
-        ' text-decoration-thickness: 2px; text-underline-offset: 3px; }';
+        ' text-decoration-thickness: 2px; text-underline-offset: 3px; }' +
+        'h1.absorb-mo-on, h2.absorb-mo-on, h3.absorb-mo-on, h4.absorb-mo-on,' +
+        ' h5.absorb-mo-on, h6.absorb-mo-on { text-decoration: none; }';
     }
     // Disappearing Ink colors nothing: the page is shown through a mask.
     if (MO.inking()) return '';
     return '.absorb-mo-on, .absorb-mo-on * { color: ' + MO.color + ' !important;' +
-      ' transition: color 180ms ease; }';
+      ' transition: color 180ms ease; }' +
+      // A heading keeps the page ink even when it is the lit element.
+      'h1.absorb-mo-on, h1.absorb-mo-on *, h2.absorb-mo-on, h2.absorb-mo-on *,' +
+      ' h3.absorb-mo-on, h3.absorb-mo-on *, h4.absorb-mo-on, h4.absorb-mo-on *,' +
+      ' h5.absorb-mo-on, h5.absorb-mo-on *, h6.absorb-mo-on, h6.absorb-mo-on *' +
+      ' { color: inherit !important; }';
   };
 
   // Whether Disappearing Ink is the look and the page can show it: it needs

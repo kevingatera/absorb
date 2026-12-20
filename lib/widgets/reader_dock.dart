@@ -956,19 +956,3 @@ class ReaderTextSizeBadge extends StatelessWidget {
 int pinchedTextSize(int from, double startSpread, double spread) =>
     (from * spread / startSpread).round().clamp(10, 32);
 
-/// [color] as it can be read on [page]: one too close to the page (yellow on
-/// white or sepia) is taken darker, or lighter on a dark page.
-Color readableOnPage(Color color, Color page) {
-  double contrast(Color c) {
-    final a = c.computeLuminance(), b = page.computeLuminance();
-    return a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05);
-  }
-
-  var out = color;
-  final darker = page.computeLuminance() > 0.4;
-  for (var i = 0; i < 30 && contrast(out) < 3; i++) {
-    final hsl = HSLColor.fromColor(out);
-    out = hsl.withLightness((hsl.lightness + (darker ? -0.02 : 0.02)).clamp(0.0, 1.0)).toColor();
-  }
-  return out;
-}

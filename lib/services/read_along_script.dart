@@ -73,7 +73,13 @@ const String _body = r'''
     if (RA.eink) {
       return '' +
         '.absorb-ra-w, .absorb-ra-s { text-decoration: underline;' +
-        ' text-decoration-thickness: 2px; text-underline-offset: 3px; }';
+        ' text-decoration-thickness: 2px; text-underline-offset: 3px; }' +
+        // A heading the narration crosses is not part of the lit sentence:
+        // it keeps the page ink like every other heading.
+        'h1 .absorb-ra-w, h2 .absorb-ra-w, h3 .absorb-ra-w, h4 .absorb-ra-w,' +
+        ' h5 .absorb-ra-w, h6 .absorb-ra-w, h1 .absorb-ra-s, h2 .absorb-ra-s,' +
+        ' h3 .absorb-ra-s, h4 .absorb-ra-s, h5 .absorb-ra-s, h6 .absorb-ra-s' +
+        ' { text-decoration: none; }';
     }
     // Disappearing Ink colors nothing: the page is shown through a mask.
     if (RA.inking()) return '';
@@ -90,6 +96,13 @@ const String _body = r'''
       ' background-size: 100% 100%, 100% 100%; }' +
       '.absorb-ra-s { color: ' + c + ' !important;' +
       ' transition: color 180ms ease; }' +
+      // Headings stay in the page ink even when a lit sentence starts in
+      // one or crosses one: a chapter head in the highlight color at this
+      // size is decoration, not reading matter, and read poorly.
+      'h1 .absorb-ra-w, h2 .absorb-ra-w, h3 .absorb-ra-w, h4 .absorb-ra-w,' +
+      ' h5 .absorb-ra-w, h6 .absorb-ra-w, h1 .absorb-ra-s, h2 .absorb-ra-s,' +
+      ' h3 .absorb-ra-s, h4 .absorb-ra-s, h5 .absorb-ra-s, h6 .absorb-ra-s' +
+      ' { color: inherit !important; background-image: none !important; }' +
       '.absorb-ra-w.absorb-ra-in, .absorb-ra-s.absorb-ra-in {' +
       ' color: inherit !important; }';
   };
