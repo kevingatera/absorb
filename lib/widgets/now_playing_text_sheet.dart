@@ -6,6 +6,7 @@ import '../services/now_playing_layout.dart';
 import 'overlay_toast.dart';
 import 'adaptive_modal.dart';
 import '../utils/haptics.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Settings > Media Controls > Now playing text: drag pieces onto the media
 /// controls' top and second line, or off them. Saves as it goes.
@@ -230,7 +231,7 @@ class _NowPlayingTextSheetState extends State<NowPlayingTextSheet> {
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
                       child: Text(_zoneName(l, row.header!),
                           style: tt.labelLarge?.copyWith(
-                              color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                              color: cs.muted,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.5)),
                     );
@@ -247,12 +248,12 @@ class _NowPlayingTextSheetState extends State<NowPlayingTextSheet> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(children: [
-                        Icon(_pieceIcon(piece), size: 20, color: cs.onSurface.withValues(alpha: 0.7)),
+                        Icon(_pieceIcon(piece), size: 20, color: cs.mutedIcon),
                         const SizedBox(width: 12),
                         Expanded(child: Text(_pieceName(l, piece), style: tt.bodyMedium)),
                         ReorderableDragStartListener(
                           index: i,
-                          child: Icon(Icons.drag_handle_rounded, size: 20, color: cs.onSurface.withValues(alpha: 0.3)),
+                          child: Icon(Icons.drag_handle_rounded, size: 20, color: cs.mutedIcon),
                         ),
                       ]),
                     ),

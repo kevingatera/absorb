@@ -38,6 +38,7 @@ import '../widgets/cover_glow.dart';
 import 'app_shell.dart';
 import 'year_review_screen.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 typedef _Split = ({double listening, double reading});
 
@@ -415,7 +416,7 @@ class _StatsScreenState extends State<StatsScreen>
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.55),
+                  color: cs.mutedIcon,
                 ),
               ],
             ),
@@ -431,7 +432,7 @@ class _StatsScreenState extends State<StatsScreen>
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: Icon(Icons.close_rounded,
-                size: 16, color: cs.onSurface.withValues(alpha: 0.4)),
+                size: 16, color: cs.mutedIcon),
           ),
         ),
       ]),
@@ -558,7 +559,7 @@ class _StatsScreenState extends State<StatsScreen>
               ? Center(
                   child: AdaptiveSpinner(
                       strokeWidth: 2,
-                      color: cs.onSurface.withValues(alpha: 0.24)))
+                      color: cs.mutedIcon))
               : _stats == null
                   ? _errorState(tt, cs, l)
                   : RefreshIndicator(
@@ -592,7 +593,7 @@ class _StatsScreenState extends State<StatsScreen>
       const SizedBox(height: 12),
       Text(l.statsCouldNotLoad,
           style: tt.bodyMedium
-              ?.copyWith(color: cs.onSurface.withValues(alpha: 0.38))),
+              ?.copyWith(color: cs.muted)),
       const SizedBox(height: 8),
       TextButton(
           onPressed: () {
@@ -912,7 +913,7 @@ class _StatsScreenState extends State<StatsScreen>
                               height: 20,
                               child: AdaptiveSpinner(
                                   strokeWidth: 2,
-                                  color: cs.onSurface.withValues(alpha: 0.24)),
+                                  color: cs.mutedIcon),
                             ),
                           ),
                         ),
@@ -1517,7 +1518,7 @@ class _StatsScreenState extends State<StatsScreen>
       decoration: _cardDeco(cs),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l.statsLast12Months,
-            style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.35))),
+            style: tt.labelSmall?.copyWith(color: cs.muted)),
         for (final s in sorted) ...[
           const SizedBox(height: 10),
           Row(children: [
@@ -2472,7 +2473,7 @@ class _StatsScreenState extends State<StatsScreen>
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(_formatDuration(item.totalSeconds),
                 style: tt.labelSmall?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.5),
+                    color: cs.muted,
                     fontWeight: FontWeight.w700)),
             if (item.sessionCount > 0)
               Text(
@@ -2480,7 +2481,7 @@ class _StatsScreenState extends State<StatsScreen>
                       ? l.statsScreenSessionCountOne(item.sessionCount)
                       : l.statsScreenSessionCountOther(item.sessionCount),
                   style: TextStyle(
-                      color: cs.onSurface.withValues(alpha: 0.2), fontSize: 9)),
+                      color: cs.muted, fontSize: 9)),
           ]),
         ]),
       ),
@@ -3380,10 +3381,10 @@ class SessionDetailsSheetState extends State<SessionDetailsSheet> {
                                 fit: BoxFit.cover,
                                 errorWidget: (_, __, ___) => Icon(
                                     Icons.menu_book_rounded,
-                                    color: cs.onSurface.withValues(alpha: 0.3)),
+                                    color: cs.mutedIcon),
                               )
                             : Icon(Icons.menu_book_rounded,
-                                color: cs.onSurface.withValues(alpha: 0.3)),
+                                color: cs.mutedIcon),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -3525,7 +3526,7 @@ class SessionDetailsSheetState extends State<SessionDetailsSheet> {
         Expanded(
             child: Text(label,
                 style: tt.bodyMedium?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.55)))),
+                    color: cs.muted))),
         Text(value,
             style: tt.bodyMedium?.copyWith(
                 color: cs.onSurface, fontWeight: FontWeight.w600)),

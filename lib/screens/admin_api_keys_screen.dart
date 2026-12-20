@@ -9,6 +9,7 @@ import '../widgets/absorb_page_header.dart';
 import '../widgets/adaptive_modal.dart';
 import '../widgets/overlay_toast.dart';
 import '../widgets/tints.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class AdminApiKeysScreen extends StatefulWidget {
   final List<dynamic> users;
@@ -62,12 +63,12 @@ class _AdminApiKeysScreenState extends State<AdminApiKeysScreen> {
                             const SizedBox(height: 100),
                             Center(child: Icon(Icons.vpn_key_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.08))),
                             const SizedBox(height: 14),
-                            Center(child: Text(l.adminApiKeysEmpty, style: tt.bodyMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.3), fontWeight: FontWeight.w600))),
+                            Center(child: Text(l.adminApiKeysEmpty, style: tt.bodyMedium?.copyWith(color: cs.muted, fontWeight: FontWeight.w600))),
                             const SizedBox(height: 4),
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 48),
                               child: Text(l.adminApiKeysEmptySub, textAlign: TextAlign.center,
-                                style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.24))),
+                                style: tt.bodySmall?.copyWith(color: cs.muted)),
                             ),
                           ])
                         : ListView.builder(
@@ -125,14 +126,14 @@ class _AdminApiKeysScreenState extends State<AdminApiKeysScreen> {
             if (owner.isNotEmpty)
               Text(
                 owner,
-                style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.4), fontSize: 11),
+                style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 11),
                 maxLines: 1, overflow: TextOverflow.ellipsis,
               ),
             const SizedBox(height: 1),
-            Text(expiryStr, style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.28), fontSize: 10)),
+            Text(expiryStr, style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10)),
           ])),
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded, size: 20, color: cs.onSurface.withValues(alpha: 0.4)),
+            icon: Icon(Icons.more_vert_rounded, size: 20, color: cs.mutedIcon),
             color: cs.surfaceContainerHigh,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             onSelected: (v) {
@@ -264,7 +265,7 @@ class _ApiKeyEditorSheetState extends State<_ApiKeyEditorSheet> {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: on ? cs.primary.withValues(alpha: 0.4) : cs.onSurface.withValues(alpha: 0.06))),
                   child: Text(uname, style: tt.labelMedium?.copyWith(
-                    color: on ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.7), fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
+                    color: on ? cs.primary : cs.muted, fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
                 ),
               );
             }).toList()),
@@ -281,14 +282,14 @@ class _ApiKeyEditorSheetState extends State<_ApiKeyEditorSheet> {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: on ? cs.primary.withValues(alpha: 0.4) : cs.onSurface.withValues(alpha: 0.06))),
                   child: Text(expiryLabels[i], style: tt.labelMedium?.copyWith(
-                    color: on ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.7), fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
+                    color: on ? cs.primary : cs.muted, fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
                 ),
               );
             })),
             const SizedBox(height: 8),
             SwitchListTile(dense: true, contentPadding: EdgeInsets.zero,
               title: Text(l.adminApiKeysActive, style: TextStyle(color: cs.onSurface, fontSize: 14)),
-              subtitle: Text(l.adminApiKeysActiveSub, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+              subtitle: Text(l.adminApiKeysActiveSub, style: TextStyle(color: cs.muted, fontSize: 11)),
               value: _isActive, onChanged: (v) => setState(() => _isActive = v)),
           ]))),
         Padding(padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.of(context).padding.bottom + 12),
@@ -302,10 +303,10 @@ class _ApiKeyEditorSheetState extends State<_ApiKeyEditorSheet> {
       ]));
   }
 
-  Widget _lbl(ColorScheme cs, TextTheme tt, String t) => Text(t, style: tt.labelMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.54), fontWeight: FontWeight.w600));
+  Widget _lbl(ColorScheme cs, TextTheme tt, String t) => Text(t, style: tt.labelMedium?.copyWith(color: cs.muted, fontWeight: FontWeight.w600));
 
   InputDecoration _deco(ColorScheme cs, String hint) => InputDecoration(
-    hintText: hint, hintStyle: TextStyle(color: cs.onSurface.withValues(alpha: 0.2)),
+    hintText: hint,
     filled: true, fillColor: cs.onSurface.withValues(alpha: 0.04),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cs.onSurface.withValues(alpha: 0.08))),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: cs.onSurface.withValues(alpha: 0.08))),
@@ -366,7 +367,7 @@ class _ApiKeyCreatedSheet extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(l.adminApiKeysCreated, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.onSurface)),
-                Text(name, style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.5))),
+                Text(name, style: tt.bodySmall?.copyWith(color: cs.muted)),
               ])),
             ]),
             const SizedBox(height: 16),
@@ -376,7 +377,7 @@ class _ApiKeyCreatedSheet extends StatelessWidget {
               child: Row(children: [
                 Icon(Icons.warning_amber_rounded, size: 18, color: Colors.orange.withValues(alpha: 0.9)),
                 const SizedBox(width: 10),
-                Expanded(child: Text(l.adminApiKeysCopyWarning, style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.7)))),
+                Expanded(child: Text(l.adminApiKeysCopyWarning, style: tt.bodySmall?.copyWith(color: cs.muted))),
               ]),
             ),
             const SizedBox(height: 16),
@@ -414,5 +415,5 @@ class _ApiKeyCreatedSheet extends StatelessWidget {
       ]));
   }
 
-  Widget _lbl(ColorScheme cs, TextTheme tt, String t) => Text(t, style: tt.labelMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.54), fontWeight: FontWeight.w600));
+  Widget _lbl(ColorScheme cs, TextTheme tt, String t) => Text(t, style: tt.labelMedium?.copyWith(color: cs.muted, fontWeight: FontWeight.w600));
 }

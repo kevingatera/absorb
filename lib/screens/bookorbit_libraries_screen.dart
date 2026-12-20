@@ -10,6 +10,7 @@ import '../widgets/absorb_page_header.dart';
 import '../widgets/overlay_toast.dart';
 import 'bookorbit_admin_screen.dart';
 import '../widgets/adaptive_modal.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// The libraries on the BookOrbit server, for people who manage them.
 class BookOrbitLibrariesScreen extends StatefulWidget {
@@ -184,7 +185,7 @@ class _BookOrbitLibrariesScreenState extends State<BookOrbitLibrariesScreen> {
                       const SizedBox(height: 120),
                       Center(
                         child: Text(l.boLibsNone,
-                            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                            style: tt.bodyMedium?.copyWith(color: cs.muted)),
                       ),
                     ])
                   : ReorderableListView.builder(
@@ -205,7 +206,7 @@ class _BookOrbitLibrariesScreenState extends State<BookOrbitLibrariesScreen> {
                             leading: Icon(boLibraryIcon(lib.icon), color: cs.primary),
                             title: Text(lib.name, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                             subtitle: Text(_status(l, lib),
-                                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.75))),
+                                style: tt.bodySmall?.copyWith(color: cs.muted)),
                             isThreeLine: true,
                             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                               busy
@@ -221,7 +222,7 @@ class _BookOrbitLibrariesScreenState extends State<BookOrbitLibrariesScreen> {
                                     ),
                               ReorderableDragStartListener(
                                 index: i,
-                                child: Icon(Icons.drag_handle_rounded, color: cs.onSurface.withValues(alpha: 0.3)),
+                                child: Icon(Icons.drag_handle_rounded, color: cs.mutedIcon),
                               ),
                             ]),
                           ),
@@ -859,7 +860,7 @@ class _BookOrbitFolderPickerState extends State<_BookOrbitFolderPicker> {
               child: _folders.isEmpty && !_loading
                   ? Center(
                       child: Text(l.boFolderEmpty,
-                          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))))
+                          style: tt.bodyMedium?.copyWith(color: cs.muted)))
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
                       itemCount: _folders.length,

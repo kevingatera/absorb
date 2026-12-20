@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../providers/library_provider.dart';
 import 'adaptive_modal.dart';
 import 'overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class CollectionPickerSheet extends StatefulWidget {
   final String libraryItemId;
@@ -119,7 +120,6 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                   style: TextStyle(color: cs.onSurface, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: l.collectionNameHint,
-                    hintStyle: TextStyle(color: cs.onSurface.withValues(alpha: 0.4)),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -187,10 +187,10 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 16,
-                color: enabled ? cs.onSurfaceVariant : cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                color: enabled ? cs.onSurfaceVariant : cs.mutedIcon),
             const SizedBox(width: 8),
             Text(label, style: TextStyle(
-              color: enabled ? cs.onSurfaceVariant : cs.onSurfaceVariant.withValues(alpha: 0.4),
+              color: enabled ? cs.onSurfaceVariant : cs.muted,
               fontSize: 13, fontWeight: FontWeight.w500,
             )),
           ]),

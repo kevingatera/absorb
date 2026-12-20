@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Server-wide settings editor. Current values are read from
 /// AuthProvider.serverSettings (delivered in the login payload; there is no GET
@@ -276,7 +277,7 @@ class _AdminServerSettingsScreenState extends State<AdminServerSettingsScreen> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
         child: Text(t,
             style: tt.labelLarge?.copyWith(
-                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+                color: cs.muted,
                 fontWeight: FontWeight.w600, letterSpacing: 0.5)),
       );
 

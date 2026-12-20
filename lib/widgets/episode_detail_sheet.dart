@@ -33,6 +33,7 @@ import '../utils/duration_format.dart';
 import '../utils/app_platform.dart';
 import 'podcast_sheet_look.dart';
 import 'tonal_book_theme.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class EpisodeDetailSheet extends StatefulWidget {
   static final Set<String> _openEpisodeKeys = <String>{};
@@ -475,7 +476,7 @@ class _EpisodeDetailSheetState extends State<EpisodeDetailSheet> {
             // Show title
             if (_showTitle.isNotEmpty)
               Text(_showTitle, textAlign: TextAlign.center,
-                style: tt.bodyMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.6))),
+                style: tt.bodyMedium?.copyWith(color: cs.muted)),
 
             const SizedBox(height: 12),
 
@@ -517,7 +518,7 @@ class _EpisodeDetailSheetState extends State<EpisodeDetailSheet> {
                   const SizedBox(width: 8),
                   Expanded(child: Text(l.allEpisodes,
                     style: tt.bodySmall?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w500))),
-                  Icon(Icons.chevron_right_rounded, size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                  Icon(Icons.chevron_right_rounded, size: 18, color: cs.mutedIcon),
                 ]),
               ),
             ),
@@ -527,15 +528,15 @@ class _EpisodeDetailSheetState extends State<EpisodeDetailSheet> {
               GestureDetector(onTap: () => setState(() => _chaptersExpanded = !_chaptersExpanded),
                 child: Row(children: [
                   Text(l.chaptersCount(_chapters.length), style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
-                  const Spacer(), Icon(_chaptersExpanded ? Icons.expand_less : Icons.expand_more, color: cs.onSurface.withValues(alpha: 0.3), size: 20)])),
+                  const Spacer(), Icon(_chaptersExpanded ? Icons.expand_less : Icons.expand_more, color: cs.mutedIcon, size: 20)])),
               GrowIn(show: _chaptersExpanded, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SizedBox(height: 8),
                 ..._chapters.asMap().entries.map((e) {
                   final ch = e.value as Map<String, dynamic>;
                   return Padding(padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Row(children: [
-                      SizedBox(width: 28, child: Text('${e.key + 1}', style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.3)))),
-                      Expanded(child: Text(ch['title'] as String? ?? l.chapterNumber(e.key + 1), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.6)))),
-                      Text(formatHm(((ch['end'] as num?)?.toDouble() ?? 0) - ((ch['start'] as num?)?.toDouble() ?? 0)), style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.3))),
+                      SizedBox(width: 28, child: Text('${e.key + 1}', style: tt.labelSmall?.copyWith(color: cs.muted))),
+                      Expanded(child: Text(ch['title'] as String? ?? l.chapterNumber(e.key + 1), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.muted))),
+                      Text(formatHm(((ch['end'] as num?)?.toDouble() ?? 0) - ((ch['start'] as num?)?.toDouble() ?? 0)), style: tt.labelSmall?.copyWith(color: cs.muted)),
                     ]));
                 })]))],
 
@@ -548,7 +549,7 @@ class _EpisodeDetailSheetState extends State<EpisodeDetailSheet> {
                 HtmlDescription(
                   html: _rawDescription,
                   maxLines: 4,
-                  style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.7), height: 1.5),
+                  style: tt.bodySmall?.copyWith(color: cs.muted, height: 1.5),
                   linkColor: cs.primary,
                 ),
               ])),
@@ -779,7 +780,7 @@ class _EpisodeDetailSheetState extends State<EpisodeDetailSheet> {
       if (_showTitle.isNotEmpty) ...[
         const SizedBox(height: 4),
         Text(_showTitle, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: tt.bodyMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.6))),
+          style: tt.bodyMedium?.copyWith(color: cs.muted)),
       ],
       const SizedBox(height: 18),
       _playButton(cs, tt, l, progress, isFinished),

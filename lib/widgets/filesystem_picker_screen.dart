@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import 'absorb_page_header.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Browses the server filesystem via GET /api/filesystem and returns the chosen
 /// absolute directory path (or null if cancelled) through Navigator.pop.
@@ -112,14 +113,14 @@ class _FilesystemPickerScreenState extends State<FilesystemPickerScreen> {
                           child: Center(
                             child: Text(l.fsEmptyFolder,
                                 style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                                    color: cs.muted)),
                           ),
                         ),
                       ..._dirs.map((d) => ListTile(
                             leading: Icon(Icons.folder_rounded, color: cs.primary.withValues(alpha: 0.8)),
                             title: Text(d['dirname']?.toString() ?? d['path']?.toString() ?? ''),
                             trailing: Icon(Icons.chevron_right_rounded,
-                                color: cs.onSurface.withValues(alpha: 0.2)),
+                                color: cs.mutedIcon),
                             onTap: () {
                               final p = d['path']?.toString();
                               if (p != null && p.isNotEmpty) _enter(p);

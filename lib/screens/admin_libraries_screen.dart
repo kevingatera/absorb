@@ -7,6 +7,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/overlay_toast.dart';
 import 'admin_library_edit_screen.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Library management: list, reorder (drag), create, edit, delete.
 class AdminLibrariesScreen extends StatefulWidget {
@@ -124,7 +125,7 @@ class _AdminLibrariesScreenState extends State<AdminLibrariesScreen> {
             child: _libraries.isEmpty
                 ? Center(
                     child: Text(l.libNoneYet,
-                        style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                        style: tt.bodyMedium?.copyWith(color: cs.muted)),
                   )
                 : ReorderableListView.builder(
                     buildDefaultDragHandles: AppPlatform.reorderByHold,
@@ -148,7 +149,7 @@ class _AdminLibrariesScreenState extends State<AdminLibrariesScreen> {
                               style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                           subtitle: Text(
                               '${isPodcast ? l.libMediaPodcast : l.libMediaBook} · ${l.libFolderCount(folders)}',
-                              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                              style: tt.bodySmall?.copyWith(color: cs.muted)),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                             IconButton(
                               icon: Icon(Icons.delete_outline_rounded, color: cs.onSurfaceVariant),
@@ -156,7 +157,7 @@ class _AdminLibrariesScreenState extends State<AdminLibrariesScreen> {
                             ),
                             ReorderableDragStartListener(
                               index: i,
-                              child: Icon(Icons.drag_handle_rounded, color: cs.onSurface.withValues(alpha: 0.3)),
+                              child: Icon(Icons.drag_handle_rounded, color: cs.mutedIcon),
                             ),
                           ]),
                         ),

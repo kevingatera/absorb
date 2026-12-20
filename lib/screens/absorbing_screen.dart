@@ -37,6 +37,7 @@ import '../widgets/cover_glow.dart';
 import '../widgets/adaptive_modal.dart';
 import '../widgets/refresh_spin_icon.dart';
 import '../utils/haptics.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 const double _kAbsorbingDesktopPanelRailWidth = 48;
 const double _kAbsorbingDesktopPanelDividerWidth = 1;
@@ -1284,7 +1285,7 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
                             ? Center(
                                 child: AdaptiveSpinner(
                                   strokeWidth: 2,
-                                  color: cs.onSurface.withValues(alpha: 0.24),
+                                  color: cs.mutedIcon,
                                 ),
                               )
                             : LayoutBuilder(
@@ -1534,7 +1535,7 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
                         ? Center(
                             child: AdaptiveSpinner(
                               strokeWidth: 2,
-                              color: cs.onSurface.withValues(alpha: 0.24),
+                              color: cs.mutedIcon,
                             ),
                           )
                         : books.isEmpty
@@ -1570,7 +1571,7 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
                           ? Center(
                               child: AdaptiveSpinner(
                                 strokeWidth: 2,
-                                color: cs.onSurface.withValues(alpha: 0.24),
+                                color: cs.mutedIcon,
                               ),
                             )
                           : books.isEmpty
@@ -1710,7 +1711,7 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
                       ? l.absorbingStartEpisodeFromShows
                       : l.absorbingStartBookFromLibrary),
             style: tt.bodySmall?.copyWith(
-              color: cs.onSurface.withValues(alpha: 0.24),
+              color: cs.muted,
             ),
           ),
         ],
@@ -1777,7 +1778,7 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
       chaptersPanel = Center(
         child: AdaptiveSpinner(
           strokeWidth: 2,
-          color: cs.onSurface.withValues(alpha: 0.24),
+          color: cs.mutedIcon,
         ),
       );
     } else if (chapterData.chapters.isEmpty) {
@@ -3344,7 +3345,7 @@ class _AbsorbingQueuePanelState extends State<_AbsorbingQueuePanel> {
                     softWrap: false,
                     style: tt.labelMedium?.copyWith(
                       color: isFinished
-                          ? cs.onSurface.withValues(alpha: 0.3)
+                          ? cs.muted
                           : cs.primary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -3374,7 +3375,7 @@ class _AbsorbingQueuePanelState extends State<_AbsorbingQueuePanel> {
                       : Icon(
                           Icons.circle_outlined,
                           size: 16,
-                          color: cs.onSurface.withValues(alpha: 0.2),
+                          color: cs.mutedIcon,
                         );
                 }(),
               const SizedBox(width: 8),
@@ -3389,7 +3390,7 @@ class _AbsorbingQueuePanelState extends State<_AbsorbingQueuePanel> {
                       overflow: TextOverflow.ellipsis,
                       style: tt.bodyMedium?.copyWith(
                         color: isFinished
-                            ? cs.onSurface.withValues(alpha: 0.4)
+                            ? cs.muted
                             : null,
                       ),
                     ),
@@ -3510,7 +3511,7 @@ class _AbsorbingQueuePanelState extends State<_AbsorbingQueuePanel> {
                           '${i + 1}',
                           style: tt.labelMedium?.copyWith(
                             color: isFinished
-                                ? cs.onSurface.withValues(alpha: 0.3)
+                                ? cs.muted
                                 : cs.primary,
                             fontWeight: FontWeight.w700,
                           ),
@@ -3540,7 +3541,7 @@ class _AbsorbingQueuePanelState extends State<_AbsorbingQueuePanel> {
                               : Icon(
                                   Icons.circle_outlined,
                                   size: 16,
-                                  color: cs.onSurface.withValues(alpha: 0.2),
+                                  color: cs.mutedIcon,
                                 );
                         }(),
                       ],
@@ -3557,7 +3558,7 @@ class _AbsorbingQueuePanelState extends State<_AbsorbingQueuePanel> {
                               overflow: TextOverflow.ellipsis,
                               style: tt.bodyMedium?.copyWith(
                                 color: isFinished
-                                    ? cs.onSurface.withValues(alpha: 0.4)
+                                    ? cs.muted
                                     : null,
                               ),
                             ),

@@ -21,6 +21,7 @@ import 'rmab_book_detail_sheet.dart';
 import 'rmab_config_sheet.dart' show kRmabBaseUrlKey, kRmabApiTokenKey;
 import 'stackable_sheet.dart';
 import 'tints.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Show a bottom sheet with Audible series discovery results.
 /// Shows missing books and upcoming releases for a series.
@@ -452,14 +453,14 @@ class _AudibleSeriesSheetState extends State<AudibleSeriesSheet> {
         GestureDetector(
           onTap: _showRegionPicker,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.language_rounded, size: 12, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+            Icon(Icons.language_rounded, size: 12, color: cs.mutedIcon),
             const SizedBox(width: 4),
             Text(
               ApiService.audibleRegions[_region] ?? _region.toUpperCase(),
-              style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              style: TextStyle(fontSize: 11, color: cs.muted),
             ),
             const SizedBox(width: 2),
-            Icon(Icons.arrow_drop_down_rounded, size: 14, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+            Icon(Icons.arrow_drop_down_rounded, size: 14, color: cs.mutedIcon),
           ]),
         ),
         const SizedBox(height: 8),
@@ -486,7 +487,7 @@ class _AudibleSeriesSheetState extends State<AudibleSeriesSheet> {
             const SizedBox(height: 80),
             const Center(child: AdaptiveSpinner(strokeWidth: 2)),
             const SizedBox(height: 12),
-            Center(child: Text(l.audibleSeriesSearching, style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.4)))),
+            Center(child: Text(l.audibleSeriesSearching, style: tt.bodySmall?.copyWith(color: cs.muted))),
           ]))
         else if (_error != null)
           Expanded(child: ListView(controller: widget.scrollController, children: [
@@ -498,7 +499,7 @@ class _AudibleSeriesSheetState extends State<AudibleSeriesSheet> {
             const SizedBox(height: 80),
             Icon(
               _filter == 1 ? Icons.event_available_rounded : Icons.check_circle_outline_rounded,
-              size: 48, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              size: 48, color: cs.mutedIcon),
             const SizedBox(height: 12),
             Center(child: Text(
               _filter == 0 ? l.audibleSeriesCompleteSeries
@@ -632,7 +633,7 @@ class _AudibleSeriesSheetState extends State<AudibleSeriesSheet> {
                         Padding(
                           padding: const EdgeInsets.only(top: 1),
                           child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontSize: 11)),
+                            style: tt.bodySmall?.copyWith(color: cs.muted, fontSize: 11)),
                         ),
                       const SizedBox(height: 6),
                       if (authors.isNotEmpty)
@@ -640,21 +641,21 @@ class _AudibleSeriesSheetState extends State<AudibleSeriesSheet> {
                           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, fontSize: 11)),
                       if (narrators.isNotEmpty)
                         Text(l.narratedBy(narrators), maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 10)),
+                          style: tt.bodySmall?.copyWith(color: cs.muted, fontSize: 10)),
                       const SizedBox(height: 4),
                       Row(children: [
                         if (releaseDate.isNotEmpty) ...[
                           Icon(upcoming ? Icons.event_rounded : Icons.calendar_today_rounded,
-                            size: 11, color: upcoming ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                            size: 11, color: upcoming ? cs.primary : cs.mutedIcon),
                           const SizedBox(width: 3),
                           Text(_formatDate(releaseDate),
                             style: TextStyle(fontSize: 10, fontWeight: upcoming ? FontWeight.w600 : FontWeight.w400,
-                              color: upcoming ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                              color: upcoming ? cs.primary : cs.muted)),
                         ],
                         if (releaseDate.isNotEmpty && runtime.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Text('·', style: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.3), fontSize: 10)),
+                            child: Text('·', style: TextStyle(color: cs.muted, fontSize: 10)),
                           ),
                         if (isAbridged) ...[
                           Container(
@@ -668,13 +669,13 @@ class _AudibleSeriesSheetState extends State<AudibleSeriesSheet> {
                           if (releaseDate.isNotEmpty || runtime.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 6),
-                              child: Text('·', style: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.3), fontSize: 10)),
+                              child: Text('·', style: TextStyle(color: cs.muted, fontSize: 10)),
                             ),
                         ],
                         if (runtime.isNotEmpty) ...[
-                          Icon(Icons.schedule_rounded, size: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                          Icon(Icons.schedule_rounded, size: 11, color: cs.mutedIcon),
                           const SizedBox(width: 3),
-                          Text(runtime, style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                          Text(runtime, style: TextStyle(fontSize: 10, color: cs.muted)),
                         ],
                       ]),
                     ],
@@ -691,7 +692,7 @@ class _AudibleSeriesSheetState extends State<AudibleSeriesSheet> {
   Widget _placeholder(ColorScheme cs) {
     return Container(
       color: cs.surfaceContainerHighest,
-      child: Center(child: Icon(Icons.auto_stories_rounded, color: cs.onSurface.withValues(alpha: 0.15), size: 32)),
+      child: Center(child: Icon(Icons.auto_stories_rounded, color: cs.mutedIcon, size: 32)),
     );
   }
 }

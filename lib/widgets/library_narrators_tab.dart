@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../screens/library_screen.dart';
 import '../utils/desktop_workspace.dart';
 import 'narrator_books_sheet.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class LibraryNarratorsTab extends StatelessWidget {
   final List<String> narrators;
@@ -62,7 +63,7 @@ class LibraryNarratorsTab extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.mic_none_rounded,
-                      size: 56, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+                      size: 56, color: cs.mutedIcon),
                   const SizedBox(height: 12),
                   Text(l.libraryNoNarratorsFound,
                       style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
@@ -97,7 +98,7 @@ class LibraryNarratorsTab extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(Icons.mic_rounded,
-                            size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                            size: 18, color: cs.mutedIcon),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
@@ -114,13 +115,13 @@ class LibraryNarratorsTab extends StatelessWidget {
                           Text(
                             l.seriesBooksBookCount(count),
                             style: tt.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                              color: cs.muted,
                             ),
                           ),
                           const SizedBox(width: 8),
                         ],
                         Icon(Icons.chevron_right_rounded,
-                            size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                            size: 18, color: cs.mutedIcon),
                       ],
                     ),
                   ),

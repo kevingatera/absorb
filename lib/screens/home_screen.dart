@@ -54,7 +54,7 @@ import '../widgets/cover_glow.dart';
 import '../widgets/refresh_spin_icon.dart';
 import '../widgets/tints.dart';
 import '../utils/local_path.dart';
-import '../utils/tonal_scheme.dart' show onColor;
+import '../utils/tonal_scheme.dart' show onColor, MutedColors;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -447,7 +447,7 @@ class HomeScreenState extends State<HomeScreen>
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 16,
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.4),
+                  color: cs.mutedIcon,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -15,6 +15,7 @@ import 'rmab_config_sheet.dart'
     show kRmabBaseUrlKey, kRmabApiTokenKey, loadRmabCustomHeaders;
 import 'rmab_request_status_chip.dart';
 import 'stackable_sheet.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Open the RMAB search-results sheet, prefilled with [initialQuery] and
 /// running the first search automatically when the query is non-empty.
@@ -276,7 +277,7 @@ class _RmabSearchSheetContentState extends State<_RmabSearchSheetContent> {
         padding: const EdgeInsets.fromLTRB(24, 80, 24, 24),
         children: [
           Icon(Icons.search_rounded,
-              size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              size: 40, color: cs.mutedIcon),
           const SizedBox(height: 12),
           Center(
             child: Text(
@@ -294,7 +295,7 @@ class _RmabSearchSheetContentState extends State<_RmabSearchSheetContent> {
         padding: const EdgeInsets.fromLTRB(24, 80, 24, 24),
         children: [
           Icon(Icons.search_off_rounded,
-              size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              size: 40, color: cs.mutedIcon),
           const SizedBox(height: 12),
           Center(
             child: Text(

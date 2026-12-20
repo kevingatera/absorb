@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/adaptive_modal.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 import 'stats_screen.dart' show SessionDetailsSheet;
 
 /// Admin view of every user's listening sessions. View + delete any session;
@@ -147,8 +148,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                               Center(
                                   child: Text(l.adminSessionsEmpty,
                                       style: tt.bodyMedium?.copyWith(
-                                          color: cs.onSurface
-                                              .withValues(alpha: 0.3),
+                                          color: cs.muted,
                                           fontWeight: FontWeight.w600))),
                             ])
                         : ListView.builder(
@@ -186,7 +186,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
       child: Row(children: [
         Icon(Icons.filter_list_rounded,
-            size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+            size: 18, color: cs.mutedIcon),
         const SizedBox(width: 10),
         Expanded(
           child: DropdownButtonHideUnderline(
@@ -264,11 +264,11 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                         Row(children: [
                           Icon(Icons.person_rounded,
                               size: 12,
-                              color: cs.onSurface.withValues(alpha: 0.4)),
+                              color: cs.mutedIcon),
                           const SizedBox(width: 4),
                           Text(username,
                               style: TextStyle(
-                                  color: cs.onSurface.withValues(alpha: 0.6),
+                                  color: cs.muted,
                                   fontSize: 12)),
                         ]),
                       ],
@@ -285,7 +285,7 @@ class _AdminSessionsScreenState extends State<AdminSessionsScreen> {
                   const SizedBox(height: 2),
                   Text(_relativeDate(updatedAt, l),
                       style: TextStyle(
-                          color: cs.onSurface.withValues(alpha: 0.5),
+                          color: cs.muted,
                           fontSize: 11)),
                 ],
               ]),

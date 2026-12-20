@@ -8,6 +8,7 @@ import '../services/server_log_export_service.dart';
 import '../services/socket_service.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class AdminServerLogsScreen extends StatefulWidget {
   const AdminServerLogsScreen({super.key});
@@ -460,7 +461,7 @@ class _AdminServerLogsScreenState extends State<AdminServerLogsScreen> {
               child: Text(
                 _logs.isEmpty ? 'No server logs yet' : 'No logs match',
                 style: tt.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                  color: cs.muted,
                 ),
               ),
             )
@@ -525,7 +526,7 @@ class _AdminServerLogsScreenState extends State<AdminServerLogsScreen> {
                   child: Text(
                     log.timestamp,
                     style: tt.labelSmall?.copyWith(
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                      color: cs.muted,
                       fontFamily: 'monospace',
                     ),
                   ),
@@ -567,7 +568,7 @@ class _AdminServerLogsScreenState extends State<AdminServerLogsScreen> {
             child: Text(
               log.timestamp,
               style: tt.labelSmall?.copyWith(
-                color: cs.onSurfaceVariant.withValues(alpha: 0.65),
+                color: cs.muted,
                 fontFamily: 'monospace',
               ),
             ),

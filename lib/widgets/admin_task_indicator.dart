@@ -4,6 +4,7 @@ import 'expressive.dart';
 import '../l10n/app_localizations.dart';
 import '../services/server_task_tracker.dart';
 import 'adaptive_modal.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class AdminTaskIndicator extends StatelessWidget {
   static const indicatorKey = Key('admin-task-indicator');
@@ -172,7 +173,7 @@ class AdminTasksSheet extends StatelessWidget {
                   Icon(
                     Icons.check_circle_outline_rounded,
                     size: 36,
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.55),
+                    color: cs.mutedIcon,
                   ),
                   const SizedBox(height: 12),
                   Text(

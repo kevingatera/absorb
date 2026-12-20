@@ -5,6 +5,7 @@ import '../screens/library_screen.dart';
 import '../utils/desktop_workspace.dart';
 import 'library_grid_tiles.dart';
 import 'library_list_row.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class LibraryAuthorsTab extends StatelessWidget {
   final List<Map<String, dynamic>> authors;
@@ -82,7 +83,7 @@ class LibraryAuthorsTab extends StatelessWidget {
                   Icon(
                     Icons.people_outline_rounded,
                     size: 56,
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.3),
+                    color: cs.mutedIcon,
                   ),
                   const SizedBox(height: 12),
                   Text(

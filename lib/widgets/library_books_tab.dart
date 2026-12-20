@@ -6,6 +6,7 @@ import '../utils/desktop_workspace.dart';
 import 'books_sheet_shared.dart';
 import 'library_grid_tiles.dart';
 import 'library_list_row.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class LibraryBooksTab extends StatelessWidget {
   final List<Map<String, dynamic>> items;
@@ -114,7 +115,7 @@ class LibraryBooksTab extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.cloud_off_outlined,
-                      size: 56, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+                      size: 56, color: cs.mutedIcon),
                   const SizedBox(height: 12),
                   Text(l.failedToLoad,
                       style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
@@ -178,7 +179,7 @@ class LibraryBooksTab extends StatelessWidget {
                   Icon(
                     Icons.library_books_outlined,
                     size: 56,
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.3),
+                    color: cs.mutedIcon,
                   ),
                   const SizedBox(height: 12),
                   Text(

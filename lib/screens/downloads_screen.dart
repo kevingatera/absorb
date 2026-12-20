@@ -21,6 +21,7 @@ import 'app_shell.dart';
 import '../widgets/overlay_toast.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/local_path.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class DownloadsScreen extends StatefulWidget {
   const DownloadsScreen({super.key});
@@ -692,7 +693,7 @@ class _DownloadCard extends StatelessWidget {
                       size: 22,
                       color: isSelected
                           ? cs.primary
-                          : cs.onSurfaceVariant.withValues(alpha: 0.5),
+                          : cs.mutedIcon,
                     ),
                   ),
                 // Cover art
@@ -735,7 +736,7 @@ class _DownloadCard extends StatelessWidget {
                             formatBytes(fileSize),
                             style: tt.labelSmall?.copyWith(
                               color:
-                                  cs.onSurfaceVariant.withValues(alpha: 0.7),
+                                  cs.muted,
                             ),
                           ),
                         ),
@@ -804,7 +805,7 @@ class _DownloadCard extends StatelessWidget {
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Icon(Icons.headphones_rounded,
-            size: 24, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+            size: 24, color: cs.mutedIcon),
       ),
     );
   }
@@ -936,7 +937,7 @@ class _ActiveDownloadCard extends StatelessWidget {
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Icon(Icons.headphones_rounded,
-            size: 24, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+            size: 24, color: cs.mutedIcon),
       ),
     );
   }
