@@ -1,5 +1,4 @@
 import 'expressive.dart';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -7,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../services/audio_player_service.dart';
 import '../services/lyrics_service.dart';
 import '../services/transcript_line_store.dart';
+import '../utils/tonal_scheme.dart' show readableOnColor;
 
 /// Live transcript in place of the cover on the workspace player. The phone
 /// card gives the words more room than that, in CardWords.
@@ -39,21 +39,6 @@ class LyricsOverlay extends StatefulWidget {
 
   @override
   State<LyricsOverlay> createState() => _LyricsOverlayState();
-}
-
-/// [color], nudged toward the background's opposite until it can actually be
-/// read on it - a pale amber on a pale cover is a picked color nobody can see.
-/// Stops at a 3:1 ratio, the readable threshold for text this size.
-Color readableOn(Color color, Color background) {
-  final bg = background.computeLuminance();
-  var c = color;
-  for (var i = 0; i < 8; i++) {
-    final lum = c.computeLuminance();
-    final contrast = (math.max(lum, bg) + 0.05) / (math.min(lum, bg) + 0.05);
-    if (contrast >= 3) break;
-    c = Color.lerp(c, bg > 0.5 ? Colors.black : Colors.white, 0.2)!;
-  }
-  return c;
 }
 
 class _LyricsOverlayState extends State<LyricsOverlay> {
@@ -117,7 +102,7 @@ class _LyricsOverlayState extends State<LyricsOverlay> {
       key: ValueKey('roll-${svc.current?.start}'),
       words: words,
       index: index,
-      accent: readableOn(Color(svc.readAlongColor), widget.surface ?? Colors.black),
+      accent: readableOnColor(Color(svc.readAlongColor), widget.surface ?? Colors.black),
       rest: _ink.withValues(alpha: 0.8),
       style: style,
       maxLines: maxLines,

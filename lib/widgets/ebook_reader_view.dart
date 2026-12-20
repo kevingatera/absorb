@@ -58,7 +58,7 @@ import '../services/sleep_timer_service.dart';
 import '../services/volume_key_service.dart';
 import '../utils/chapter_title_match.dart';
 import '../utils/passage_match.dart' show passageSearchOrder;
-import '../utils/tonal_scheme.dart' show onColor;
+import '../utils/tonal_scheme.dart' show onColor, readAlongColorOn;
 import '../utils/percent_escapes.dart';
 import '../utils/reader_drag.dart';
 import '../utils/desktop_workspace.dart';
@@ -1597,6 +1597,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         'html': {'background': '${p.bg} !important'},
         'body': body,
         'p, div, span, h1, h2, h3, h4, h5, h6, li, td, th, a, em, strong, blockquote': textRule,
+        // Headings in the page ink, stated against body so a book's own
+        // heading color (a gold chapter head, say) cannot outrank it.
+        'body h1, body h2, body h3, body h4, body h5, body h6': {'color': '${p.fg} !important'},
         // A picture with a fixed width wider than the page spilled past its
         // column and showed on the next page as a strip down the left edge.
         // Contain keeps a narrowed picture's shape without resizing small
@@ -6371,9 +6374,15 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     return _inkClipNext;
   }
 
-  /// The read along color as the page can show it: yellow is lost on white.
-  int _colorOnPage(int argb) =>
-      readableOnPage(Color(argb), _resolvePalette(context).bgColor).toARGB32();
+  /// The read along color as the page can show it: yellow is lost on white,
+  /// so the picked hue is moved in lightness until the lit words and the
+  /// dimmed words waiting under them both clear 4.5:1 on this paper.
+  /// E-ink paints no color, so it keeps the page ink.
+  int _colorOnPage(int argb) {
+    final palette = _resolvePalette(context);
+    if (PlayerSettings.einkMode) return palette.fgColor.toARGB32();
+    return readAlongColorOn(Color(argb), palette.bgColor).toARGB32();
+  }
 
   String _narrationBootstrapSource() => narrationBootstrap(_colorOnPage(LyricsService.instance.readAlongColor),
       eink: PlayerSettings.einkMode,
