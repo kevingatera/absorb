@@ -2001,7 +2001,7 @@ class _PageDotsState extends State<_PageDots> {
     final index = _indexAt(globalPosition);
     if (index == _scrubIndex) return;
     _scrubIndex = index;
-    unawaited(HapticFeedback.selectionClick());
+    Haptics.selection();
     widget.onScrubSelected(index);
   }
 
@@ -2050,7 +2050,7 @@ class _PageDotsState extends State<_PageDots> {
                 // drag, so a touch that turns into a scrub or is cancelled
                 // never animates.
                 onTapUp: (details) {
-                  unawaited(HapticFeedback.selectionClick());
+                  Haptics.selection();
                   widget.onSelected(_indexAt(details.globalPosition));
                 },
                 onHorizontalDragStart: (details) =>
