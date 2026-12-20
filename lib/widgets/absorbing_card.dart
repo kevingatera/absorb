@@ -1333,7 +1333,7 @@ class AbsorbingCardState extends State<AbsorbingCard>
       );
 
   Widget _smallPill(IconData icon, String label, ColorScheme cs, VoidCallback onTap, {Color? accent}) {
-    final ink = accent ?? cs.onSurface.withValues(alpha: 0.54);
+    final ink = accent ?? cs.muted;
     return Pressable(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -1803,7 +1803,7 @@ class AbsorbingCardState extends State<AbsorbingCard>
                               final showStreaming = !isDownloaded && _isActive;
                               final showSaved = isDownloaded;
                               final visible = showSaved || showStreaming;
-                              final streamColor = isDark ? Colors.white.withValues(alpha: 0.5) : cs.onSurface.withValues(alpha: 0.6);
+                              final streamColor = isDark ? Colors.white.withValues(alpha: 0.85) : cs.muted;
                               final savedColor = isDark ? Colors.greenAccent.withValues(alpha: 0.7) : Colors.green.shade700.withValues(alpha: 0.7);
                               return Opacity(
                                 opacity: visible ? 1.0 : 0.0,

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/book_stats_service.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// "5h 3m", "25m", "<1m", the way BookOrbit's reading cards write a length.
 String activityDuration(AppLocalizations l, double seconds) {
@@ -111,7 +112,7 @@ class BookActivityCard extends StatelessWidget {
                         textAlign: TextAlign.end,
                         style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
                   ),
-                  Icon(Icons.chevron_right_rounded, size: 20, color: cs.onSurface.withValues(alpha: 0.4)),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: cs.mutedIcon),
                 ]),
               ),
             ),

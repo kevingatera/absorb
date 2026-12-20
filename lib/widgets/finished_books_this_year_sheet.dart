@@ -18,6 +18,7 @@ import 'overlay_toast.dart';
 import 'stackable_sheet.dart';
 import '../utils/local_path.dart';
 import 'book_details_card.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Show a modal sheet listing every book the user has finished in the
 /// current calendar year. Loads full item metadata on demand so it can
@@ -395,14 +396,14 @@ class _FinishedBooksThisYearSheetState
   Widget _placeholder(ColorScheme cs) => Container(
         color: cs.surfaceContainerHighest,
         child: Icon(Icons.book_rounded,
-            color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+            color: cs.mutedIcon),
       );
 
   Widget _dateRow(IconData icon, String date, ColorScheme cs, TextTheme tt) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+        Icon(icon, size: 11, color: cs.mutedIcon),
         const SizedBox(width: 3),
         Flexible(
           child: Text(date,

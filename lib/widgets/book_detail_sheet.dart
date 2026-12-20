@@ -88,6 +88,7 @@ import '../utils/local_path.dart';
 import '../utils/haptics.dart';
 import 'card_backdrop.dart';
 import 'reduce_motion.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 // ─── BOOK DETAIL BOTTOM SHEET ───────────────────────────────
 
@@ -236,7 +237,7 @@ class BookDetailInfoChip extends StatelessWidget {
             size: 12,
             color: onTap != null
                 ? cs.tertiary
-                : fadedInk(context, 0.3),
+                : cs.mutedIcon,
           ),
           const SizedBox(width: 4),
           Flexible(
@@ -899,7 +900,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: SizedBox(
                   height: MediaQuery.of(context).size.height * 0.85,
-                  child: Center(child: AdaptiveSpinner(strokeWidth: 2, color: cs.onSurface.withValues(alpha: 0.24))),
+                  child: Center(child: AdaptiveSpinner(strokeWidth: 2, color: cs.mutedIcon)),
                 ),
               )
             : _item == null
@@ -1683,7 +1684,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
         HtmlDescription(
           html: descRaw,
           maxLines: null,
-          style: tt.bodySmall?.copyWith(color: fadedInk(context, 0.7), height: 1.5),
+          style: tt.bodySmall?.copyWith(color: cs.muted, height: 1.5),
           linkColor: accent,
         )],
       if (bookOrbitOnline) ...[
@@ -1726,9 +1727,9 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
                           turns: _finishedChaptersExpanded ? 0.5 : 0,
                           duration: anim,
                           child: Icon(Icons.expand_more_rounded,
-                              size: 18, color: fadedInk(context, 0.4)))),
+                              size: 18, color: cs.mutedIcon))),
                       Expanded(child: Text(l.detailChaptersFinished(done),
-                          style: tt.bodySmall?.copyWith(color: fadedInk(context, 0.5)))),
+                          style: tt.bodySmall?.copyWith(color: cs.muted))),
                     ]),
                   ),
                 ),
@@ -1756,17 +1757,17 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
         GestureDetector(onTap: () => setState(() => _bookmarksExpanded = !_bookmarksExpanded),
           child: Row(children: [
             Text(l.bookmarksWithCount(_bookmarks.length), style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
-            const Spacer(), Icon(_bookmarksExpanded ? Icons.expand_less : Icons.expand_more, color: fadedInk(context, 0.3), size: 20)])),
+            const Spacer(), Icon(_bookmarksExpanded ? Icons.expand_less : Icons.expand_more, color: cs.mutedIcon, size: 20)])),
         GrowIn(show: _bookmarksExpanded, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SizedBox(height: 8),
           ..._bookmarks.map((bm) {
             final hasNote = bm.note != null && bm.note!.isNotEmpty;
             return Padding(padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 56, child: Text(bm.formattedAt(_displaySpeed), style: tt.labelSmall?.copyWith(color: fadedInk(context, 0.3)))),
+                SizedBox(width: 56, child: Text(bm.formattedAt(_displaySpeed), style: tt.labelSmall?.copyWith(color: cs.muted))),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(bm.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: fadedInk(context, 0.6))),
+                  Text(bm.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.muted)),
                   if (hasNote)
-                    Text(bm.note!, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.labelSmall?.copyWith(color: fadedInk(context, 0.35))),
+                    Text(bm.note!, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.labelSmall?.copyWith(color: cs.muted)),
                 ])),
               ]));
           })]))],
@@ -2031,10 +2032,10 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
         Row(children: [
           Text(l.personalNoteTitle, style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
           const Spacer(),
-          Icon(Icons.edit_rounded, size: 16, color: fadedInk(context, 0.4)),
+          Icon(Icons.edit_rounded, size: 16, color: cs.mutedIcon),
         ]),
         const SizedBox(height: 6),
-        Text(note, style: tt.bodySmall?.copyWith(color: fadedInk(context, 0.7), height: 1.5)),
+        Text(note, style: tt.bodySmall?.copyWith(color: cs.muted, height: 1.5)),
       ]),
     );
   }
@@ -2427,7 +2428,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
     Widget img;
     if (url == null) {
       img = Container(color: cs.surfaceContainerHighest,
-        child: Icon(Icons.headphones_rounded, size: 24, color: cs.onSurfaceVariant.withValues(alpha: 0.4)));
+        child: Icon(Icons.headphones_rounded, size: 24, color: cs.mutedIcon));
     } else if (isLocalFilePath(url)) {
       img = Image.file(File(url), fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => Container(color: cs.surfaceContainerHighest));
@@ -2902,7 +2903,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
         HtmlDescription(
           html: descRaw,
           maxLines: null,
-          style: tt.bodySmall?.copyWith(color: fadedInk(context, 0.7), height: 1.5),
+          style: tt.bodySmall?.copyWith(color: cs.muted, height: 1.5),
           linkColor: accent,
         ),
       ],
@@ -3299,7 +3300,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
       } else if (i == fullStars && hasHalf) {
         stars.add(Icon(Icons.star_half_rounded, size: 16, color: accent));
       } else {
-        stars.add(Icon(Icons.star_outline_rounded, size: 16, color: fadedInk(context, 0.24)));
+        stars.add(Icon(Icons.star_outline_rounded, size: 16, color: cs.mutedIcon));
       }
     }
     return stars;
@@ -3767,7 +3768,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
                     return ListTile(
                       leading: Icon(Icons.send_to_mobile_rounded, color: cs.onSurfaceVariant),
                       title: Text(name),
-                      subtitle: Text(email, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.5))),
+                      subtitle: Text(email, style: TextStyle(color: cs.muted)),
                       onTap: () => Navigator.pop(ctx, name),
                     );
                   }).toList(),
@@ -3983,7 +3984,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
       selected: isCurrent,
       selectedTileColor: accent.withValues(alpha: 0.1),
       leading: SizedBox(width: 28, child: done
-          ? Icon(Icons.check_rounded, size: 16, color: fadedInk(context, 0.4))
+          ? Icon(Icons.check_rounded, size: 16, color: cs.mutedIcon)
           : Text('${i + 1}', textAlign: TextAlign.center,
               style: tt.labelMedium?.copyWith(
                   fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w400,
@@ -3994,11 +3995,11 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
               color: isCurrent
                   ? cs.onSurface
                   : done
-                      ? fadedInk(context, 0.4)
-                      : fadedInk(context, 0.7))),
+                      ? cs.muted
+                      : cs.muted))),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Text('$pct%', style: tt.labelSmall?.copyWith(
-            color: isCurrent ? accent.withValues(alpha: 0.7) : fadedInk(context, 0.24),
+            color: isCurrent ? accent.withValues(alpha: 0.7) : cs.muted,
             fontSize: 10, fontWeight: FontWeight.w600)),
         const SizedBox(width: 8),
         Text(formatHm((end - start) / _displaySpeed), style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),

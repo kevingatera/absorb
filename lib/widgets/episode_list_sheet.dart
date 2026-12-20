@@ -32,6 +32,7 @@ import 'book_detail_sheet.dart' show showItemFullCover;
 import '../utils/phone_sideways.dart';
 import 'adaptive_modal.dart';
 import 'tints.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 export 'episode_detail_sheet.dart';
 
 /// Bottom sheet that shows a podcast's episode list.
@@ -933,7 +934,7 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
               if (_author.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(_author, textAlign: TextAlign.center,
-                  style: tt.bodyMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.6))),
+                  style: tt.bodyMedium?.copyWith(color: cs.muted)),
               ],
 
               // Description
@@ -1021,7 +1022,7 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
                       onTap: () => setState(() => _selectMode = true),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        child: Icon(Icons.checklist_rounded, size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                        child: Icon(Icons.checklist_rounded, size: 20, color: cs.mutedIcon),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -1031,10 +1032,10 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_sortLabel(l),
-                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                            style: TextStyle(fontSize: 11, color: cs.muted)),
                           const SizedBox(width: 2),
                           Icon(_sortAscending ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                            size: 14, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                            size: 14, color: cs.mutedIcon),
                         ],
                       ),
                     ),
@@ -1050,7 +1051,7 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
           Expanded(
             flex: sideways ? 11 : 1,
             child: _isLoading
-                ? Center(child: AdaptiveSpinner(strokeWidth: 2, color: cs.onSurface.withValues(alpha: 0.24)))
+                ? Center(child: AdaptiveSpinner(strokeWidth: 2, color: cs.mutedIcon))
                 : _episodes.isEmpty
                     ? ListView(
                         controller: widget.scrollController,

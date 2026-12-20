@@ -8,6 +8,7 @@ import 'book_details_card.dart';
 
 import 'expressive.dart';
 import 'tonal_book_theme.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// One action in an [ActionPillGrid]: a centered icon over a short label.
 class ActionPillData {
@@ -76,8 +77,8 @@ class _ActionPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final iconColor = data.enabled
         ? (data.tint ?? cs.onSurfaceVariant)
-        : cs.onSurface.withValues(alpha: 0.24);
-    final textColor = data.enabled ? cs.onSurface : cs.onSurface.withValues(alpha: 0.24);
+        : cs.mutedIcon;
+    final textColor = data.enabled ? cs.onSurface : cs.muted;
     return GestureDetector(
       onTap: data.onTap,
       onLongPress: data.onLongPress,

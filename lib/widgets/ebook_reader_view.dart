@@ -58,7 +58,7 @@ import '../services/sleep_timer_service.dart';
 import '../services/volume_key_service.dart';
 import '../utils/chapter_title_match.dart';
 import '../utils/passage_match.dart' show passageSearchOrder;
-import '../utils/tonal_scheme.dart' show onColor, readAlongColorOn;
+import '../utils/tonal_scheme.dart' show onColor, readAlongColorOn, MutedColors;
 import '../utils/percent_escapes.dart';
 import '../utils/reader_drag.dart';
 import '../utils/desktop_workspace.dart';
@@ -4008,7 +4008,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                       const SizedBox(width: 12),
                       Text(l.readerTapZones,
                           style: tt.bodyMedium?.copyWith(
-                              color: _scroll ? cs.onSurface.withValues(alpha: 0.38) : null)),
+                              color: _scroll ? cs.muted : null)),
                       const Spacer(),
                       Icon(Icons.chevron_right_rounded, size: 20, color: cs.onSurfaceVariant),
                     ]),

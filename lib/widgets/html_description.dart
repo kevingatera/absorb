@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Lightweight HTML-to-RichText widget with clickable links.
 ///
@@ -41,7 +42,7 @@ class _HtmlDescriptionState extends State<HtmlDescription> {
     final cs = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context)!;
     final baseStyle = widget.style ?? Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: cs.onSurface.withValues(alpha: 0.7), height: 1.5);
+      color: cs.muted, height: 1.5);
     final linkColor = widget.linkColor ?? cs.primary;
 
     final spans = _parseHtml(widget.html, baseStyle ?? const TextStyle(), linkColor);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Shows a one-time welcome dialog explaining the Absorb terminology and a
 /// couple of essential gestures. Kept short on purpose - the previous version
@@ -50,7 +51,7 @@ class _WelcomeDialog extends StatelessWidget {
           children: [
             Text(l.welcomeTagline,
                 style: tt.bodySmall
-                    ?.copyWith(color: cs.onSurface.withValues(alpha: 0.6))),
+                    ?.copyWith(color: cs.muted)),
             const SizedBox(height: 18),
             _section(
               cs, tt,
@@ -61,7 +62,7 @@ class _WelcomeDialog extends StatelessWidget {
                 children: [
                   Text(l.welcomeAbsorbingIntro,
                       style: tt.bodySmall?.copyWith(
-                        color: cs.onSurface.withValues(alpha: 0.7),
+                        color: cs.muted,
                         height: 1.45,
                       )),
                   const SizedBox(height: 6),
@@ -77,7 +78,7 @@ class _WelcomeDialog extends StatelessWidget {
               title: l.welcomeGettingAroundTitle,
               body: Text(l.welcomeGettingAroundBody,
                   style: tt.bodySmall?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.7),
+                    color: cs.muted,
                     height: 1.45,
                   )),
             ),
@@ -87,7 +88,7 @@ class _WelcomeDialog extends StatelessWidget {
               title: l.welcomeMakeItYoursTitle,
               body: Text(l.welcomeMakeItYoursBody,
                   style: tt.bodySmall?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.7),
+                    color: cs.muted,
                     height: 1.45,
                   )),
             ),
@@ -148,7 +149,7 @@ class _WelcomeDialog extends StatelessWidget {
           Expanded(
             child: Text(text,
                 style: tt.bodySmall?.copyWith(
-                  color: cs.onSurface.withValues(alpha: 0.7),
+                  color: cs.muted,
                   height: 1.4,
                 )),
           ),

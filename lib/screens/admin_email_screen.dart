@@ -9,6 +9,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/adaptive_modal.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class AdminEmailScreen extends StatefulWidget {
   final List<dynamic> users;
@@ -426,7 +427,7 @@ class _AdminEmailScreenState extends State<AdminEmailScreen> {
                                 padding: const EdgeInsets.all(24),
                                 child: Text(l.ereaderDevicesEmpty,
                                   style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                                    color: cs.muted)),
                               ),
                             ..._devices.asMap().entries.map((e) =>
                               _deviceTile(cs, tt, e.key, e.value)),
@@ -465,7 +466,7 @@ class _AdminEmailScreenState extends State<AdminEmailScreen> {
       leading: Icon(Icons.send_to_mobile_rounded, color: cs.onSurfaceVariant),
       title: Text(name),
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(email, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.5))),
+        Text(email, style: TextStyle(color: cs.muted)),
         const SizedBox(height: 2),
         Text(availabilityLabel,
           style: tt.labelSmall?.copyWith(color: cs.primary.withValues(alpha: 0.7))),
@@ -478,7 +479,7 @@ class _AdminEmailScreenState extends State<AdminEmailScreen> {
   Widget _section(ColorScheme cs, TextTheme tt, String t) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
     child: Text(t, style: tt.labelLarge?.copyWith(
-      color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+      color: cs.muted,
       fontWeight: FontWeight.w600, letterSpacing: 0.5)));
 
   BoxDecoration _cardDeco(ColorScheme cs) => BoxDecoration(

@@ -5,6 +5,7 @@ import '../screens/word_review_screen.dart';
 import '../services/saved_words.dart';
 import 'dictionary_sheet.dart';
 import 'overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Rebuilds with the words saved from one book, as they change.
 class BookWordsBuilder extends StatefulWidget {
@@ -87,7 +88,7 @@ class SavedWordsTab extends StatelessWidget {
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(words.isEmpty ? Icons.menu_book_rounded : Icons.search_off_rounded,
-                size: 48, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                size: 48, color: cs.mutedIcon),
             const SizedBox(height: 12),
             Text(words.isEmpty ? l.wordsEmpty : l.bookmarksNoMatches,
                 textAlign: TextAlign.center,

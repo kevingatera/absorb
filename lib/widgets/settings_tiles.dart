@@ -7,6 +7,7 @@ import '../utils/after_slide_in.dart';
 import 'expressive.dart';
 import 'grow_in.dart';
 import 'tints.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// A settings section's row on the main settings list: the section's icon on
 /// a tinted tile, its name, and a line of what it's set to now. Opens the
@@ -73,7 +74,7 @@ class SettingsSectionTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+              Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
             ],
           ),
         ),
@@ -265,7 +266,7 @@ class SettingsTile extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.all(4),
                             child: Icon(Icons.info_outline_rounded,
-                                size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                                size: 18, color: cs.mutedIcon),
                           ),
                         ),
                     ],
