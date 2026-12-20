@@ -643,9 +643,7 @@ class _EpisodeCard extends StatelessWidget {
                                   child: Icon(
                                     Icons.podcasts_rounded,
                                     size: 32,
-                                    color: cs.onSurfaceVariant.withValues(
-                                      alpha: 0.3,
-                                    ),
+                                    color: cs.mutedIcon,
                                   ),
                                 ),
                               ),
@@ -661,9 +659,7 @@ class _EpisodeCard extends StatelessWidget {
                                   child: Icon(
                                     Icons.podcasts_rounded,
                                     size: 32,
-                                    color: cs.onSurfaceVariant.withValues(
-                                      alpha: 0.3,
-                                    ),
+                                    color: cs.mutedIcon,
                                   ),
                                 ),
                               ),
