@@ -1384,15 +1384,13 @@ class _AdminSessionDetailsSheet extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(l.adminUsersByAuthor(author),
                                 style: tt.bodySmall?.copyWith(
-                                    color: cs.onSurface
-                                        .withValues(alpha: 0.6))),
+                                    color: cs.muted)),
                           ],
                           if (narrator.isNotEmpty) ...[
                             const SizedBox(height: 2),
                             Text(l.narratedBy(narrator),
                                 style: tt.bodySmall?.copyWith(
-                                    color: cs.onSurface
-                                        .withValues(alpha: 0.5))),
+                                    color: cs.muted)),
                           ],
                         ])),
                   ]),
