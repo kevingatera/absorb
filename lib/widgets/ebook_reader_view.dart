@@ -58,7 +58,7 @@ import '../services/sleep_timer_service.dart';
 import '../services/volume_key_service.dart';
 import '../utils/chapter_title_match.dart';
 import '../utils/passage_match.dart' show passageSearchOrder;
-import '../utils/tonal_scheme.dart' show onColor, readAlongColorOn, MutedColors;
+import '../utils/tonal_scheme.dart' show MutedColors, contrastOf, onColor, readAlongColorOn, readableOnColor;
 import '../utils/percent_escapes.dart';
 import '../utils/reader_drag.dart';
 import '../utils/desktop_workspace.dart';
@@ -4570,7 +4570,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           color: p.bgColor,
           shape: BoxShape.circle,
           border: Border.all(
-            color: selected ? cs.primary : cs.onSurface.withValues(alpha: 0.25),
+            color: selected ? cs.primary : cs.onSurfaceVariant,
             width: selected ? 3 : 1,
           ),
         ),
@@ -6901,7 +6901,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// The same transcript sync adjuster the player overlay has, for tuning
   /// read along against Bluetooth latency without leaving the reader. Lives
   /// in the bottom chrome, so it is there whenever the controls are.
-  Widget _backToNarrationButton(Color accent) {
+  Widget _backToNarrationButton(Color accent, Color fg) {
     return FilledButton.tonalIcon(
       onPressed: _backToNarration,
       icon: const Icon(Icons.my_location_rounded, size: 16),
@@ -6909,7 +6909,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       style: FilledButton.styleFrom(
         visualDensity: VisualDensity.compact,
         backgroundColor: accent.withValues(alpha: 0.18),
-        foregroundColor: accent,
+        // Page ink, not the accent on its own tint: both stay readable on
+        // every paper, including a mid-tone accent on gray.
+        foregroundColor: fg,
       ),
     );
   }
@@ -6933,14 +6935,14 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.hearing_disabled_rounded,
-                    size: 13, color: fg.withValues(alpha: 0.6)),
+                    size: 13, color: fg.withValues(alpha: 0.8)),
                 const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(context)!.readAlongLost,
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: fg.withValues(alpha: 0.75)),
+                      color: fg.withValues(alpha: 0.9)),
                 ),
               ],
             ),
@@ -6965,7 +6967,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   child: CircularProgressIndicator(
                     value: gate > 0 ? gate : null,
                     strokeWidth: 2,
-                    color: fg.withValues(alpha: 0.6),
+                    color: fg.withValues(alpha: 0.8),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -6977,7 +6979,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: fg.withValues(alpha: 0.75)),
+                      color: fg.withValues(alpha: 0.9)),
                 ),
               ],
             ),
@@ -6993,7 +6995,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
               child: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                child: Icon(icon, size: 16, color: fg.withValues(alpha: 0.75)),
+                child: Icon(icon, size: 16, color: fg.withValues(alpha: 0.8)),
               ),
             );
         return Container(
@@ -7011,7 +7013,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                         ? Icons.bluetooth_rounded
                         : Icons.volume_up_rounded,
                     size: 13,
-                    color: fg.withValues(alpha: 0.5)),
+                    color: fg.withValues(alpha: 0.8)),
               ),
               button(Icons.remove_rounded, -50),
               // Long press to drop back to no offset.
@@ -7025,7 +7027,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: fg.withValues(alpha: 0.75))),
+                          color: fg.withValues(alpha: 0.9))),
                 ),
               ),
               button(Icons.add_rounded, 50),
@@ -9147,7 +9149,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         final backIcon = _backSkip == 5
             ? Icons.replay_5_rounded
             : _backSkip == 10 ? Icons.replay_10_rounded : Icons.replay_30_rounded;
-        final dim = fg.withValues(alpha: 0.3);
+        final dim = fg.withValues(alpha: 0.7);
         final expressive = expressiveNotifier.value;
         final playing = isActive && player.isPlaying;
         // The skip buttons' soft shapes are drawn in the page's own ink: the
@@ -9185,10 +9187,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                                 color: onColor(accent),
                               ),
                             )
-                          : Icon(
-                              playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
-                              color: accent,
-                            ),
+                          : _circlePlayGlyph(playing, accent, fg, 48),
                       iconSize: 48,
                       // Active: toggle. Otherwise start this book's audiobook.
                       onPressed: _startingAudio
@@ -9341,7 +9340,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         final wave = Semantics(
           button: true,
           label: playing ? l.readAlongPause : l.cardChaptersPlay,
-          child: AbsorbWaveIcon(size: 28, color: playing ? accent : fg.withValues(alpha: 0.62)),
+          child: AbsorbWaveIcon(size: 28, color: playing ? accent : fg.withValues(alpha: 0.8)),
         );
         if (!isDesktopWorkspace(context)) return wave;
         return Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -9349,7 +9348,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: l.readerShowPlayer,
-            icon: Icon(Icons.keyboard_arrow_up_rounded, color: fg.withValues(alpha: 0.62)),
+            icon: Icon(Icons.keyboard_arrow_up_rounded, color: fg.withValues(alpha: 0.8)),
             onPressed: () => _setPillDown(false),
           ),
         ]);
@@ -9359,7 +9358,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
 
   Widget _dockPill(Color fg, Color accent, double maxWidth) {
     final l = AppLocalizations.of(context)!;
-    final dim = fg.withValues(alpha: 0.62);
+    final dim = fg.withValues(alpha: 0.8);
     const snug = ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap);
     final play = ListenableBuilder(
       listenable: Listenable.merge([AudioPlayerService(), expressiveNotifier]),
@@ -9382,7 +9381,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                       size: 23,
                       color: onColor(accent)),
                 )
-              : Icon(playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded, color: accent),
+              : _circlePlayGlyph(playing, accent, fg, 40),
         );
       },
     );
@@ -9407,10 +9406,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       leftWidth: buttons ? 112 : 64,
       left: buttons
           ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              SizedBox(width: 64, child: Center(child: _barShortcut(fg, fg.withValues(alpha: 0.3)))),
+              SizedBox(width: 64, child: Center(child: _barShortcut(fg, fg.withValues(alpha: 0.7)))),
               small(_backIcon, l.skipBack, () => _skipFromPill(false)),
             ])
-          : Center(child: _barShortcut(fg, fg.withValues(alpha: 0.3))),
+          : Center(child: _barShortcut(fg, fg.withValues(alpha: 0.7))),
       rightWidth: buttons ? 140 : 64,
       right: buttons
           ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -9430,7 +9429,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           backgroundColor: accent.withValues(alpha: Tints.strong),
           foregroundColor: fg,
-          iconColor: accent,
+          iconColor: fg,
         ),
       ),
       // Pinned, the bar at the top already says this.
@@ -9469,13 +9468,13 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             : !away
                 ? _readAlongSyncPill(fg)
                 : middle >= 180
-                    ? _backToNarrationButton(accent)
+                    ? _backToNarrationButton(accent, fg)
                     : IconButton.filledTonal(
                         tooltip: AppLocalizations.of(context)!.readAlongBackToNarration,
                         onPressed: _backToNarration,
                         icon: const Icon(Icons.my_location_rounded, size: 20),
                         style: IconButton.styleFrom(
-                            backgroundColor: accent.withValues(alpha: 0.18), foregroundColor: accent),
+                            backgroundColor: accent.withValues(alpha: 0.18), foregroundColor: fg),
                       );
         return _buildMediaBar(
           fg,
@@ -9527,7 +9526,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 ),
                 child: KeyedSubtree(
                   key: ValueKey(away),
-                  child: away ? _backToNarrationButton(accent) : _readAlongSyncPill(fg),
+                  child: away ? _backToNarrationButton(accent, fg) : _readAlongSyncPill(fg),
                 ),
               ),
             ),
@@ -9568,7 +9567,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 color: on ? accent.withValues(alpha: Tints.strong) : null,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(_barButtonIcon(id), size: 22, color: on ? accent : fg),
+              child: Icon(_barButtonIcon(id), size: 22, color: fg),
             ),
             if (named) const SizedBox(height: 3),
             if (named) Text(label,
@@ -9577,11 +9576,35 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
                 style: TextStyle(
                     fontSize: 11.5,
-                    color: on ? fg : fg.withValues(alpha: 0.62),
+                    color: on ? fg : fg.withValues(alpha: 0.9),
                     fontWeight: on ? FontWeight.w700 : FontWeight.w500)),
           ]),
         ),
       ),
+    );
+  }
+
+  /// The filled play/pause glyph on its accent disc. The triangle is a
+  /// cut-out, so it shows whatever is behind the icon: a backing disc in
+  /// the panel color (or page ink when the panel is too close to the
+  /// accent) keeps the glyph at 3:1 against the disc it sits on.
+  Widget _circlePlayGlyph(bool playing, Color accent, Color fg, double size) {
+    final panel = ReaderPanel.fill(_resolvePalette(context).bgColor, fg);
+    final glyph = contrastOf(panel, accent) >= 3.0 ? panel : fg;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: glyph, shape: BoxShape.circle),
+        ),
+        Icon(
+          playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
+          color: accent,
+          size: size,
+        ),
+      ],
     );
   }
 
@@ -9591,11 +9614,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// with the page behind it.
   Color _accentOn(Color bg, Color fg, Color accent) {
     if (PlayerSettings.einkMode) return fg;
-    final la = accent.computeLuminance();
-    final lb = bg.computeLuminance();
-    final hi = la > lb ? la : lb;
-    final lo = la > lb ? lb : la;
-    return (hi + 0.05) / (lo + 0.05) < 2.0 ? fg : accent;
+    if (contrastOf(accent, bg) >= 3.0) return accent;
+    // Keep the hue, move only lightness, instead of dropping to page ink.
+    return readableOnColor(accent, bg, least: 3.0);
   }
 
   @override
@@ -9604,7 +9625,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     final palette = _resolvePalette(context);
     final bg = palette.bgColor;
     final fg = palette.fgColor;
-    final fgDim = fg.withValues(alpha: 0.6);
+    final fgDim = fg.withValues(alpha: 0.9);
     final accent = _accentOn(bg, fg, cs.primary);
     if (AppPlatform.isWeb) {
       ModalRoute.of(context);
@@ -9992,7 +10013,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                                 // Browsing with the lit sentence still in
                                 // view leaves nothing to go back to.
                                 child: _awayFromNarration
-                                    ? _backToNarrationButton(accent)
+                                    ? _backToNarrationButton(accent, fg)
                                     : _readAlongSyncPill(fg),
                               ),
                             ),
