@@ -9,7 +9,7 @@ import '../services/jump_undo.dart';
 import '../utils/haptics.dart';
 import 'card_buttons.dart';
 import 'expressive.dart';
-import '../utils/tonal_scheme.dart' show onColor;
+import '../utils/tonal_scheme.dart' show onColor, MutedColors;
 
 /// A previous or next chapter button for the end of the chapter bar: as tall
 /// as the bar, round on the outside and tight on the side facing it, so the
@@ -53,7 +53,7 @@ class CardChapterStepButton extends StatelessWidget {
             child: Icon(
               icon ?? (next ? Icons.skip_next_rounded : Icons.skip_previous_rounded),
               size: height * 0.74,
-              color: onTap != null ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.24),
+              color: onTap != null ? cs.onSurfaceVariant : cs.mutedIcon,
             ),
           ),
         ),
@@ -134,7 +134,7 @@ class _CardPlaybackControlsState extends State<CardPlaybackControls> {
     }
     return Stack(alignment: Alignment.center, children: [
       Icon(isForward ? Icons.rotate_right_rounded : Icons.rotate_left_rounded, size: size, color: ink),
-      Padding(padding: const EdgeInsets.only(top: 2), child: Text('$seconds', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: active ? cs.onSurface : cs.onSurface.withValues(alpha: 0.24)))),
+      Padding(padding: const EdgeInsets.only(top: 2), child: Text('$seconds', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: active ? cs.onSurface : cs.muted))),
     ]);
   }
 
@@ -158,8 +158,8 @@ class _CardPlaybackControlsState extends State<CardPlaybackControls> {
     final cs = Theme.of(context).colorScheme;
     final label = seconds % 60 == 0 ? '${seconds ~/ 60}m' : '$seconds';
     return Stack(alignment: Alignment.center, children: [
-      Icon(isForward ? Icons.rotate_right_rounded : Icons.rotate_left_rounded, size: 34, color: active ? cs.onSurface.withValues(alpha: 0.55) : cs.onSurface.withValues(alpha: 0.24)),
-      Padding(padding: const EdgeInsets.only(top: 2), child: Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: active ? cs.onSurface.withValues(alpha: 0.8) : cs.onSurface.withValues(alpha: 0.24)))),
+      Icon(isForward ? Icons.rotate_right_rounded : Icons.rotate_left_rounded, size: 34, color: active ? cs.mutedIcon : cs.mutedIcon),
+      Padding(padding: const EdgeInsets.only(top: 2), child: Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: active ? cs.onSurface.withValues(alpha: 0.8) : cs.muted))),
     ]);
   }
 
@@ -365,7 +365,7 @@ class _CardPlaybackControlsState extends State<CardPlaybackControls> {
         Flexible(child: Pressable(focusCircle: true, 
           onTap: widget.isActive ? () { Haptics.light(); JumpUndo.around(widget.player.skipToPreviousChapter); } : null,
           child: ExpressiveControlBox(soft: false, width: chBox, height: chBox, child: Center(
-            child: Icon(Icons.skip_previous_rounded, size: chIcon, color: widget.isActive ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.12)),
+            child: Icon(Icons.skip_previous_rounded, size: chIcon, color: widget.isActive ? cs.onSurfaceVariant : cs.mutedIcon),
           )),
         )),
         if (_longSkip)
@@ -393,7 +393,7 @@ class _CardPlaybackControlsState extends State<CardPlaybackControls> {
         Flexible(child: Pressable(focusCircle: true, 
           onTap: widget.isActive ? () { Haptics.light(); JumpUndo.around(widget.player.skipToNextChapter); } : null,
           child: ExpressiveControlBox(soft: false, width: chBox, height: chBox, child: Center(
-            child: Icon(Icons.skip_next_rounded, size: chIcon, color: widget.isActive ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: 0.12)),
+            child: Icon(Icons.skip_next_rounded, size: chIcon, color: widget.isActive ? cs.onSurfaceVariant : cs.mutedIcon),
           )),
         )),
     ]);

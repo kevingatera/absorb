@@ -1248,14 +1248,14 @@ class SettingsScreenState extends State<SettingsScreen> {
             dense: true,
             leading: Icon(_statsSectionIcon(id), size: 18,
                 color: isHidden
-                    ? cs.onSurfaceVariant.withValues(alpha: 0.3)
+                    ? cs.mutedIcon
                     : cs.onSurfaceVariant),
             title: Text(_statsSectionLabel(l, id),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: isHidden
-                      ? cs.onSurface.withValues(alpha: 0.35)
+                      ? cs.muted
                       : cs.onSurface,
                 )),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1274,7 +1274,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                         : Icons.visibility_rounded,
                     size: 18,
                     color: isHidden
-                        ? cs.onSurfaceVariant.withValues(alpha: 0.3)
+                        ? cs.mutedIcon
                         : cs.onSurfaceVariant,
                   ),
                 ),
@@ -1285,7 +1285,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.all(8),
                   child: Icon(Icons.drag_handle_rounded,
                       size: 18,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                      color: cs.mutedIcon),
                 ),
               ),
             ]),
@@ -2244,7 +2244,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                                 color: cs.onSurfaceVariant)),
                             ],
                           )),
-                          Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+                          Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
                         ],
                       ),
                     ),
@@ -2298,14 +2298,14 @@ class SettingsScreenState extends State<SettingsScreen> {
                           Text(
                             auth.serverUrl?.replaceAll(RegExp(r'^https?://'), '').replaceAll(RegExp(r'/+$'), '') ?? '',
                             maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                            style: tt.labelSmall?.copyWith(color: cs.muted)),
                           if (auth.isSignedOut) ...[
                             const SizedBox(height: 2),
                             Text(l.signedOutTapToSignIn,
                               style: tt.labelSmall?.copyWith(color: cs.error, fontWeight: FontWeight.w600)),
                           ],
                         ])),
-                        Icon(Icons.chevron_right_rounded, size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                        Icon(Icons.chevron_right_rounded, size: 20, color: cs.mutedIcon),
                       ]),
                     ),
                   ),
@@ -2401,7 +2401,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                                 ),
                                 const SizedBox(width: 10),
                               ],
-                              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                              Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
                             ],
                           ),
                         ),
@@ -2447,7 +2447,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                                 ),
                                 const SizedBox(width: 10),
                               ],
-                              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                              Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
                             ],
                           ),
                         ),
@@ -2690,19 +2690,19 @@ class SettingsScreenState extends State<SettingsScreen> {
                       // beta of the cycle this is; full releases show nothing.
                       _versionLine(l),
                       style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                          color: cs.muted),
                     ),
                     const SizedBox(width: 4),
                     Icon(
                       _isGithubBuild || AppPlatform.isWindows ? Icons.code_rounded : Icons.store_rounded,
                       size: 14,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.3),
+                      color: cs.mutedIcon,
                     ),
                     if (auth.serverVersion != null)
                       Text(
                         l.appVersionServerSuffix(auth.serverVersion!),
                         style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                            color: cs.muted),
                       ),
                   ],
                 )),
@@ -2853,7 +2853,7 @@ class SettingsScreenState extends State<SettingsScreen> {
         child: Text(
           version,
           style: tt.bodySmall?.copyWith(
-              color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              color: cs.muted),
         ),
       ),
     ];
@@ -3064,7 +3064,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                     style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   Icon(Icons.chevron_right_rounded,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                      color: cs.mutedIcon),
                 ],
               ),
             ),
@@ -3080,7 +3080,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Expanded(child: Text(l.boLibraryVisibilityTitle, style: tt.titleSmall)),
                     Icon(Icons.chevron_right_rounded,
-                        color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                        color: cs.mutedIcon),
                   ],
                 ),
               ),
@@ -3104,7 +3104,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                       ]),
                     ),
                     Icon(Icons.chevron_right_rounded,
-                        color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                        color: cs.mutedIcon),
                   ],
                 ),
               ),
@@ -3186,7 +3186,7 @@ class SettingsScreenState extends State<SettingsScreen> {
             SettingsTile(
               title: l.keyboardShortcuts,
               trailing: Icon(Icons.chevron_right_rounded,
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                  color: cs.mutedIcon),
               onTap: _showKeyboardShortcuts,
             ),
           if (!AppPlatform.lacksPhonePlugins &&
@@ -4511,7 +4511,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Text(l.buttonDuringSleepTimerHint,
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontSize: 11)),
+                    style: tt.bodySmall?.copyWith(color: cs.muted, fontSize: 11)),
                 ),
             ],
           ),
@@ -4588,9 +4588,9 @@ class SettingsScreenState extends State<SettingsScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l.off, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+                    Text(l.off, style: TextStyle(color: cs.muted, fontSize: 11)),
                     Text(l.sleepTimerSheetMinShort(_maxRewindMinutes),
-                      style: TextStyle(color: cs.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+                      style: TextStyle(color: cs.muted, fontSize: 11)),
                   ],
                 ),
               ),
@@ -5191,7 +5191,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   Text(_coverShapeValueLabel(l, _curLibCoverShape),
                       style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
                   Icon(Icons.chevron_right_rounded,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                      color: cs.mutedIcon),
                 ]),
               ),
             ),
@@ -5204,7 +5204,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   Text(_subtitleVisibilityValueLabel(l, _curLibSubtitles),
                       style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
                   Icon(Icons.chevron_right_rounded,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                      color: cs.mutedIcon),
                 ]),
               ),
             ),
@@ -5630,7 +5630,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               icon: Icons.playlist_add_rounded,
               title: l.breqTitle,
               subtitle: l.breqSettingsSubtitle,
-              trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              trailing: Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
               onTap: () => BookRequestsScreen.open(context, openList: true),
             ),
           ],
@@ -5640,14 +5640,14 @@ class SettingsScreenState extends State<SettingsScreen> {
             subtitle: ((_rmabBaseUrl ?? '').isNotEmpty && (_rmabApiToken ?? '').isNotEmpty)
                   ? l.adminRmabConnected
                   : l.adminRmabAskAdmin,
-            trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+            trailing: Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
             onTap: _openRmabSheetFromSettings,
           ),
           SettingsTile(
             icon: Icons.auto_stories_rounded,
             title: l.readAlong,
             subtitle: l.readAlongSettingsSubtitle,
-            trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+            trailing: Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
             onTap: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => const ReadAlongSettingsScreen())),
           ),
@@ -5657,7 +5657,7 @@ class SettingsScreenState extends State<SettingsScreen> {
             icon: Icons.record_voice_over_rounded,
             title: l.transcriptionTitle,
             subtitle: l.transcriptionAdvancedSubtitle,
-            trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+            trailing: Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
             onTap: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => const TranscriptionSettingsScreen())),
           ),
@@ -6002,11 +6002,11 @@ class SettingsScreenState extends State<SettingsScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: tt.bodySmall?.copyWith(
-            color: isSkipped ? cs.onSurfaceVariant.withValues(alpha: 0.4) : cs.onSurfaceVariant)),
+            color: isSkipped ? cs.muted : cs.onSurfaceVariant)),
           Text(isSkipped ? '→ ${l.rewindNoRewind}' : '→ ${l.rewindSeconds(rewind.toStringAsFixed(1))}',
             style: tt.bodySmall?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: isSkipped ? cs.onSurfaceVariant.withValues(alpha: 0.3) : cs.onSurface)),
+                color: isSkipped ? cs.muted : cs.onSurface)),
         ],
       ),
     );
@@ -6385,36 +6385,36 @@ class SettingsScreenState extends State<SettingsScreen> {
               ]),
               const SizedBox(height: 6),
               Row(children: [
-                Icon(Icons.dns_rounded, size: 13, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                Icon(Icons.dns_rounded, size: 13, color: cs.mutedIcon),
                 const SizedBox(width: 6),
                 Expanded(child: Text(shortServer, style: tt.labelSmall?.copyWith(
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.5)), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  color: cs.muted), maxLines: 1, overflow: TextOverflow.ellipsis)),
                 if (activeAccount != null)
                   InkResponse(
                     onTap: () { Navigator.pop(ctx); _editServerConnection(context, activeAccount!); },
                     radius: 22,
                     child: Padding(padding: const EdgeInsets.all(6),
-                      child: Icon(Icons.edit_rounded, size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.7))),
+                      child: Icon(Icons.edit_rounded, size: 18, color: cs.mutedIcon)),
                   ),
               ]),
               const SizedBox(height: 3),
               Row(children: [
-                Icon(Icons.shield_rounded, size: 13, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                Icon(Icons.shield_rounded, size: 13, color: cs.mutedIcon),
                 const SizedBox(width: 6),
-                Text(userType, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                Text(userType, style: tt.labelSmall?.copyWith(color: cs.muted)),
                 const SizedBox(width: 12),
-                Icon(Icons.library_books_rounded, size: 13, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                Icon(Icons.library_books_rounded, size: 13, color: cs.mutedIcon),
                 const SizedBox(width: 6),
                 Text(libraryCount == 1 ? l.libraryCountOne(libraryCount) : l.libraryCountOther(libraryCount),
-                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                  style: tt.labelSmall?.copyWith(color: cs.muted)),
               ]),
               if (auth.serverVersion != null) ...[
                 const SizedBox(height: 3),
                 Row(children: [
-                  Icon(Icons.info_outline_rounded, size: 13, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                  Icon(Icons.info_outline_rounded, size: 13, color: cs.mutedIcon),
                   const SizedBox(width: 6),
                   Text(l.serverVersionLabel(auth.serverVersion!), style: tt.labelSmall?.copyWith(
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.5))),
+                    color: cs.muted)),
                 ]),
               ],
             ]),
@@ -6580,7 +6580,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
               child: Align(alignment: Alignment.centerLeft,
                 child: Text(l.switchAccount, style: tt.labelSmall?.copyWith(
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.4), fontWeight: FontWeight.w600, letterSpacing: 0.5))),
+                  color: cs.muted, fontWeight: FontWeight.w600, letterSpacing: 0.5))),
             ),
             ...otherAccounts.map((account) {
               final host = account.serverUrl
@@ -6595,14 +6595,14 @@ class SettingsScreenState extends State<SettingsScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   child: Row(children: [
-                    Icon(Icons.person_rounded, size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                    Icon(Icons.person_rounded, size: 20, color: cs.mutedIcon),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(account.username, style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                      Text(shortUrl, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                      Text(shortUrl, style: tt.labelSmall?.copyWith(color: cs.muted),
                         maxLines: 1, overflow: TextOverflow.ellipsis),
                     ])),
-                    Icon(Icons.swap_horiz_rounded, size: 18, color: cs.onSurface.withValues(alpha: 0.15)),
+                    Icon(Icons.swap_horiz_rounded, size: 18, color: cs.mutedIcon),
                   ]),
                 ),
               );

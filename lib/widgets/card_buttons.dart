@@ -60,6 +60,7 @@ import 'tints.dart';
 import 'tonal_book_theme.dart';
 import 'timeline.dart';
 import '../utils/haptics.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// E-ink screens dither faint greys and cover-colored accents into noise, so
 /// the card controls bump to near-black when e-ink mode is on. Disabled stays
@@ -424,7 +425,7 @@ class CardWideButton extends StatelessWidget {
         ? _inkAccent(accent)
         : (enabled
             ? cs.onSurfaceVariant
-            : cs.onSurface.withValues(alpha: _inkAlpha(0.24, 0.85)));
+            : cs.mutedIcon);
     final round = RoundButtonSlot.maybeOf(context) != null;
     return Pressable(
       onTap: enabled ? onTap : () => showInactiveToast(context),
@@ -507,12 +508,12 @@ class MoreMenuItem extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: 22, color: enabled
               ? ink.withValues(alpha: _inkAlpha(active ? 1.0 : 0.85, 1.0))
-              : cs.onSurface.withValues(alpha: _inkAlpha(0.24, 0.85))),
+              : cs.mutedIcon),
           const SizedBox(height: 7),
           Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: !enabled
-                  ? cs.onSurface.withValues(alpha: _inkAlpha(0.24, 0.85))
+                  ? cs.mutedIcon
                   : active
                       ? ink
                       : cs.onSurface.withValues(alpha: _inkAlpha(0.85, 1.0)),
@@ -601,7 +602,7 @@ class CardSleepButtonInline extends StatelessWidget {
                 ? Icon(Icons.nightlight_round_outlined, size: iconSz,
                     color: active
                         ? _inkAccent(accent)
-                        : isActive ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: _inkAlpha(0.24, 0.85)))
+                        : isActive ? cs.onSurfaceVariant : cs.mutedIcon)
                 : iconsOnly && active && !pill
                   ? Padding(
                       padding: EdgeInsets.symmetric(horizontal: round != null ? 5 : 0),
@@ -619,10 +620,10 @@ class CardSleepButtonInline extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.nightlight_round_outlined, size: iconSz,
-                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: _inkAlpha(0.24, 0.85)))),
+                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.mutedIcon)),
                       SizedBox(width: compact ? 4 : 8),
                       Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(
-                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.onSurface.withValues(alpha: _inkAlpha(0.24, 0.85))),
+                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.mutedIcon),
                         fontSize: fontSize,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                         fontFeatures: active && isTime ? const [FontFeature.tabularFigures()] : null,
@@ -1097,7 +1098,7 @@ class _CardSpeedSheetState extends State<CardSpeedSheet> {
                   keepFill: a,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text('${s}x', style: TextStyle(color: a ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13, fontWeight: a ? FontWeight.w700 : FontWeight.w500)),
+                child: Text('${s}x', style: TextStyle(color: a ? Theme.of(context).colorScheme.surface : Theme.of(context).colorScheme.muted, fontSize: 13, fontWeight: a ? FontWeight.w700 : FontWeight.w500)),
               ),
             );
           }),
@@ -1122,7 +1123,7 @@ class _CardSpeedSheetState extends State<CardSpeedSheet> {
             child: Container(
               width: 36, height: 36,
               decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08)),
-              child: Icon(Icons.remove_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+              child: Icon(Icons.remove_rounded, size: 20, color: Theme.of(context).colorScheme.mutedIcon),
             ),
           ),
           Expanded(child: AbsorbSlider(value: _speed, min: 0.5, max: 5.0, divisions: 90, activeColor: _accent, onChanged: _setSpeed)),
@@ -1131,15 +1132,15 @@ class _CardSpeedSheetState extends State<CardSpeedSheet> {
             child: Container(
               width: 36, height: 36,
               decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08)),
-              child: Icon(Icons.add_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+              child: Icon(Icons.add_rounded, size: 20, color: Theme.of(context).colorScheme.mutedIcon),
             ),
           ),
         ]),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 36), child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('0.5x', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3), fontSize: 11)),
-            Text('5.0x', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3), fontSize: 11)),
+            Text('0.5x', style: TextStyle(color: Theme.of(context).colorScheme.muted, fontSize: 11)),
+            Text('5.0x', style: TextStyle(color: Theme.of(context).colorScheme.muted, fontSize: 11)),
           ],
         )),
       ]),
@@ -1284,7 +1285,7 @@ class _SimpleBookmarkSheetState extends State<SimpleBookmarkSheet> {
               if (hasNote) ...[
                 const SizedBox(height: 4),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.sticky_note_2_outlined, size: 14, color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+                  Icon(Icons.sticky_note_2_outlined, size: 14, color: cs.mutedIcon),
                   const SizedBox(width: 4),
                   Expanded(child: Text(h.note!, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
@@ -1366,7 +1367,7 @@ class _SimpleBookmarkSheetState extends State<SimpleBookmarkSheet> {
                     // A remote has the Bookmark button's hold instead.
                     if (!AppPlatform.isTv) ...[
                       const SizedBox(height: 4),
-                      Text(l.longPressBookmarkHint, style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.24), fontSize: 11)),
+                      Text(l.longPressBookmarkHint, style: tt.bodySmall?.copyWith(color: cs.muted, fontSize: 11)),
                     ],
                   ]))
                 : ListView.builder(
@@ -1426,7 +1427,7 @@ class _SimpleBookmarkSheetState extends State<SimpleBookmarkSheet> {
                             const SizedBox(width: 12),
                             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(bm.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: tt.bodyMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.7))),
+                                style: tt.bodyMedium?.copyWith(color: cs.muted)),
                               const SizedBox(height: 2),
                               Text(bm.formattedAt(_displaySpeed), style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
                               if (hasNote) ...[
@@ -1456,7 +1457,7 @@ class _SimpleBookmarkSheetState extends State<SimpleBookmarkSheet> {
                               icon: Icon(
                                 Icons.delete_outline_rounded,
                                 size: 22,
-                                color: cs.onSurface.withValues(alpha: 0.35),
+                                color: cs.mutedIcon,
                               ),
                             ),
                           ]),
@@ -1718,7 +1719,7 @@ class _MoreMenuSheetState extends State<MoreMenuSheet> {
                       onTap: () => setState(() => _editing = true),
                       child: Padding(
                         padding: const EdgeInsets.all(8),
-                        child: Icon(Icons.edit_rounded, size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
+                        child: Icon(Icons.edit_rounded, size: 18, color: cs.mutedIcon),
                       ),
                     ),
                   ),
@@ -1949,7 +1950,7 @@ class _MoreMenuSheetState extends State<MoreMenuSheet> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(_moreInline ? l.cardLayoutHidden : l.inMenu,
-                            style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.4))),
+                            style: tt.labelSmall?.copyWith(color: cs.muted)),
                         ),
                         Expanded(child: Divider(color: cs.onSurface.withValues(alpha: 0.12))),
                       ]),
@@ -1985,7 +1986,7 @@ class _MoreMenuSheetState extends State<MoreMenuSheet> {
                               ? Icons.more_horiz_rounded
                               : (id == 'lyrics' && widget.readAlongLabel ? Icons.auto_stories_rounded : def!.icon),
                           size: 20,
-                          color: id == 'remove' ? Colors.red.shade300 : cs.onSurface.withValues(alpha: 0.7)),
+                          color: id == 'remove' ? Colors.red.shade300 : cs.mutedIcon),
                         const SizedBox(width: 12),
                         Expanded(child: Text(
                           isMore
@@ -1999,11 +2000,11 @@ class _MoreMenuSheetState extends State<MoreMenuSheet> {
                           ),
                         if (AppPlatform.isTv)
                           Icon(carried ? Icons.unfold_more_rounded : Icons.drag_handle_rounded,
-                              size: 20, color: carried ? _accent : cs.onSurface.withValues(alpha: 0.3))
+                              size: 20, color: carried ? _accent : cs.mutedIcon)
                         else
                           ReorderableDragStartListener(
                             index: i,
-                            child: Icon(Icons.drag_handle_rounded, size: 20, color: cs.onSurface.withValues(alpha: 0.3)),
+                            child: Icon(Icons.drag_handle_rounded, size: 20, color: cs.mutedIcon),
                           ),
                       ]),
                     ),
@@ -3557,7 +3558,7 @@ class _PlaybackHistorySheetBodyState extends State<_PlaybackHistoryBody>
             child: Text(
               l.tapEventToJump,
               style: widget.tt.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+                color: cs.muted,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -3933,7 +3934,7 @@ class _PlaybackHistorySheetBodyState extends State<_PlaybackHistoryBody>
             Icon(
               Icons.cloud_outlined,
               size: 36,
-              color: cs.onSurface.withValues(alpha: 0.18),
+              color: cs.mutedIcon,
             ),
             const SizedBox(height: 10),
             Text(

@@ -11,6 +11,7 @@ import '../widgets/absorb_page_header.dart';
 import '../widgets/book_detail_sheet.dart' show showBookDetailSheet;
 import '../widgets/tints.dart';
 import '../widgets/adaptive_modal.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// The account's BookOrbit achievements: what is earned, what is close, and
 /// how to get the rest, grouped the way BookOrbit's web app groups them.
@@ -91,11 +92,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   ? ListView(children: [
                       const SizedBox(height: 120),
                       if (!_loading) ...[
-                        Icon(Icons.cloud_off_rounded, size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+                        Icon(Icons.cloud_off_rounded, size: 40, color: cs.mutedIcon),
                         const SizedBox(height: 12),
                         Center(
                           child: Text(l.achievementsLoadFailed,
-                              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                              style: tt.bodyMedium?.copyWith(color: cs.muted)),
                         ),
                       ],
                     ])
@@ -110,7 +111,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                               padding: const EdgeInsets.all(48),
                               child: Center(
                                 child: Text(l.achievementsNoneMatch,
-                                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                                    style: tt.bodyMedium?.copyWith(color: cs.muted)),
                               ),
                             ),
                           ),
@@ -203,9 +204,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             Expanded(
               child: Text(achievementCategoryLabel(l, category).toUpperCase(),
                   style: tt.labelSmall?.copyWith(
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                      color: cs.muted, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
             ),
-            Text('$earned / $total', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+            Text('$earned / $total', style: tt.labelSmall?.copyWith(color: cs.muted)),
           ]),
         ),
       ),
@@ -475,7 +476,7 @@ class _Medal extends StatelessWidget {
           child: Icon(
             face.lockedSecret ? Icons.lock_rounded : achievementIcon(face.iconName),
             size: size * 0.45,
-            color: earned ? Colors.white : cs.onSurfaceVariant.withValues(alpha: 0.5),
+            color: earned ? Colors.white : cs.mutedIcon,
           ),
         ),
       ]),
@@ -532,7 +533,7 @@ class _MedalTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontSize: 10.5)),
+                style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10.5)),
           ],
         ]),
       ),
@@ -672,7 +673,7 @@ class AchievementDetailSheet extends StatelessWidget {
             const SizedBox(height: 22),
             Text(l.achievementsHowToGetIt.toUpperCase(),
                 style: tt.labelSmall?.copyWith(
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                    color: cs.muted, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(14),
@@ -709,7 +710,7 @@ class AchievementDetailSheet extends StatelessWidget {
             const SizedBox(height: 22),
             Text(l.achievementsTiers.toUpperCase(),
                 style: tt.labelSmall?.copyWith(
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.7), fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                    color: cs.muted, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
             const SizedBox(height: 4),
             for (final t in entry.tiers)
               ListTile(
@@ -717,7 +718,7 @@ class AchievementDetailSheet extends StatelessWidget {
                 dense: true,
                 leading: Icon(
                   t.earned ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                  color: t.earned ? achievementRarityColor(t.rarity) : cs.onSurfaceVariant.withValues(alpha: 0.4),
+                  color: t.earned ? achievementRarityColor(t.rarity) : cs.mutedIcon,
                 ),
                 title: Text(t.name, style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                 subtitle: Text(t.description, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
@@ -725,7 +726,7 @@ class AchievementDetailSheet extends StatelessWidget {
                   t.earned && t.awardedAt != null
                       ? DateFormat.yMMMd(locale).format(t.awardedAt!)
                       : achievementRarityLabel(l, t.rarity),
-                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+                  style: tt.labelSmall?.copyWith(color: cs.muted),
                 ),
               ),
           ],

@@ -12,6 +12,7 @@ import '../widgets/absorb_page_header.dart';
 import '../widgets/adaptive_modal.dart';
 import '../widgets/overlay_toast.dart';
 import '../widgets/stackable_sheet.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 typedef UploadFilePicker = Future<List<MediaUploadFile>?> Function();
 typedef UploadPathChecker =
@@ -1190,7 +1191,7 @@ class _AdminUploadScreenState extends State<AdminUploadScreen> {
                   Icon(
                     Icons.upload_file_rounded,
                     size: 32,
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.5),
+                    color: cs.mutedIcon,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -1474,7 +1475,7 @@ class _ExistingBookPickerState extends State<_ExistingBookPicker> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: tt.labelSmall?.copyWith(
-                              color: cs.onSurfaceVariant.withValues(alpha: 0.7))),
+                              color: cs.muted)),
                   ],
                 ),
               ),

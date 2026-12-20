@@ -11,6 +11,7 @@ import '../providers/library_provider.dart';
 import 'book_details_card.dart';
 import 'series_books_sheet.dart';
 import '../utils/local_path.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class SeriesCard extends StatelessWidget {
   final Map<String, dynamic> series;
@@ -248,7 +249,7 @@ class _StackedCovers extends StatelessWidget {
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Icon(Icons.auto_stories_rounded,
-            size: 24, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+            size: 24, color: cs.mutedIcon),
       ),
     );
   }

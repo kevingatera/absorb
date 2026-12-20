@@ -16,6 +16,7 @@ import '../utils/desktop_workspace.dart';
 import 'adaptive_modal.dart';
 import 'rmab_request_status_chip.dart';
 import 'stackable_sheet.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// ScopedPrefs keys used by the RMAB integration.
 const String kRmabBaseUrlKey = 'rmab_base_url';
@@ -984,7 +985,7 @@ class _MyRequestsTabState extends State<_MyRequestsTab>
         padding: const EdgeInsets.fromLTRB(24, 60, 24, 24),
         children: [
           Icon(Icons.inbox_rounded,
-              size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+              size: 40, color: cs.mutedIcon),
           const SizedBox(height: 12),
           Center(
             child: Text(

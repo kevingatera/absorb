@@ -19,6 +19,7 @@ import 'swipe_action.dart';
 import 'stackable_sheet.dart';
 import '../utils/local_path.dart';
 import 'book_details_card.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Open the right detail sheet for a section entity: episode detail for
 /// podcast entries (which carry a `recentEpisode`), book detail otherwise.
@@ -346,7 +347,7 @@ class _SectionDetailSheetState extends State<SectionDetailSheet> {
 
   Widget _placeholder(ColorScheme cs) => Container(
         color: cs.surfaceContainerHighest,
-        child: Icon(Icons.book_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+        child: Icon(Icons.book_rounded, color: cs.mutedIcon),
       );
 
   Widget _explicitBadge(AppLocalizations l) => Positioned(

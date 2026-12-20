@@ -12,6 +12,7 @@ import '../services/read_along_jobs.dart';
 import '../utils/duration_format.dart';
 import '../utils/file_size.dart';
 import 'adaptive_modal.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// BookOrbit's read along maker for one book, where BookOrbit's web has it
 /// on the Files tab: the Create button, then the latest job and how far it
@@ -610,11 +611,11 @@ class _JobCard extends StatelessWidget {
                       else if (i == step)
                         SizedBox(width: 12, height: 12, child: AdaptiveSpinner(strokeWidth: 1.6, color: cs.primary))
                       else
-                        Icon(Icons.circle_outlined, size: 14, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                        Icon(Icons.circle_outlined, size: 14, color: cs.mutedIcon),
                       const SizedBox(width: 4),
                       Text(stepLabels[i],
                           style: tt.labelSmall?.copyWith(
-                              color: i <= step ? cs.onSurface : cs.onSurfaceVariant.withValues(alpha: 0.7))),
+                              color: i <= step ? cs.onSurface : cs.muted)),
                     ]),
                 ]),
               ],

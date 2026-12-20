@@ -11,6 +11,7 @@ import '../services/socket_service.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/delete_confirm_dialog.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Admin cleanup screen: lists the items a library has flagged as "issues" -
 /// missing (files removed from disk) or invalid (present but unparseable) - and
@@ -187,7 +188,7 @@ class _AdminMissingItemsScreenState extends State<AdminMissingItemsScreen> {
               Expanded(child: AbsorbPageHeader(title: l.adminMissingTitle, padding: EdgeInsets.zero)),
               if (_items.isNotEmpty)
                 IconButton(
-                  icon: Icon(Icons.checklist_rounded, color: _selecting ? cs.primary : cs.onSurface.withValues(alpha: 0.3), size: 22),
+                  icon: Icon(Icons.checklist_rounded, color: _selecting ? cs.primary : cs.mutedIcon, size: 22),
                   tooltip: l.adminPodcastsSelectMultipleTooltip,
                   onPressed: () => _selecting ? setState(_selected.clear) : _selectAll(),
                 ),
@@ -213,7 +214,7 @@ class _AdminMissingItemsScreenState extends State<AdminMissingItemsScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.check_circle_outline_rounded, size: 44, color: cs.onSurface.withValues(alpha: 0.12)),
           const SizedBox(height: 10),
-          Text(l.adminMissingNone, style: tt.bodyMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.4))),
+          Text(l.adminMissingNone, style: tt.bodyMedium?.copyWith(color: cs.muted)),
         ]),
       );
     }
@@ -242,7 +243,7 @@ class _AdminMissingItemsScreenState extends State<AdminMissingItemsScreen> {
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 12, offset: const Offset(0, 4))],
                 ),
-                child: Icon(Icons.close_rounded, size: 20, color: cs.onSurface.withValues(alpha: 0.6)),
+                child: Icon(Icons.close_rounded, size: 20, color: cs.mutedIcon),
               ),
             ),
             const SizedBox(width: 10),
@@ -294,7 +295,7 @@ class _AdminMissingItemsScreenState extends State<AdminMissingItemsScreen> {
           child: Row(children: [
             if (_selecting) ...[
               Icon(selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                  size: 20, color: selected ? Colors.red.shade300 : cs.onSurface.withValues(alpha: 0.2)),
+                  size: 20, color: selected ? Colors.red.shade300 : cs.mutedIcon),
               const SizedBox(width: 10),
             ],
             ClipRRect(
@@ -325,7 +326,7 @@ class _AdminMissingItemsScreenState extends State<AdminMissingItemsScreen> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(author,
-                          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 11),
+                          style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 11),
                           maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                   ],
@@ -335,7 +336,7 @@ class _AdminMissingItemsScreenState extends State<AdminMissingItemsScreen> {
             if (!_selecting) ...[
               const SizedBox(width: 8),
               busy
-                  ? SizedBox(width: 20, height: 20, child: AdaptiveSpinner(strokeWidth: 2, color: cs.onSurfaceVariant.withValues(alpha: 0.4)))
+                  ? SizedBox(width: 20, height: 20, child: AdaptiveSpinner(strokeWidth: 2, color: cs.mutedIcon))
                   : IconButton(
                       icon: Icon(Icons.delete_outline_rounded, size: 20, color: Colors.red.shade300),
                       tooltip: l.delete,
@@ -356,6 +357,6 @@ class _AdminMissingItemsScreenState extends State<AdminMissingItemsScreen> {
 
   Widget _coverPlaceholder(ColorScheme cs) => Container(
         color: cs.surfaceContainerHighest,
-        child: Icon(Icons.book_rounded, size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+        child: Icon(Icons.book_rounded, size: 18, color: cs.mutedIcon),
       );
 }

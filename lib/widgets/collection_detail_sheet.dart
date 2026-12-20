@@ -29,6 +29,7 @@ import '../screens/smart_scope_editor_screen.dart';
 import '../utils/local_path.dart';
 import '../utils/haptics.dart';
 import 'book_details_card.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class CollectionDetailSheet extends StatefulWidget {
   final String collectionId;
@@ -807,7 +808,7 @@ class _CollectionDetailSheetState extends State<CollectionDetailSheet> {
     return Container(
       color: cs.surfaceContainerHigh,
       child: Icon(Icons.book_rounded, size: 20,
-        color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+        color: cs.mutedIcon),
     );
   }
 }

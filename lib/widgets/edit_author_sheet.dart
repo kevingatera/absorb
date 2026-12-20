@@ -9,6 +9,7 @@ import '../providers/auth_provider.dart';
 import '../providers/library_provider.dart';
 import 'adaptive_modal.dart';
 import 'overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Opens a full-screen editor for an author (root admin only).
 /// Two tabs:
@@ -373,7 +374,7 @@ class _EditAuthorContentState extends State<_EditAuthorContent>
           child: Center(child: Text(
             l.authorNoMatchFound,
             textAlign: TextAlign.center,
-            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+            style: tt.bodyMedium?.copyWith(color: cs.muted),
           )),
         ),
       ],
@@ -454,7 +455,7 @@ class _EditAuthorContentState extends State<_EditAuthorContent>
         decoration: InputDecoration(
           labelText: label,
           labelStyle: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          prefixIcon: Icon(icon, size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+          prefixIcon: Icon(icon, size: 18, color: cs.mutedIcon),
           filled: true,
           fillColor: cs.onSurface.withValues(alpha: 0.06),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
