@@ -843,9 +843,7 @@ class HomeScreenState extends State<HomeScreen>
                               Text(
                                 l.downloadBooksWhileOnline,
                                 style: tt.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant.withValues(
-                                    alpha: 0.6,
-                                  ),
+                                  color: cs.muted,
                                 ),
                               ),
                             ],
