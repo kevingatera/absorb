@@ -84,7 +84,6 @@ import 'equalizer_sheet.dart';
 import 'sleep_timer_sheet.dart';
 import 'remote_text_field.dart';
 import '../utils/haptics.dart';
-import '../services/transcript_chunker.dart';
 import 'reduce_motion.dart';
 
 typedef _ReaderAction = ({
@@ -764,19 +763,6 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           'of ${_sentences.length} item=${widget.itemId}');
       _prefetchSentences();
     }
-  }
-
-  /// Moves sentence mode to the sentence at [cfi].
-  Future<void> _showSentenceAt(String cfi) async {
-    final loaded = await _loadSentences(-1, atCfi: cfi);
-    if (!mounted || !_sentenceMode || loaded == null) return;
-    setState(() {
-      _sentenceSection = loaded.section;
-      _sentenceIndex = loaded.at;
-      _sentenceAtEnd = false;
-    });
-    _afterSentenceMove(byUser: false);
-    _prefetchSentences();
   }
 
   Future<({int section, int at})?> _loadSentences(int section, {String? atCfi}) async {
@@ -8528,16 +8514,16 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       while (mounted && _barsInLayout != _barsWanted) {
         final want = _barsWanted;
         final from = _viewerPaddingWith(bars: _barsInLayout);
-        final to = _viewerPaddingWith(bars: want);
-        final taller = from.vertical - to.vertical;
+        var to = _viewerPaddingWith(bars: want);
+        var taller = from.vertical - to.vertical;
         if (taller.abs() < 1 || _autoScroll || _sentenceMode) {
           setState(() => _barsInLayout = want);
           break;
         }
         final inset = _curlInset;
         final margin = EdgeInsets.symmetric(horizontal: _marginH.toDouble());
-        final next = to + margin;
-        final span = EdgeInsets.fromLTRB(min(inset.left, next.left), min(inset.top, next.top),
+        var next = to + margin;
+        var span = EdgeInsets.fromLTRB(min(inset.left, next.left), min(inset.top, next.top),
             min(inset.right, next.right), min(inset.bottom, next.bottom));
         // A slow picture would hold the old layout under the bars too long.
         final shot = await _pictureOfPage()
@@ -8545,6 +8531,23 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         if (!mounted) return;
         // Toggled back while the page was pictured.
         if (_barsWanted != want) continue;
+        // The dock grows to full size while the page is pictured, past the
+        // pill height measured before; lay the page out to the final
+        // height in this one move instead of resizing twice.
+        final topNow = _topBarBox.currentContext?.size?.height;
+        final bottomNow = _bottomBarBox.currentContext?.size?.height;
+        if (topNow != null || bottomNow != null) {
+          if (topNow != null) _topBarHeight = topNow;
+          if (bottomNow != null) _bottomBarHeight = bottomNow;
+          final refreshed = _viewerPaddingWith(bars: want);
+          if ((refreshed.vertical - to.vertical).abs() >= 1) {
+            to = refreshed;
+            taller = from.vertical - to.vertical;
+            next = to + margin;
+            span = EdgeInsets.fromLTRB(min(inset.left, next.left), min(inset.top, next.top),
+                min(inset.right, next.right), min(inset.bottom, next.bottom));
+          }
+        }
         if (shot == null) {
           setState(() {
             _barsCoverPlain = true;
