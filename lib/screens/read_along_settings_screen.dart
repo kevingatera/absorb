@@ -28,6 +28,7 @@ class _ReadAlongSettingsScreenState extends State<ReadAlongSettingsScreen> {
   bool _readAlongInReader = false;
   String _readAlongMode = 'word';
   String _readAlongStyle = 'classic';
+  bool _readAlongWholeSentences = true;
   bool _readAlongAsReading = false;
   int _readAlongColor = PlayerSettings.defaultReadAlongColor;
 
@@ -42,6 +43,7 @@ class _ReadAlongSettingsScreenState extends State<ReadAlongSettingsScreen> {
     _readAlongInReader = await PlayerSettings.getReadAlongInReader();
     _readAlongMode = await PlayerSettings.getReadAlongMode();
     _readAlongStyle = await PlayerSettings.getReadAlongStyle();
+    _readAlongWholeSentences = await PlayerSettings.getReadAlongWholeSentences();
     _readAlongAsReading = await PlayerSettings.getReadAlongAsReading();
     _readAlongColor = await PlayerSettings.getReadAlongColor();
     if (_canTranscribe) _transcriptionReady = await _isTranscriptionReady();
@@ -185,6 +187,16 @@ class _ReadAlongSettingsScreenState extends State<ReadAlongSettingsScreen> {
                       await LyricsService.instance.reloadDisplayPrefs();
                     },
                   ),
+                ),
+                SwitchListTile(
+                  title: Text(l.readAlongWholeSentences),
+                  subtitle: Text(l.readAlongWholeSentencesHint,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
+                  value: _readAlongWholeSentences,
+                  onChanged: (v) async {
+                    setState(() => _readAlongWholeSentences = v);
+                    await PlayerSettings.setReadAlongWholeSentences(v);
+                  },
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
