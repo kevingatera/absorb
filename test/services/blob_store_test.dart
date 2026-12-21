@@ -19,4 +19,13 @@ void main() {
     expect(await File('${dir.path}/downloads').readAsString(), '{"li_1":{}}');
   });
 
+  test('the startup check names a prefs key over 16 KB', () async {
+    SharedPreferences.setMockInitialValues({
+      'big_cache': 'x' * 20 * 1024,
+      'progress_li_1': '0.5',
+    });
+    final prefs = await SharedPreferences.getInstance();
+
+    expect(BlobStore.oversizedPrefs(prefs), ['big_cache']);
+  });
 }
