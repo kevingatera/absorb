@@ -145,6 +145,20 @@ class BlobStore {
       final session = value is String && _hasTail(key, 'session_cache_');
       if (history || session) await read(key);
     }
+    final big = oversizedPrefs(prefs);
+    if (big.isNotEmpty) {
+      debugPrint('[BlobStore] Prefs keys over 16 KB, slowing every save: $big');
+      assert(false, 'Move these prefs keys to BlobStore: $big');
+    }
+  }
+
+  /// Keys big enough that keeping them in prefs taxes every small save.
+  static List<String> oversizedPrefs(SharedPreferences prefs) {
+    final out = <String>[];
+    for (final key in prefs.getKeys()) {
+      if ((_prefsValue(prefs, key)?.length ?? 0) > 16 * 1024) out.add(key);
+    }
+    return out;
   }
 
   // Scope keys can hold a ':' (a server port), so match after any ':'.
