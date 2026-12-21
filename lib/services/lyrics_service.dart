@@ -18,13 +18,13 @@ import 'narration_service.dart';
 /// listened stretch is never transcribed twice - and the store persists, so
 /// a book you ran this on before starts with its runway already built.
 ///
-/// The loop builds a deep runway: it transcribes flat-out until it is
+/// The loop builds a runway: it transcribes flat-out until it is
 /// [_targetListeningSeconds] of listening time ahead, then idles and tops
 /// back up as you listen. Lines are held back until an initial
 /// [_gateListeningSeconds] of runway exists, so the transcript never starts
 /// in a stutter - the overlay shows build progress until then. It always
 /// yields to user-triggered transcriptions (bookmark transcribe, the find
-/// features), which the deep runway absorbs without visible gaps, and stops
+/// features), which the runway absorbs without visible gaps, and stops
 /// with the mode, the screen, or playback.
 /// Watches for the app leaving the foreground. Transcribing is heavy enough
 /// to be felt on the whole phone, and it is only worth anything while you are
@@ -63,11 +63,17 @@ class LyricsService extends ChangeNotifier {
   bool _watching = false;
 
   /// How much runway to build, in seconds of listening time - multiplied by
-  /// the playback speed to get book-seconds. Deep on purpose: momentary
-  /// stalls (model load, a bookmark transcription borrowing the engine, one
-  /// slow chunk) drain a shallow buffer and put gaps on screen; a deep one
-  /// absorbs them.
-  static const double _targetListeningSeconds = 600;
+  /// the playback speed to get book-seconds. Deep enough to ride out a
+  /// momentary stall (model load, a bookmark transcription borrowing the
+  /// engine, one slow chunk) without gaps on screen: a chunk takes a few
+  /// seconds on a phone, so two minutes is many stalls' worth.
+  ///
+  /// Not deeper: the runway is speculative. Transcription stops when the app
+  /// leaves the screen, but playback goes on, so whatever runway is left
+  /// then is played through unseen and thrown away. A ten-minute runway cost
+  /// up to ten minutes of transcription on every visit to the app, however
+  /// short the visit.
+  static const double _targetListeningSeconds = 120;
 
   /// Runway required before lines are shown, in seconds of listening time.
   /// Starting to display with no slack means the first hiccup stutters;
