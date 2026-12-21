@@ -445,7 +445,7 @@ class CardWideButton extends StatelessWidget {
         ? _inkAccent(accent)
         : (enabled
             ? cs.onSurfaceVariant
-            : cs.mutedIcon);
+            : cs.inactiveIcon);
     final round = RoundButtonSlot.maybeOf(context) != null;
     return Pressable(
       onTap: enabled ? onTap : () => showInactiveToast(context),
@@ -528,12 +528,12 @@ class MoreMenuItem extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, size: 22, color: enabled
               ? ink.withValues(alpha: _inkAlpha(active ? 1.0 : 0.85, 1.0))
-              : cs.mutedIcon),
+              : cs.inactiveIcon),
           const SizedBox(height: 7),
           Flexible(child: Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: !enabled
-                  ? cs.mutedIcon
+                  ? cs.inactiveIcon
                   : active
                       ? ink
                       : cs.onSurface.withValues(alpha: _inkAlpha(0.85, 1.0)),
@@ -623,7 +623,7 @@ class CardSleepButtonInline extends StatelessWidget {
                 ? Icon(Icons.nightlight_round_outlined, size: iconSz,
                     color: active
                         ? _inkAccent(accent)
-                        : isActive ? cs.onSurfaceVariant : cs.mutedIcon)
+                        : isActive ? cs.onSurfaceVariant : cs.inactiveIcon)
                 : iconsOnly && active && !pill
                   ? Padding(
                       padding: EdgeInsets.symmetric(horizontal: round != null ? 5 : 0),
@@ -642,10 +642,10 @@ class CardSleepButtonInline extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.nightlight_round_outlined, size: iconSz,
-                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.mutedIcon)),
+                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.inactiveIcon)),
                       SizedBox(width: compact ? 4 : 6),
                       Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(
-                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.mutedIcon),
+                        color: active ? _inkAccent(accent) : (isActive ? cs.onSurfaceVariant : cs.inactiveIcon),
                         fontSize: fontSize,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                         fontFeatures: active && isTime ? const [FontFeature.tabularFigures()] : null,

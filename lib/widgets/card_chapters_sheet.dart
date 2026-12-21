@@ -238,7 +238,7 @@ class CardChaptersList extends StatelessWidget {
                       ? cs.onSurface
                       : isFinished
                       ? cs.muted
-                      : cs.muted,
+                      : cs.onSurface,
                 ),
               ),
               trailing: Row(
