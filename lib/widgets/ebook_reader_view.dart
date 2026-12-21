@@ -765,6 +765,19 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     }
   }
 
+  /// Moves sentence mode to the sentence at [cfi].
+  Future<void> _showSentenceAt(String cfi) async {
+    final loaded = await _loadSentences(-1, atCfi: cfi);
+    if (!mounted || !_sentenceMode || loaded == null) return;
+    setState(() {
+      _sentenceSection = loaded.section;
+      _sentenceIndex = loaded.at;
+      _sentenceAtEnd = false;
+    });
+    _afterSentenceMove(byUser: false);
+    _prefetchSentences();
+  }
+
   Future<({int section, int at})?> _loadSentences(int section, {String? atCfi}) async {
     final wc = _epubController?.webViewController;
     if (wc == null) return null;
@@ -6797,6 +6810,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // The transcript starts first. Its first window is around the playhead,
     // so its lines are what finds the place in the book; a separate window
     // for that transcribed the same audio twice before anything showed.
+    // The card's words came from the book's own timings, which this can't use.
+    if (LyricsService.instance.followsBook) LyricsService.instance.disable();
     if (!LyricsService.instance.isOn) {
       await LyricsService.instance.enableForCurrent();
       _readAlongStartedPipeline = true;
@@ -7326,7 +7341,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
         // The CFI was made before coloring, so it survives an unloaded iframe.
         _readAlongLocating = true;
         try {
-          await _displayReadAlongAnchor(anchor.cfi);
+          if (_sentenceMode) {
+            await _showSentenceAt(anchor.cfi);
+          } else {
+            await _displayReadAlongAnchor(anchor.cfi);
+          }
         } finally {
           _readAlongLocating = false;
         }
@@ -7745,7 +7764,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       if (d['visible'] == false) {
         if (returning && !_readAlongFollow.browsing && !_readAlongFollow.returning &&
             anchor is String && anchor.isNotEmpty) {
-          await _displayReadAlongAnchor(anchor);
+          if (_sentenceMode) {
+            await _showSentenceAt(anchor);
+          } else {
+            await _displayReadAlongAnchor(anchor);
+          }
         } else {
           _readAlongTurn(d['cfi'], d['dir'], why: 'sentence is off the page');
         }
@@ -8209,7 +8232,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                                   child: Icon(Icons.delete_rounded, color: cs.onError),
                                 ),
                                 onDismissed: (_) {
-                                  setSheetState(() => highlights.remove(h));
+                                  _annotations.removeWhere((a) => a.id == h.id);
+                                  setSheetState(() {});
                                   _removeHighlight(h);
                                 },
                                 child: ListTile(
@@ -8275,7 +8299,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                                   child: Icon(Icons.delete_rounded, color: cs.onError),
                                 ),
                                 onDismissed: (_) {
-                                  setSheetState(() => bookmarks.remove(bm));
+                                  _annotations.removeWhere((a) => a.id == bm.id);
+                                  setSheetState(() {});
                                   _removeBookmarkAnnotation(bm);
                                 },
                                 child: ListTile(
