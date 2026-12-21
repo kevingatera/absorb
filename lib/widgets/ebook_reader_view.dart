@@ -1286,6 +1286,12 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     if (id == _themeId) return;
     setState(() => _themeId = id);
     _applySettings();
+    // The lit color was guarded for the old paper; re-guard it for this
+    // one, or a dark paper's bright yellow stays unreadable on white.
+    final hex = cssHex(_colorOnPage(_readAlongColor));
+    _epubController?.webViewController?.evaluateJavascript(
+        source: 'window.__absorbMO && __absorbMO.setColor("$hex");'
+            'window.__absorbRA && __absorbRA.setColor("$hex")');
     if (PlayerSettings.einkMode) _redrawHighlights();
     await ScopedPrefs.setString(_kTheme, id);
   }
