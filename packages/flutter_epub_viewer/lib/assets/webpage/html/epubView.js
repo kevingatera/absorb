@@ -198,7 +198,6 @@ function loadBook(data, cfi, initialXPath, manager, flow, spread, snap, allowScr
   // the drag is watched from here too. The two share one drag.
   attachTurnDrag(document);
   rendition.hooks.content.register(markParagraphs);
-  rendition.hooks.content.register(placeResizeAnchor);
 
   // Absorb patch: scroll mode only moves up and down, down to each chapter's
   // own page, so a drag that drifts sideways can't nudge the text aside.
@@ -2152,18 +2151,6 @@ function setupRenditionBlocking() {
       return originalPrev();
     };
 
-    // The display still rendering, which a resize waits for (see the view
-    // manager's resize in epub.js).
-    var pending = function (p) {
-      var entry = { done: Promise.resolve(p) };
-      window.__absorbPending = entry;
-      var clear = function () {
-        if (window.__absorbPending === entry) window.__absorbPending = null;
-      };
-      entry.done.then(clear, clear);
-      return p;
-    };
-
     // Override display() - this is what actually changes the page
     rendition.display = function (cfi) {
       // A resize has to draw its page whatever else is going on: see
@@ -2174,30 +2161,11 @@ function setupRenditionBlocking() {
         return Promise.resolve(rendition.location);
       }
       // A resize putting the page back is not the reader moving.
-      var resize = !!window.__absorbResizeCall;
+      if (!window.__absorbResizeDisplaying) window.__absorbUserMoveAt = Date.now();
       if (window.__absorbLogMoves) {
-        blindNotify("absorbAutoScrollLog", "display " + cfi + (resize ? " (resize)" : ""));
+        blindNotify("absorbAutoScrollLog", "display " + cfi + (window.__absorbResizeDisplaying ? " (resize)" : ""));
       }
-      if (resize) return pending(originalDisplay(cfi));
-      window.__absorbUserMoveAt = Date.now();
-      // Until it lands, a resize must go where the reader is going, not to
-      // the page they are leaving: a contents jump hides the bars mid-move.
-      var move = { cfi: cfi, seq: (window.__absorbMoveSeq || 0) + 1 };
-      window.__absorbMoveSeq = move.seq;
-      window.__absorbMoving = move;
-      var landed = function () {
-        if (window.__absorbMoving === move) {
-          window.__absorbMoving = null;
-          // Its relocated event comes a couple of frames later; until then
-          // a resize must not go back to the page it left.
-          try { move.index = book.spine.get(cfi).index; } catch (e) {}
-          window.__absorbLanded = move;
-        }
-      };
-      var p = pending(originalDisplay(cfi));
-      move.done = Promise.resolve(p);
-      move.done.then(landed, landed);
-      return p;
+      return originalDisplay(cfi);
     };
   }
 }
@@ -2226,16 +2194,7 @@ function holdSpotThroughResize(r) {
     // During read along the sentence being read is the spot, so it stays on
     // the page whatever the new size fits around it.
     var held = window.__absorbRA && window.__absorbRA.holdCfi ? window.__absorbRA.holdCfi() : "";
-    var a = window.__absorbAnchor;
-    var moving = window.__absorbMoving || window.__absorbLanded;
-    // An anchor taken before the reader's latest move, or while it was still
-    // landing, marks the page they left.
-    var stale = a && (a.seq !== (window.__absorbMoveSeq || 0) || a.moving);
-    var anchor = a && !stale ? a.cfi : "";
-    // Its column break would go in the section the reader left.
-    if (stale || moving) window.__absorbAnchor = null;
-    var cfi = moving ? moving.cfi
-      : epubcfi || (same ? this.location.start.cfi : anchor || held || spot) || this.location.start.cfi;
+    var cfi = epubcfi || (same ? this.location.start.cfi : held || spot) || this.location.start.cfi;
     if (window.__absorbLogMoves) {
       blindNotify("absorbAutoScrollLog", "resize " + (size ? size.width + "x" + size.height : "?") +
         (same ? " (same size)" : "") + " -> " + cfi);
@@ -2250,44 +2209,15 @@ function holdSpotThroughResize(r) {
     if (hasActiveSelection()) clearSelection();
     // The relocated event for this display comes a couple of frames after it
     // resolves.
-    var settled = false;
     var settle = function () {
-      if (settled) return;
-      settled = true;
       resizing--;
-      if (resizing <= 0) {
-        window.__absorbResizeDisplaying = false;
-        window.__absorbAnchor = null;
-        // Two frames: the new page has painted before the app uncovers it.
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            if (resizing > 0) return;
-            try { window.flutter_inappwebview.callHandler("absorbResizeDone"); } catch (e) {}
-          });
-        });
-      }
+      if (resizing <= 0) window.__absorbResizeDisplaying = false;
       quietUntil = Date.now() + 500;
     };
-    // Marks only this call as the resize's own: a page move the reader makes
-    // while it is still landing is theirs.
-    var p;
-    window.__absorbResizeCall = true;
-    try { p = this.display(cfi); } finally { window.__absorbResizeCall = false; }
-    Promise.resolve(p).then(settle, settle);
-    // A display that never lands must not leave every later move counted as
-    // part of this resize.
-    setTimeout(settle, 3000);
+    Promise.resolve(this.display(cfi)).then(settle, settle);
   };
   r.on("relocated", function (location) {
     var cfi = location && location.start ? location.start.cfi : null;
-    // The page has reached the chapter a jump went to, so later resizes
-    // follow the page again.
-    var landed = window.__absorbLanded;
-    if (landed && location && location.start &&
-        (landed.index == null || location.start.index === landed.index)) {
-      window.__absorbLanded = null;
-      if (cfi) spot = cfi;
-    }
     // A move the reader asked for since the resize began is theirs to keep,
     // quiet window or not; only the pages the resize itself lands on are not.
     var moved = (window.__absorbUserMoveAt || 0) > resizeAt;
@@ -2298,72 +2228,8 @@ function holdSpotThroughResize(r) {
         (settling && moved ? " (kept: reader moved)" : ""));
     }
     if (settling && !moved) return;
-    if (cfi) {
-      spot = cfi;
-      window.__absorbLanded = null;
-    }
+    if (cfi) spot = cfi;
   });
-}
-
-// Absorb patch: showing or hiding the reader's bars resizes the page, and
-// epub.js rebuilds every page for the new size. Called just before, this
-// marks the words the page starts with, and the rebuilt page starts with
-// them too, so only its bottom changes. During read along, when the lit
-// sentence would no longer fit below them, the page starts with it instead.
-// [delta] is how many CSS pixels taller the page is about to be.
-window.__absorbPrepareResize = function (delta) {
-  window.__absorbAnchor = null;
-  try {
-    if (!rendition) return;
-    var flow = (rendition.settings && rendition.settings.flow) || "";
-    if (flow.indexOf("scrolled") !== -1) return;
-    // Worked out from the scroll position now: the last reported location
-    // can trail a page that read along has just turned to.
-    var here = rendition.currentLocation();
-    if (!here || typeof here.then === "function" || !here.start) here = rendition.location;
-    if (!here || !here.start) return;
-    var start = { cfi: here.start.cfi, index: here.start.index };
-    var lit = window.__absorbRA && window.__absorbRA.fitCfi ? window.__absorbRA.fitCfi(delta) : "";
-    window.__absorbAnchor = { cfi: lit || start.cfi, index: start.index,
-      seq: window.__absorbMoveSeq || 0, moving: !!window.__absorbMoving };
-  } catch (e) {}
-};
-
-// A forced column break before the anchor, put in while the rebuilt page is
-// still unplaced. It sits where a page already began, so it adds no space
-// unless the new size would have begun the page elsewhere.
-function placeResizeAnchor(contents) {
-  var a = window.__absorbAnchor;
-  if (!a || contents.sectionIndex !== a.index) return;
-  try {
-    var range = contents.range(a.cfi);
-    if (!range) return;
-    var doc = contents.document, node = range.startContainer, off = range.startOffset;
-    var before = null;
-    if (node.nodeType === Node.TEXT_NODE) {
-      // At the start of a paragraph the whole paragraph moves, keeping its
-      // indent and spacing.
-      var block = node.parentElement && node.parentElement.closest("p,div,h1,h2,h3,h4,h5,h6,blockquote,li");
-      var lead = null;
-      if (block) {
-        lead = doc.createRange();
-        lead.setStart(block, 0);
-        lead.setEnd(node, off);
-      }
-      if (lead && !/\S/.test(lead.toString())) before = block;
-      else before = off > 0 && off < node.length ? node.splitText(off) : node;
-    } else {
-      before = node.childNodes[off] || null;
-    }
-    if (!before || !before.parentNode || before === doc.body) return;
-    var br = doc.createElement("span");
-    br.className = "absorb-anchor absorb-tmp";
-    br.setAttribute("aria-hidden", "true");
-    br.setAttribute("style", "display: block !important; height: 0 !important;" +
-      " margin: 0 !important; padding: 0 !important; border: 0 !important;" +
-      " -webkit-column-break-before: always; break-before: column !important;");
-    before.parentNode.insertBefore(br, before);
-  } catch (e) {}
 }
 
 //move to next page
