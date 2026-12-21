@@ -9193,7 +9193,10 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                                 color: onColor(accent),
                               ),
                             )
-                          : _circlePlayGlyph(playing, accent, fg, 48),
+                          : Icon(
+                              playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
+                              color: accent,
+                            ),
                       iconSize: 48,
                       // Active: toggle. Otherwise start this book's audiobook.
                       onPressed: _startingAudio
@@ -9387,7 +9390,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                       size: 23,
                       color: onColor(accent)),
                 )
-              : _circlePlayGlyph(playing, accent, fg, 40),
+              : Icon(playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded, color: accent),
         );
       },
     );
@@ -9587,30 +9590,6 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           ]),
         ),
       ),
-    );
-  }
-
-  /// The filled play/pause glyph on its accent disc. The triangle is a
-  /// cut-out, so it shows whatever is behind the icon: a backing disc in
-  /// the panel color (or page ink when the panel is too close to the
-  /// accent) keeps the glyph at 3:1 against the disc it sits on.
-  Widget _circlePlayGlyph(bool playing, Color accent, Color fg, double size) {
-    final panel = ReaderPanel.fill(_resolvePalette(context).bgColor, fg);
-    final glyph = contrastOf(panel, accent) >= 3.0 ? panel : fg;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(color: glyph, shape: BoxShape.circle),
-        ),
-        Icon(
-          playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
-          color: accent,
-          size: size,
-        ),
-      ],
     );
   }
 
