@@ -15,6 +15,7 @@ import '../main.dart' show rootNavigatorKey;
 import '../widgets/overlay_toast.dart';
 import 'api_service.dart';
 import 'audio_player_service.dart';
+import 'blob_store.dart';
 import 'ebook_cache.dart';
 import 'metadata_override_service.dart';
 import 'narrated_books.dart';
@@ -1233,7 +1234,7 @@ class DownloadService extends ChangeNotifier {
     } catch (e) {
       debugPrint('[Download] download origins init error: $e');
     }
-    final keptJson = prefs.getString('kept_ebooks');
+    final keptJson = await BlobStore.read('kept_ebooks');
     if (keptJson != null) {
       try {
         final map = jsonDecode(keptJson) as Map<String, dynamic>;
@@ -1245,7 +1246,7 @@ class DownloadService extends ChangeNotifier {
         debugPrint('[Download] kept ebooks init error: $e');
       }
     }
-    final json = prefs.getString('downloads');
+    final json = await BlobStore.read('downloads');
     if (json != null) {
       try {
         final map = jsonDecode(json) as Map<String, dynamic>;
@@ -1905,8 +1906,8 @@ class DownloadService extends ChangeNotifier {
         map[entry.key] = entry.value.toJson();
       }
     }
-    await prefs.setString('downloads', jsonEncode(map));
-    await prefs.setString('kept_ebooks', jsonEncode({
+    await BlobStore.write('downloads', jsonEncode(map));
+    await BlobStore.write('kept_ebooks', jsonEncode({
       for (final e in _keptEbooks.entries) e.key: e.value.toJson(),
     }));
     await prefs.setString('download_origins', jsonEncode(_origins));
