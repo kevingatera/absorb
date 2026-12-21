@@ -730,14 +730,14 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
       Row(children: [
         Icon(Icons.replay_rounded,
             size: 18,
-            color: isEnabled ? accent : cs.mutedIcon),
+            color: isEnabled ? accent : cs.inactiveIcon),
         const SizedBox(width: 10),
         Expanded(
             child: Text(l.sleepTimerSheetRewindOnSleep,
                 style: TextStyle(
                     color: isEnabled
                         ? cs.muted
-                        : cs.onSurfaceVariant,
+                        : cs.inactiveIcon,
                     fontSize: 13,
                     fontWeight: FontWeight.w500))),
         Text(isEnabled ? _rewindLabel(_sleepRewindSeconds, l) : l.off,
@@ -815,7 +815,7 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
       Row(children: [
         Icon(Icons.vibration_rounded,
             size: 18,
-            color: isEnabled ? accent : cs.mutedIcon),
+            color: isEnabled ? accent : cs.inactiveIcon),
         const SizedBox(width: 10),
         Expanded(
             child:

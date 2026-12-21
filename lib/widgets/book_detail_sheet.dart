@@ -3990,7 +3990,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
                   ? cs.onSurface
                   : done
                       ? cs.muted
-                      : cs.muted)),
+                      : cs.onSurface)),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Text('$pct%', style: tt.labelSmall?.copyWith(
             color: isCurrent ? accent.withValues(alpha: 0.7) : cs.muted,
