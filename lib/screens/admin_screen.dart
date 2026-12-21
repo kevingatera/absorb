@@ -27,6 +27,7 @@ import 'admin_server_settings_screen.dart';
 import 'admin_server_logs_screen.dart';
 import 'admin_stats_screen.dart';
 import 'admin_sessions_screen.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class _AdminNavigatorObserver extends NavigatorObserver {
   final VoidCallback onStackChanged;
@@ -947,14 +948,14 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
 
   Widget _section(ColorScheme cs, TextTheme tt, String t) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-    child: Text(t, style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontWeight: FontWeight.w600, letterSpacing: 0.5)));
+    child: Text(t, style: tt.labelLarge?.copyWith(color: cs.muted, fontWeight: FontWeight.w600, letterSpacing: 0.5)));
 
   BoxDecoration _cardDeco(ColorScheme cs) => BoxDecoration(color: cs.surfaceContainerHigh, borderRadius: BorderRadius.circular(16));
 
   Widget _stat(TextTheme tt, ColorScheme cs, IconData ic, String v, String l) => Expanded(child: Column(children: [
     Icon(ic, size: 18, color: cs.onSurfaceVariant), const SizedBox(height: 6),
     Text(v, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.onSurface)), const SizedBox(height: 2),
-    Text(l, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 10)),
+    Text(l, style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10)),
   ]));
 
   Widget _actionBtn(ColorScheme cs, TextTheme tt, IconData ic, String l, bool loading, VoidCallback onTap) =>
@@ -962,10 +963,10 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(color: cs.surfaceContainerHigh, borderRadius: BorderRadius.circular(14)),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (loading) SizedBox(width: 16, height: 16, child: AdaptiveSpinner(strokeWidth: 1.5, color: cs.onSurfaceVariant.withValues(alpha: 0.5)))
+        if (loading) SizedBox(width: 16, height: 16, child: AdaptiveSpinner(strokeWidth: 1.5, color: cs.mutedIcon))
         else Icon(ic, size: 16, color: cs.onSurfaceVariant),
         const SizedBox(width: 8),
-        Text(l, style: tt.labelMedium?.copyWith(color: loading ? cs.onSurface.withValues(alpha: 0.24) : cs.onSurface.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
+        Text(l, style: tt.labelMedium?.copyWith(color: loading ? cs.inactiveIcon : cs.muted, fontWeight: FontWeight.w600)),
       ])));
 
   Widget _navButton(ColorScheme cs, TextTheme tt, {required IconData icon, required String label, required String subtitle, required VoidCallback onTap}) =>
@@ -976,9 +977,9 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
         Icon(icon, color: cs.onSurfaceVariant, size: 22), const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurface)),
-          Text(subtitle, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+          Text(subtitle, style: tt.bodySmall?.copyWith(color: cs.muted)),
         ])),
-        Icon(Icons.chevron_right_rounded, color: cs.onSurface.withValues(alpha: 0.15)),
+        Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
       ])));
 
   // ─── ReadMeABook Integration ────────────────────────────────
@@ -998,9 +999,9 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
           const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l.adminRmab, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurface)),
-            Text(l.adminRmabConnected, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+            Text(l.adminRmabConnected, style: tt.bodySmall?.copyWith(color: cs.muted)),
           ])),
-          Icon(Icons.chevron_right_rounded, color: cs.onSurface.withValues(alpha: 0.15)),
+          Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
         ]),
       ),
     );
@@ -1013,7 +1014,7 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
       child: TextButton.icon(
         onPressed: _openRmabSheet,
         style: TextButton.styleFrom(
-          foregroundColor: cs.onSurfaceVariant.withValues(alpha: 0.6),
+          foregroundColor: cs.muted,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
           minimumSize: const Size(0, 32),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1112,7 +1113,7 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
           Icon(Icons.report_problem_rounded, size: 16, color: Colors.orange.shade700),
           const SizedBox(width: 8),
           Expanded(child: Text(l.adminLibraryIssues(count),
-            style: tt.labelMedium?.copyWith(color: cs.onSurface.withValues(alpha: 0.7), fontWeight: FontWeight.w600))),
+            style: tt.labelMedium?.copyWith(color: cs.muted, fontWeight: FontWeight.w600))),
           Text(l.adminLibraryReview, style: tt.labelSmall?.copyWith(color: Colors.orange.shade700, fontWeight: FontWeight.w700)),
           const SizedBox(width: 2),
           Icon(Icons.chevron_right_rounded, size: 16, color: Colors.orange.shade700),
@@ -1124,7 +1125,7 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
   Widget _mini(ColorScheme cs, TextTheme tt, String v, String l) => Padding(padding: const EdgeInsets.only(right: 20), child: Column(
     crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(v, style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.onSurface, fontSize: 13)),
-      Text(l, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.4), fontSize: 10)),
+      Text(l, style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10)),
     ]));
 
   Widget _libAct(ColorScheme cs, TextTheme tt, IconData ic, String l, bool loading, VoidCallback onTap) =>
@@ -1133,10 +1134,10 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
       decoration: BoxDecoration(color: cs.onSurface.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(10),
         border: Border.all(color: cs.onSurface.withValues(alpha: 0.06))),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (loading) SizedBox(width: 14, height: 14, child: AdaptiveSpinner(strokeWidth: 1.5, color: cs.onSurfaceVariant.withValues(alpha: 0.5)))
+        if (loading) SizedBox(width: 14, height: 14, child: AdaptiveSpinner(strokeWidth: 1.5, color: cs.mutedIcon))
         else Icon(ic, size: 14, color: cs.onSurfaceVariant),
         const SizedBox(width: 6),
-        Text(l, style: tt.labelSmall?.copyWith(color: loading ? cs.onSurface.withValues(alpha: 0.24) : cs.onSurface.withValues(alpha: 0.54), fontWeight: FontWeight.w600, fontSize: 11)),
+        Text(l, style: tt.labelSmall?.copyWith(color: loading ? cs.inactiveIcon : cs.muted, fontWeight: FontWeight.w600, fontSize: 11)),
       ])));
 
   Widget _sessionCard(ColorScheme cs, TextTheme tt, dynamic session) {
@@ -1166,7 +1167,7 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
             const SizedBox(height: 2),
             Text(
               [if (userName.isNotEmpty) userName, if (displayAuthor.isNotEmpty) displayAuthor].join(' · '),
-              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.5), fontSize: 10),
+              style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 10),
               maxLines: 1, overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 6),
@@ -1177,7 +1178,7 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
           ])),
           const SizedBox(width: 12),
           Text('${_fmtD(currentTime.toDouble())} / ${_fmtD(duration.toDouble())}',
-            style: tt.labelSmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.24), fontSize: 9)),
+            style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 9)),
         ])),
     );
   }

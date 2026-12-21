@@ -8,6 +8,7 @@ import '../services/transcription_service.dart';
 import '../utils/app_platform.dart';
 import '../widgets/expressive.dart';
 import 'transcription_settings_screen.dart';
+import '../utils/tonal_scheme.dart' show onColor, MutedColors;
 
 /// Advanced > Read along: what it needs, and how the words look, whether they
 /// come from a narrated EPUB or from transcribing.
@@ -111,7 +112,7 @@ class _ReadAlongSettingsScreenState extends State<ReadAlongSettingsScreen> {
                             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                               Text(_transcriptionReady ? l.readAlongWhisperReady : l.readAlongWhisperSetUp,
                                   style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
-                              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                              Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
                             ]),
                             onTap: _openTranscription,
                           ),
@@ -280,10 +281,7 @@ class _ReadAlongSettingsScreenState extends State<ReadAlongSettingsScreen> {
         child: selected
             ? Icon(Icons.check_rounded,
                 size: 20,
-                color: ThemeData.estimateBrightnessForColor(Color(argb)) ==
-                        Brightness.dark
-                    ? Colors.white
-                    : Colors.black)
+                color: onColor(Color(argb)))
             : null,
       ),
     );

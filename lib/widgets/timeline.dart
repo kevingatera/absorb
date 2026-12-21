@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/tonal_scheme.dart' show onColor, MutedColors;
 
 /// How a timeline entry is joined to the one above or below it.
 enum TimelineLink { none, solid, dotted }
@@ -88,11 +89,7 @@ class TimelineEntry extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final timeWidth = MediaQuery.textScalerOf(context).scale(52);
     final markFill = filled ? accent : cs.onSurface.withValues(alpha: 0.08);
-    final onMark = !filled
-        ? cs.onSurfaceVariant
-        : ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
-            ? Colors.white
-            : Colors.black;
+    final onMark = !filled ? cs.onSurfaceVariant : onColor(accent);
     final lead = pillLead;
     final pillText = pill;
 
@@ -170,7 +167,7 @@ class TimelineEntry extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: minor
-                              ? tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.75))
+                              ? tt.bodySmall?.copyWith(color: cs.muted)
                               : tt.bodyMedium?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w500),
                         ),
                       ),

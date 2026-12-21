@@ -18,6 +18,7 @@ import '../utils/app_platform.dart';
 import '../utils/media_card_gesture_policy.dart';
 import '../utils/up_next.dart';
 import '../utils/local_path.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class HomeSection extends StatelessWidget {
   final String title;
@@ -172,7 +173,7 @@ class HomeSection extends StatelessWidget {
                     Icon(
                       Icons.chevron_right_rounded,
                       size: 16,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.4),
+                      color: cs.mutedIcon,
                     ),
                   ],
                   const SizedBox(width: 12),
@@ -642,9 +643,7 @@ class _EpisodeCard extends StatelessWidget {
                                   child: Icon(
                                     Icons.podcasts_rounded,
                                     size: 32,
-                                    color: cs.onSurfaceVariant.withValues(
-                                      alpha: 0.3,
-                                    ),
+                                    color: cs.mutedIcon,
                                   ),
                                 ),
                               ),
@@ -660,9 +659,7 @@ class _EpisodeCard extends StatelessWidget {
                                   child: Icon(
                                     Icons.podcasts_rounded,
                                     size: 32,
-                                    color: cs.onSurfaceVariant.withValues(
-                                      alpha: 0.3,
-                                    ),
+                                    color: cs.mutedIcon,
                                   ),
                                 ),
                               ),
@@ -673,7 +670,7 @@ class _EpisodeCard extends StatelessWidget {
                         child: Icon(
                           Icons.podcasts_rounded,
                           size: 32,
-                          color: cs.onSurfaceVariant.withValues(alpha: 0.3),
+                          color: cs.mutedIcon,
                         ),
                       ),
                     // Progress bar

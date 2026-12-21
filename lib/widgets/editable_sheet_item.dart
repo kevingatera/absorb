@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class EditableSheetItem extends StatelessWidget {
   final int index;
@@ -78,7 +79,7 @@ class EditableSheetItem extends StatelessWidget {
               child: Icon(
                 Icons.drag_handle_rounded,
                 size: 18,
-                color: cs.onSurfaceVariant.withValues(alpha: 0.5),
+                color: cs.mutedIcon,
               ),
             ),
           ),

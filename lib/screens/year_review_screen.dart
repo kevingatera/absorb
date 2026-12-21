@@ -29,6 +29,7 @@ import '../widgets/review_span_picker.dart';
 import '../widgets/settings_tiles.dart';
 import '../widgets/year_review_card.dart';
 import '../utils/haptics.dart';
+import '../utils/tonal_scheme.dart' show onColor;
 
 /// A week, month or year of listening and reading as a picture to share, with
 /// the reader's pick of layout, shape, color and what counts.
@@ -650,9 +651,7 @@ class _YearReviewScreenState extends State<YearReviewScreen> {
                     child: Icon(Icons.colorize_rounded,
                         size: 16,
                         color: o.color == yearCardColors.length
-                            ? (ThemeData.estimateBrightnessForColor(Color(o.customColor)) == Brightness.dark
-                                ? Colors.white
-                                : Colors.black)
+                            ? onColor(Color(o.customColor))
                             : cs.onSurfaceVariant),
                   ),
                 ),

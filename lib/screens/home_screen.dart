@@ -53,6 +53,7 @@ import '../utils/media_card_gesture_policy.dart';
 import '../widgets/cover_glow.dart';
 import '../widgets/tints.dart';
 import '../utils/local_path.dart';
+import '../utils/tonal_scheme.dart' show onColor, MutedColors;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -444,7 +445,7 @@ class HomeScreenState extends State<HomeScreen>
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 16,
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.4),
+                  color: cs.mutedIcon,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -833,9 +834,7 @@ class HomeScreenState extends State<HomeScreen>
                               Text(
                                 l.downloadBooksWhileOnline,
                                 style: tt.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant.withValues(
-                                    alpha: 0.6,
-                                  ),
+                                  color: cs.muted,
                                 ),
                               ),
                             ],
@@ -1610,11 +1609,7 @@ class _ContinueListeningCardState extends State<_ContinueListeningCard> {
     final coverHeight = width * _ContinueListeningCard._workspaceCoverShare - 28;
     final quiet = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     // Only the book that is on gets the filled button; the rest stay quiet.
-    final onAccent = !current
-        ? rowAccent
-        : ThemeData.estimateBrightnessForColor(rowAccent) == Brightness.dark
-        ? Colors.white
-        : Colors.black87;
+    final onAccent = !current ? rowAccent : onColor(rowAccent);
     Widget line(String text, TextStyle? style) =>
         Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
     return SizedBox(

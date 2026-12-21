@@ -31,6 +31,7 @@ import '../utils/desktop_workspace.dart';
 import '../utils/local_path.dart';
 import 'adaptive_modal.dart';
 import 'item_author_links.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 // ═══════════════════════════════════════════════════════════════
 // Grid book tile (cover + title + author)
@@ -364,7 +365,7 @@ class _GridBookTileState extends State<GridBookTile> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: tt.labelSmall?.copyWith(
-                color: cs.onSurfaceVariant.withValues(alpha: 0.75),
+                color: cs.muted,
                 fontSize: 10 * coverGridTextScale(context),
               ),
             ),
@@ -616,7 +617,7 @@ class _StackedCovers extends StatelessWidget {
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Icon(Icons.auto_stories_rounded,
-            size: 24, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+            size: 24, color: cs.mutedIcon),
       ),
     );
   }
@@ -1233,7 +1234,7 @@ class GridAuthorTile extends StatelessWidget {
   Widget _placeholder(ColorScheme cs, {double size = 32}) {
     return Center(
       child: Icon(Icons.person_rounded,
-          size: size, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+          size: size, color: cs.mutedIcon),
     );
   }
 }

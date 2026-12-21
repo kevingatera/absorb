@@ -18,6 +18,7 @@ import 'bookorbit_match_view.dart';
 import 'metadata_lookup_sheet.dart'
     show metadataFieldPickerDialogConstraints;
 import 'overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 enum _ETab { details, cover, chapters, match, encode, embed }
 
@@ -1162,7 +1163,7 @@ class _MetadataEditViewState extends State<MetadataEditView>
       padding: const EdgeInsets.only(top: 8),
       child: Text.rich(
         TextSpan(
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+          style: tt.bodySmall?.copyWith(color: cs.muted),
           children: [
             TextSpan(text: '${l.currentlyLabel} '),
             TextSpan(text: value, style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w600)),
@@ -1468,7 +1469,7 @@ class _MetadataEditViewState extends State<MetadataEditView>
                     Center(child: Text(
                       _hasSearched ? l.noResultsFound : l.searchForMetadataAbove,
                       textAlign: TextAlign.center,
-                      style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                      style: tt.bodyMedium?.copyWith(color: cs.muted),
                     )),
                   ])
                 : ListView.separated(
@@ -1493,7 +1494,7 @@ class _MetadataEditViewState extends State<MetadataEditView>
         decoration: InputDecoration(
           labelText: label,
           labelStyle: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          prefixIcon: Icon(icon, size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+          prefixIcon: Icon(icon, size: 18, color: cs.mutedIcon),
           filled: true,
           fillColor: cs.onSurface.withValues(alpha: 0.06),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
@@ -1552,7 +1553,7 @@ class _MetadataEditViewState extends State<MetadataEditView>
               if (narrator.isNotEmpty) ...[
                 const SizedBox(height: 1),
                 Text(l.narratedBy(narrator), maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                    style: tt.labelSmall?.copyWith(color: cs.muted)),
               ],
               const SizedBox(height: 4),
               Wrap(spacing: 6, runSpacing: 4, children: [
@@ -1563,11 +1564,11 @@ class _MetadataEditViewState extends State<MetadataEditView>
               if (desc.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(desc, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.5), height: 1.3)),
+                    style: tt.labelSmall?.copyWith(color: cs.muted, height: 1.3)),
               ],
             ])),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+            Icon(Icons.chevron_right_rounded, size: 20, color: cs.mutedIcon),
           ]),
         ),
       ),
@@ -1577,7 +1578,7 @@ class _MetadataEditViewState extends State<MetadataEditView>
   Widget _placeholder(ColorScheme cs) {
     return Container(
       color: cs.surfaceContainerHighest,
-      child: Center(child: Icon(Icons.headphones_rounded, size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.4))),
+      child: Center(child: Icon(Icons.headphones_rounded, size: 20, color: cs.mutedIcon)),
     );
   }
 
@@ -1589,10 +1590,10 @@ class _MetadataEditViewState extends State<MetadataEditView>
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 10, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+        Icon(icon, size: 10, color: cs.mutedIcon),
         const SizedBox(width: 3),
         Flexible(child: Text(text, overflow: TextOverflow.ellipsis, maxLines: 1,
-            style: TextStyle(color: cs.onSurfaceVariant.withValues(alpha: 0.6), fontSize: 10))),
+            style: TextStyle(color: cs.muted, fontSize: 10))),
       ]),
     );
   }

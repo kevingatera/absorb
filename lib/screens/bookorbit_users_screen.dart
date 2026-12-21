@@ -19,6 +19,7 @@ import '../widgets/setup_link_share_sheet.dart';
 import 'bookorbit_admin_screen.dart';
 import 'bookorbit_api_keys_screen.dart';
 import 'bookorbit_user_activity_screen.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Everyone on the BookOrbit server, for people who manage users.
 class BookOrbitUsersScreen extends StatefulWidget {
@@ -203,7 +204,7 @@ class _BookOrbitUsersScreenState extends State<BookOrbitUsersScreen> {
                       const SizedBox(height: 120),
                       Center(
                         child: Text(l.boUsersNone,
-                            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6))),
+                            style: tt.bodyMedium?.copyWith(color: cs.muted)),
                       ),
                     ])
                   : ListView.builder(
@@ -257,7 +258,7 @@ class _UserTile extends StatelessWidget {
                     if (user.isDefaultPassword) _Badge(l.boUserBadgeNoPassword, cs.tertiary),
                     Text(
                       last == null ? l.boUserNeverSignedIn : l.boUserLastActive(_date(l, last)),
-                      style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+                      style: tt.labelSmall?.copyWith(color: cs.muted),
                     ),
                   ]),
                 ]),

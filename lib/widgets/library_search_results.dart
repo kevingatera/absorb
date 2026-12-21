@@ -16,6 +16,7 @@ import 'book_details_card.dart';
 import 'episode_list_sheet.dart';
 import 'narrator_books_sheet.dart';
 import 'series_books_sheet.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class BookResultTile extends StatelessWidget {
   final Map<String, dynamic> item;
@@ -192,7 +193,7 @@ class BookResultTile extends StatelessWidget {
     return Container(
       color: cs.surfaceContainerHighest,
       child: Icon(Icons.headphones_rounded,
-          size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+          size: 20, color: cs.mutedIcon),
     );
   }
 }
@@ -385,7 +386,7 @@ class EpisodeResultTile extends StatelessWidget {
     return Container(
       color: cs.surfaceContainerHighest,
       child: Icon(Icons.podcasts_rounded,
-          size: 20, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
+          size: 20, color: cs.mutedIcon),
     );
   }
 }

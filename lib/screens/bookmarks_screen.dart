@@ -32,6 +32,7 @@ import '../widgets/saved_words_tab.dart';
 import '../widgets/overlay_toast.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/local_path.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
@@ -804,7 +805,7 @@ class _BookmarksScreenState extends State<BookmarksScreen>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 48, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+          Icon(icon, size: 48, color: cs.mutedIcon),
           const SizedBox(height: 12),
           Text(label, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
         ],
@@ -1152,7 +1153,7 @@ class _BookGroup extends StatelessWidget {
                       child: Icon(
                         allSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
                         size: 22,
-                        color: allSelected ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.5),
+                        color: allSelected ? cs.primary : cs.mutedIcon,
                       ),
                     ),
                   _BookCover(coverUrl: coverUrl, mediaHeaders: mediaHeaders, cs: cs),
@@ -1275,7 +1276,7 @@ class _BookCover extends StatelessWidget {
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Icon(placeholderIcon, size: 20,
-            color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+            color: cs.mutedIcon),
       ),
     );
   }
@@ -1322,11 +1323,11 @@ class _BookmarkRow extends StatelessWidget {
                 child: Icon(
                   isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
                   size: 20,
-                  color: isSelected ? cs.primary : cs.onSurfaceVariant.withValues(alpha: 0.4),
+                  color: isSelected ? cs.primary : cs.mutedIcon,
                 ),
               )
             else
-              Icon(Icons.bookmark_rounded, size: 18, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+              Icon(Icons.bookmark_rounded, size: 18, color: cs.mutedIcon),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -1433,7 +1434,7 @@ class _HighlightGroup extends StatelessWidget {
                       size: 22,
                       color: allSelected
                           ? cs.primary
-                          : cs.onSurfaceVariant.withValues(alpha: 0.5),
+                          : cs.mutedIcon,
                     ),
                   ),
                 _BookCover(
@@ -1549,7 +1550,7 @@ class _HighlightRow extends StatelessWidget {
                 size: 20,
                 color: isSelected
                     ? cs.primary
-                    : cs.onSurfaceVariant.withValues(alpha: 0.4),
+                    : cs.mutedIcon,
               ),
             ),
           Expanded(
@@ -1572,7 +1573,7 @@ class _HighlightRow extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Icon(Icons.sticky_note_2_outlined, size: 14,
-                        color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+                        color: cs.mutedIcon),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(

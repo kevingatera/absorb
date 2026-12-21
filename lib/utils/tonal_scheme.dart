@@ -97,8 +97,16 @@ double _contrast(Color a, Color b) {
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
 
-Color _inkOn(Color fill) =>
-    _contrast(Colors.black, fill) >= _contrast(Colors.white, fill) ? Colors.black : Colors.white;
+/// The WCAG contrast ratio between [a] and [b].
+double contrastOf(Color a, Color b) => _contrast(a, b);
+
+/// White or black, whichever contrasts more with [bg]. The crossover is at
+/// a luminance of 0.179, well below the 0.337 `estimateBrightnessForColor`
+/// uses, so mid-tone fills no longer get a pale glyph they cannot read.
+Color onColor(Color bg) =>
+    _contrast(Colors.black, bg) >= _contrast(Colors.white, bg) ? Colors.black : Colors.white;
+
+Color _inkOn(Color fill) => onColor(fill);
 
 Color _readableOn(Color fill, Color preferred) =>
     _contrast(preferred, fill) >= 4.5 ? preferred : _inkOn(fill);
@@ -117,4 +125,78 @@ Color _readable(Color color, Color surface, {required bool lighten, double least
     hsl = hsl.withLightness(next);
   }
   return hsl.toColor();
+}
+
+/// [color] moved until it contrasts with [surface] by [least], going the
+/// way that can get there: toward white when white contrasts more with the
+/// surface, toward black otherwise. On a mid-tone surface one direction
+/// cannot reach 4.5, so picking by luminance alone would stall short.
+Color readableOnColor(Color color, Color surface, {double least = 4.5}) {
+  final lighten = _contrast(Colors.white, surface) >= _contrast(Colors.black, surface);
+  return readableColor(color, surface, lighten: lighten, least: least);
+}
+
+/// [color] as read along can show it on [paper]: the hue the reader picked,
+/// moved in lightness until both the lit color and the dimmed layer the
+/// next words wait in clear 4.5:1. The dim layer is the picked color at
+/// 0.8 alpha over the paper, so the solid has to go further than 4.5; that
+/// keeps the upcoming-words dimming instead of flattening it away.
+Color readAlongColorOn(Color color, Color paper) {
+  var least = 4.5;
+  while (true) {
+    final solid = readableOnColor(color, paper, least: least);
+    final dim = Color.alphaBlend(solid.withValues(alpha: 0.8), paper);
+    if (_contrast(dim, paper) >= 4.5 || least >= 12) return solid;
+    least += 0.25;
+  }
+}
+
+/// Secondary text and icon colors that clear their bars on every surface
+/// the scheme uses. `onSurfaceVariant` at full strength is already close;
+/// the guard moves it the rest of the way on tinted surfaces. Computed once
+/// per scheme and cached: hundreds of call sites read these every build.
+final _mutedCache = Expando<_MutedColorsCache>();
+
+class _MutedColorsCache {
+  const _MutedColorsCache(this.muted, this.mutedIcon, this.inactiveIcon);
+  final Color muted;
+  final Color mutedIcon;
+  final Color inactiveIcon;
+}
+extension MutedColors on ColorScheme {
+  /// Muted text: at least 4.5:1 on every surface in this scheme.
+  Color get muted => _computed.muted;
+
+  /// Muted icons: at least 3:1 on every surface in this scheme.
+  Color get mutedIcon => _computed.mutedIcon;
+
+  /// Inactive controls: at least 3:1 (so even ones that still react, with a
+  /// toast, pass), but visibly dimmer than the enabled color above. Full
+  /// strength `onSurfaceVariant` no longer doubles as the off state.
+  Color get inactiveIcon => _computed.inactiveIcon;
+
+  _MutedColorsCache get _computed => _mutedCache[this] ??= _MutedColorsCache(
+        _readableOnSurfaces(onSurfaceVariant, 4.5),
+        _readableOnSurfaces(onSurfaceVariant, 3.0),
+        _readableOnSurfaces(
+          Color.alphaBlend(onSurfaceVariant.withValues(alpha: 0.72), surfaceContainerHighest),
+          3.0,
+        ),
+      );
+
+  Color _readableOnSurfaces(Color color, double least) {
+    final dark = brightness == Brightness.dark;
+    var out = color;
+    for (final surface in [
+      surfaceContainerHighest,
+      surfaceContainerHigh,
+      surfaceContainer,
+      surfaceContainerLow,
+      surfaceContainerLowest,
+      surface,
+    ]) {
+      out = readableColor(out, surface, lighten: dark, least: least);
+    }
+    return out;
+  }
 }

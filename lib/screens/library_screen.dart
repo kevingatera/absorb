@@ -57,6 +57,7 @@ import 'smart_scope_editor_screen.dart';
 import '../widgets/new_list_flow.dart';
 import '../widgets/cover_glow.dart';
 import '../widgets/adaptive_modal.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Responsive grid column count based on available width and the cover size
 /// setting; scales up on tablets/iPads.
@@ -4246,7 +4247,7 @@ class LibraryScreenState extends State<LibraryScreen>
           Text(
             countText,
             style: tt.labelSmall?.copyWith(
-              color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+              color: cs.muted,
             ),
           ),
         ],

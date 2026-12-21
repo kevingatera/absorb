@@ -43,6 +43,7 @@ import '../utils/app_platform.dart';
 import '../utils/series_number_match.dart';
 import '../utils/local_path.dart';
 import '../utils/haptics.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Show a bottom sheet with all books in a series, sorted by sequence.
 /// Can be called from any screen.
@@ -775,7 +776,7 @@ class _SeriesBooksSheetState extends State<SeriesBooksSheet> {
                           Text(seriesName, style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurface)),
                           const SizedBox(height: 2),
                           Text(l.seriesBooksBookCount(numBooks),
-                            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.5), fontSize: 11)),
+                            style: tt.labelSmall?.copyWith(color: cs.muted, fontSize: 11)),
                         ])),
                       ]),
                     ),
@@ -1652,7 +1653,7 @@ class _SeriesBooksSheetState extends State<SeriesBooksSheet> {
               fill(Column(mainAxisSize: MainAxisSize.min, children: [
                 const AdaptiveSpinner(strokeWidth: 2),
                 const SizedBox(height: 12),
-                Text(l.seriesBooksLoadingSubSeries, style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.4))),
+                Text(l.seriesBooksLoadingSubSeries, style: tt.bodySmall?.copyWith(color: cs.muted)),
               ]))
             else if (_collapseSeries && _gridView)
               SliverArrival(key: const ValueKey('grouped-grid'), sliver: _buildGroupedGrid(cs, tt, lib))
@@ -1864,7 +1865,7 @@ class _SeriesBooksSheetState extends State<SeriesBooksSheet> {
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Icon(Icons.headphones_rounded,
-            size: 24, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+            size: 24, color: cs.mutedIcon),
       ),
     );
   }

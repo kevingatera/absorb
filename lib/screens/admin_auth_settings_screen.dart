@@ -8,6 +8,7 @@ import '../providers/auth_provider.dart';
 import '../services/oidc_service.dart';
 import '../widgets/absorb_page_header.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Password and OpenID Connect sign-in settings, the same fields as the web's
 /// Settings > Authentication page. Read with GET /api/auth-settings and saved
@@ -458,7 +459,7 @@ class _AdminAuthSettingsScreenState extends State<AdminAuthSettingsScreen> {
                 Icon(Icons.warning_amber_rounded, size: 18, color: Colors.orange.withValues(alpha: 0.9)),
                 const SizedBox(width: 10),
                 Expanded(child: Text(l.authSetRestartNote,
-                    style: tt.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.7)))),
+                    style: tt.bodySmall?.copyWith(color: cs.muted))),
               ]),
             ),
           ),

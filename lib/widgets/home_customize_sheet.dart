@@ -6,6 +6,7 @@ import '../providers/library_provider.dart';
 import 'adaptive_modal.dart';
 import 'section_labels.dart';
 import '../utils/haptics.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class HomeCustomizeSheet extends StatefulWidget {
   final ScrollController? scrollController;
@@ -301,12 +302,12 @@ class _HomeCustomizeSheetState extends State<HomeCustomizeSheet> {
                 dense: true,
                 leading: Icon(icon, size: 18,
                   color: isHidden
-                      ? cs.onSurfaceVariant.withValues(alpha: 0.3)
+                      ? cs.mutedIcon
                       : cs.onSurfaceVariant),
                 title: Text(label, style: TextStyle(
                   fontSize: 13, fontWeight: FontWeight.w500,
                   color: isHidden
-                      ? cs.onSurface.withValues(alpha: 0.35)
+                      ? cs.muted
                       : cs.onSurface,
                 )),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -335,7 +336,7 @@ class _HomeCustomizeSheetState extends State<HomeCustomizeSheet> {
                         isHidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                         size: 18,
                         color: isHidden
-                            ? cs.onSurfaceVariant.withValues(alpha: 0.3)
+                            ? cs.mutedIcon
                             : cs.onSurfaceVariant,
                       ),
                     ),
@@ -345,7 +346,7 @@ class _HomeCustomizeSheetState extends State<HomeCustomizeSheet> {
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: Icon(Icons.drag_handle_rounded, size: 18,
-                        color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                        color: cs.mutedIcon),
                     ),
                   ),
                 ]),

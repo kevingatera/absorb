@@ -11,7 +11,7 @@ import '../main.dart' show colorSourceNotifier, tonalStrengthNotifier, trueCover
 import '../widgets/expressive.dart' show expressiveNotifier;
 import '../services/blob_store.dart';
 import '../services/user_account_service.dart';
-import 'tonal_scheme.dart' show readableColor;
+import 'tonal_scheme.dart' show contrastOf, onColor, readableColor;
 
 /// A book's colors from its cover color: softened, or kept close to the
 /// cover when True cover colors is on.
@@ -91,7 +91,7 @@ ColorScheme vividInDark(ColorScheme scheme, Color seed) {
   );
   return scheme.copyWith(
     primary: primary,
-    onPrimary: primary.computeLuminance() > 0.3 ? Colors.black : Colors.white,
+    onPrimary: onColor(primary),
     surfaceTint: primary,
   );
 }
@@ -375,17 +375,25 @@ Future<double?> topStripLuminance(ui.Image image) async {
 double scrimmedLuminance(double artworkLuminance, Color scrim, double scrimAlpha) =>
     artworkLuminance * (1 - scrimAlpha) + scrim.computeLuminance() * scrimAlpha;
 
-/// Ink and its shadow for text drawn on a backdrop of [luminance].
+/// Ink and its shadow for text drawn on a backdrop of [luminance] (the
+/// gamma-encoded average `topStripLuminance` measures).
 ///
 /// The player's elapsed/percent/remaining row used to take its color from the
 /// app theme, which says nothing about the cover behind it: a pale cover in
 /// dark mode left white text on a near-white backdrop, which is what a user
-/// reported as unreadable. Choosing by what is actually behind the text fixes
-/// it in both directions, and needs no setting.
+/// reported as unreadable. The ink is now whichever of white or black
+/// contrasts more with that backdrop, at full strength: at the crossover a
+/// translucent ink dips under 4.5:1 on mid-tone covers, the most common kind.
 ({Color ink, Color shadow}) inkForLuminance(double luminance) {
-  final useLightInk = luminance < 0.45;
+  final backdrop = Color.fromRGBO(
+    (luminance.clamp(0.0, 1.0) * 255).round(),
+    (luminance.clamp(0.0, 1.0) * 255).round(),
+    (luminance.clamp(0.0, 1.0) * 255).round(),
+    1,
+  );
+  final useLightInk = contrastOf(Colors.white, backdrop) >= contrastOf(Colors.black, backdrop);
   return (
-    ink: useLightInk ? Colors.white.withValues(alpha: 0.82) : Colors.black.withValues(alpha: 0.72),
+    ink: useLightInk ? Colors.white : Colors.black,
     shadow: useLightInk ? Colors.black.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.6),
   );
 }

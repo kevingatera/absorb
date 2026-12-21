@@ -21,6 +21,7 @@ import '../utils/app_platform.dart';
 import '../utils/desktop_workspace.dart';
 import 'tints.dart';
 import '../utils/local_path.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 class BookCard extends StatelessWidget {
   final Map<String, dynamic> item;
@@ -531,7 +532,7 @@ class BookCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: tt.labelSmall?.copyWith(
-                color: cs.onSurfaceVariant.withValues(alpha: 0.75),
+                color: cs.muted,
               ),
             ),
           ),

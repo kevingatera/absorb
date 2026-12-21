@@ -12,6 +12,7 @@ import 'adaptive_modal.dart';
 import 'expressive.dart';
 import 'tints.dart';
 import 'tonal_book_theme.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 void showChaptersSheet({
   required BuildContext context,
@@ -214,7 +215,7 @@ class CardChaptersList extends StatelessWidget {
                     ? Icon(
                         Icons.check_rounded,
                         size: 16,
-                        color: cs.onSurfaceVariant.withValues(alpha: 0.4),
+                        color: cs.mutedIcon,
                       )
                     : Text(
                         '${i + 1}',
@@ -236,8 +237,8 @@ class CardChaptersList extends StatelessWidget {
                   color: isCurrent
                       ? cs.onSurface
                       : isFinished
-                      ? cs.onSurface.withValues(alpha: 0.4)
-                      : cs.onSurface.withValues(alpha: 0.7),
+                      ? cs.muted
+                      : cs.onSurface,
                 ),
               ),
               trailing: Row(
@@ -248,7 +249,7 @@ class CardChaptersList extends StatelessWidget {
                     style: tt.labelSmall?.copyWith(
                       color: isCurrent
                           ? accent.withValues(alpha: 0.7)
-                          : cs.onSurface.withValues(alpha: 0.24),
+                          : cs.muted,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),

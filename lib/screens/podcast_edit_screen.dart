@@ -12,6 +12,7 @@ import '../providers/library_provider.dart';
 import '../utils/desktop_workspace.dart';
 import '../widgets/desktop_page_body.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Full-screen editor for a podcast show's info (title, author, description,
 /// genres, tags, language, release date, explicit flag and cover art).
@@ -332,7 +333,7 @@ class _PodcastEditScreenState extends State<PodcastEditScreen> {
 
   Widget _coverPlaceholder(ColorScheme cs) => Container(
         color: cs.surfaceContainerHighest,
-        child: Icon(Icons.podcasts_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.3), size: 32),
+        child: Icon(Icons.podcasts_rounded, color: cs.mutedIcon, size: 32),
       );
 
   Widget _field(String label, TextEditingController ctrl, TextTheme tt,
