@@ -262,10 +262,29 @@ class TranscriptionService {
     return file.existsSync() && await file.length() > 0;
   }
 
+  /// Downloads running now, by model. A second request for a model already
+  /// on its way joins that download instead of writing the same `.part` file
+  /// a second time.
+  final Map<TranscriptionModelSize, Future<void>> _downloads = {};
+
   /// Stream the (quantized) model to disk with progress (0..1). Writes to a
   /// `.part` file and renames on success so an interrupted download is never
   /// mistaken for a complete model. Throws on HTTP error or cancellation.
+  /// Asking for a model that is already downloading waits for that download;
+  /// only the first caller hears its progress.
   Future<void> downloadModel(
+    TranscriptionModelSize size, {
+    void Function(double progress)? onProgress,
+  }) {
+    final running = _downloads[size];
+    if (running != null) return running;
+    final run = _download(size, onProgress: onProgress);
+    _downloads[size] = run;
+    run.whenComplete(() => _downloads.remove(size)).ignore();
+    return run;
+  }
+
+  Future<void> _download(
     TranscriptionModelSize size, {
     void Function(double progress)? onProgress,
   }) async {
@@ -587,11 +606,30 @@ class TranscriptionService {
       if (s != want) {
         debugPrint('[Transcribe] using ${picked.fileName} - '
             '${TranscriptionModelInfo.forSize(want).fileName} is not downloaded');
+        if (want == TranscriptionModelSize.tiny) _fetchTinyOnce();
       }
       return picked;
     }
     // Nothing downloaded at all - the caller turns this into modelMissing.
     return TranscriptionModelInfo.forSize(want);
+  }
+
+  bool _tinyFetchTried = false;
+
+  /// Read along with the book's EPUB wants tiny, and a bigger model standing
+  /// in costs several times the processor for words the book replaces
+  /// anyway. Transcription is already set up (a bigger model is here), so
+  /// fetch tiny once in the background, the way read along already fetches
+  /// the EPUB, and switch to it from the first job after it lands. A failed
+  /// download leaves the bigger model in charge until the next launch.
+  void _fetchTinyOnce() {
+    if (_tinyFetchTried) return;
+    _tinyFetchTried = true;
+    debugPrint('[Transcribe] fetching ${TranscriptionModelInfo.tiny.fileName} '
+        'for read along with the ebook');
+    downloadModel(TranscriptionModelSize.tiny).catchError((Object e) {
+      debugPrint('[Transcribe] tiny model fetch failed: $e');
+    });
   }
 
   /// Transcribe the audio around [positionSeconds] of [itemId]. Returns the
