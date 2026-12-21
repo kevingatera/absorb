@@ -68,33 +68,54 @@ void main() {
     }
   });
 
-  test('no faint onSurface text or icon colors creep back', () {
-    // Decorative uses that stay faint on purpose: large empty-state icons
-    // beside real text, fills and tracks. Keyed by file and line text.
+  test('no faint text or icon colors creep back', () {
+    // Decorative uses that stay faint on purpose, each one checked: large
+    // empty-state icons beside real text, fills, dividers and borders, and
+    // a few constants measured readable on the dark sheets they sit on.
+    // Keyed by file and line text.
     const allowlist = {
       'lib/screens/absorbing_screen.dart|color: cs.onSurface.withValues(alpha: 0.15),',
+      'lib/screens/achievements_screen.dart|color: cs.onSurface.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(6)),',
       'lib/screens/admin_api_keys_screen.dart|Center(child: Icon(Icons.vpn_key_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.08))),',
+      'lib/screens/admin_api_keys_screen.dart|filled: true, fillColor: cs.onSurface.withValues(alpha: 0.04),',
       'lib/screens/admin_missing_items_screen.dart|Icon(Icons.check_circle_outline_rounded, size: 44, color: cs.onSurface.withValues(alpha: 0.12)),',
-      'lib/screens/admin_podcasts_screen.dart|Icon(Icons.podcasts_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.1)),',
+      'lib/screens/admin_podcasts_screen.dart|Divider(height: 1, color: cs.onSurface.withValues(alpha: 0.1)),',
       'lib/screens/admin_podcasts_screen.dart|Icon(Icons.download_done_rounded, size: 40, color: cs.onSurface.withValues(alpha: 0.1)),',
+      'lib/screens/admin_podcasts_screen.dart|Icon(Icons.podcasts_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.1)),',
+      'lib/screens/admin_podcasts_screen.dart|decoration: BoxDecoration(color: cs.onSurface.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),',
+      'lib/screens/admin_podcasts_screen.dart|fillColor: cs.onSurface.withValues(alpha: 0.05),',
       'lib/screens/admin_sessions_screen.dart|cs.onSurface.withValues(alpha: 0.08))),',
       'lib/screens/admin_users_screen.dart|Center(child: Icon(Icons.menu_book_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.08))),',
+      'lib/screens/admin_users_screen.dart|filled: true, fillColor: cs.onSurface.withValues(alpha: 0.04),',
+      'lib/screens/reading_log_screen.dart|Divider(height: 12, color: cs.onSurface.withValues(alpha: 0.12)),',
+      'lib/screens/reading_log_screen.dart|Expanded(child: Divider(color: cs.onSurface.withValues(alpha: 0.12))),',
+      'lib/screens/settings_screen.dart|Divider(height: 1, indent: 20, endIndent: 20, color: cs.onSurface.withValues(alpha: 0.06)),',
+      'lib/screens/stats_screen.dart|backgroundColor: cs.onSurface.withValues(alpha: 0.06),',
       'lib/screens/stats_screen.dart|size: 48, color: cs.onSurface.withValues(alpha: 0.15)),',
       'lib/widgets/action_pill.dart|color: item.tint?.withValues(alpha: 0.14) ?? cs.onSurface.withValues(alpha: 0.06),',
+      'lib/widgets/card_buttons.dart|Expanded(child: Divider(color: cs.onSurface.withValues(alpha: 0.12))),',
       'lib/widgets/card_buttons.dart|Icon(Icons.bookmark_outline_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.1)),',
+      'lib/widgets/chromecast_button.dart|size: 18, color: Colors.white54,',
+      'lib/widgets/chromecast_button.dart|style: OutlinedButton.styleFrom(foregroundColor: Colors.white60, side: const BorderSide(color: Colors.white12),',
+      'lib/widgets/comic_reader_view.dart|: const Center(child: AdaptiveSpinner(color: Colors.white54, strokeWidth: 2)),',
+      'lib/widgets/comic_reader_view.dart|const Center(child: Icon(Icons.broken_image_outlined, color: Colors.white38, size: 48)),',
+      'lib/widgets/edit_author_sheet.dart|fillColor: cs.onSurface.withValues(alpha: 0.06),',
+      'lib/widgets/edit_metadata_sheet.dart|Divider(color: cs.onSurface.withValues(alpha: 0.08), height: 1),',
+      'lib/widgets/edit_metadata_sheet.dart|color: cs.onSurface.withValues(alpha: 0.06),',
+      'lib/widgets/edit_metadata_sheet.dart|fillColor: cs.onSurface.withValues(alpha: 0.06),',
       'lib/widgets/episode_list_sheet.dart|Icon(Icons.podcasts_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.15)),',
+      'lib/widgets/full_cover_viewer.dart|const Icon(Icons.broken_image_rounded, size: 48, color: Colors.white54));',
+      'lib/widgets/full_cover_viewer.dart|errorWidget: (_, __, ___) => const Icon(Icons.broken_image_rounded, size: 48, color: Colors.white54),',
+      'lib/widgets/full_cover_viewer.dart|style: IconButton.styleFrom(backgroundColor: Colors.black45),',
+      'lib/widgets/metadata_lookup_sheet.dart|Divider(color: cs.onSurface.withValues(alpha: 0.08), height: 1),',
+      'lib/widgets/metadata_lookup_sheet.dart|color: cs.onSurface.withValues(alpha: 0.06),',
+      'lib/widgets/metadata_lookup_sheet.dart|fillColor: cs.onSurface.withValues(alpha: 0.06),',
       'lib/widgets/notes_sheet.dart|color: cs.onSurface.withValues(alpha: 0.15)),',
+      'lib/widgets/sleep_timer_sheet.dart|side: BorderSide(color: cs.onSurface.withValues(alpha: 0.12)),',
       'lib/widgets/timeline.dart|color: cs.onSurface.withValues(alpha: 0.05),',
-      'lib/screens/downloads_screen.dart|color: cs.onSurfaceVariant',
     };
     const textCues = ['TextStyle', 'copyWith(color', 'hintStyle', 'helperStyle', 'Text('];
     const iconCues = ['Icon(', 'AdaptiveSpinner'];
-    const decorCues = [
-      'BoxDecoration', 'fillColor', 'backgroundColor', 'BorderSide', 'Border.all',
-      'decorationColor', 'Divider', 'alphaBlend', 'splashColor', 'highlightColor',
-      'shadowColor', 'Gradient', 'gradient', 'decoration:', 'trackColor',
-      'inactiveTrackColor', 'thumbColor', 'overlayColor', 'side:',
-    ];
     int lastCue(String window, List<String> cues) {
       var best = -1;
       for (final cue in cues) {
@@ -104,26 +125,33 @@ void main() {
       return best;
     }
 
-    final pattern = RegExp(r'\.(onSurfaceVariant|onSurface)\s*\.\s*withValues\(\s*alpha:\s*(0?\.\d+)');
+    // Alpha below 0.65 in any of the spellings the codebase uses: the
+    // onSurface alpha form, withOpacity, withAlpha (out of 255), and the
+    // translucent white/black constants.
+    final patterns = <RegExp, double Function(Match)>{
+      RegExp(r'\.(onSurfaceVariant|onSurface)\s*\.\s*withValues\(\s*alpha:\s*(0?\.\d+)'):
+          (m) => double.parse(m.group(2)!),
+      RegExp(r'\.withOpacity\(\s*(0?\.\d+)'): (m) => double.parse(m.group(1)!),
+      RegExp(r'\.withAlpha\(\s*(\d+)'): (m) => int.parse(m.group(1)!) / 255,
+      RegExp(r'Colors\.(?:white|black)(10|12|24|26|38|45|54|60|61|70)\b'): (m) =>
+          const {'10': .10, '12': .12, '24': .24, '26': .26, '38': .38, '45': .45, '54': .54, '60': .60, '61': .61, '70': .70}[m.group(1)!]!,
+    };
     final failures = <String>[];
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final text = file.readAsStringSync();
-      for (final match in pattern.allMatches(text)) {
-        final alpha = double.parse(match.group(2)!);
-        if (alpha >= 0.65) continue;
-        final window = text.substring(match.start > 300 ? match.start - 300 : 0, match.start);
-        final textAt = lastCue(window, textCues);
-        final iconAt = lastCue(window, iconCues);
-        final decorAt = lastCue(window, decorCues);
-        if (decorAt >= textAt && decorAt >= iconAt && decorAt >= 0) continue;
-        if (textAt < 0 && iconAt < 0) continue;
-        final lineStart = text.lastIndexOf('\n', match.start) + 1;
-        final lineEnd = text.indexOf('\n', match.start);
-        final line = text.substring(lineStart, lineEnd < 0 ? text.length : lineEnd).trim();
-        if (allowlist.contains('${file.path}|$line')) continue;
-        final lineNumber = text.substring(0, match.start).split('\n').length;
-        failures.add('${file.path}:$lineNumber alpha $alpha: $line');
+      for (final entry in patterns.entries) {
+        for (final match in entry.key.allMatches(text)) {
+          if (entry.value(match) >= 0.65) continue;
+          final window = text.substring(match.start > 300 ? match.start - 300 : 0, match.start);
+          if (lastCue(window, textCues) < 0 && lastCue(window, iconCues) < 0) continue;
+          final lineStart = text.lastIndexOf('\n', match.start) + 1;
+          final lineEnd = text.indexOf('\n', match.start);
+          final line = text.substring(lineStart, lineEnd < 0 ? text.length : lineEnd).trim();
+          if (allowlist.contains('${file.path}|$line')) continue;
+          final lineNumber = text.substring(0, match.start).split('\n').length;
+          failures.add('${file.path}:$lineNumber: $line');
+        }
       }
     }
     expect(failures, isEmpty, reason: failures.join('\n'));
