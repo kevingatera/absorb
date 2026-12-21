@@ -422,7 +422,7 @@ class _MiniPlayerViewState extends State<MiniPlayerView> with _MiniFeed {
                         : Icon(
                             _player.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                             size: 26,
-                            color: canPlay ? onFill : cs.mutedIcon,
+                            color: canPlay ? onFill : cs.inactiveIcon,
                           ),
                   ),
                 ),
@@ -443,7 +443,7 @@ class _MiniPlayerViewState extends State<MiniPlayerView> with _MiniFeed {
   }
 
   Color _ink(ColorScheme cs, bool on) =>
-      on ? cs.onSurfaceVariant : cs.mutedIcon;
+      on ? cs.onSurfaceVariant : cs.inactiveIcon;
 
   Widget _button(Widget icon, VoidCallback? onTap) => InkResponse(
         radius: 24,

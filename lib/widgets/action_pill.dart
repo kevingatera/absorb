@@ -77,8 +77,8 @@ class _ActionPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final iconColor = data.enabled
         ? (data.tint ?? cs.onSurfaceVariant)
-        : cs.mutedIcon;
-    final textColor = data.enabled ? cs.onSurface : cs.muted;
+        : cs.inactiveIcon;
+    final textColor = data.enabled ? cs.onSurface : cs.inactiveIcon;
     return GestureDetector(
       onTap: data.onTap,
       onLongPress: data.onLongPress,
