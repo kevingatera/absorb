@@ -35,7 +35,13 @@ class BlobStore {
   }
 
   static Future<File> _file(String key) async {
-    final dir = await (_folder ??= openFolder());
+    final Directory dir;
+    try {
+      dir = await (_folder ??= openFolder());
+    } catch (_) {
+      _folder = null; // let the next call try again
+      rethrow;
+    }
     return File('${dir.path}/${Uri.encodeComponent(key)}');
   }
 
@@ -43,16 +49,27 @@ class BlobStore {
     final prefs = await SharedPreferences.getInstance();
     if (kIsWeb) return _prefsValue(prefs, key);
     if (_cache.containsKey(key)) return _cache[key];
-    final file = await _file(key);
-    if (await file.exists()) {
-      final value = await file.readAsString();
-      return _cache.putIfAbsent(key, () => value);
+    try {
+      final file = await _file(key);
+      if (await file.exists()) {
+        final value = await file.readAsString();
+        return _cache.putIfAbsent(key, () => value);
+      }
+    } catch (e) {
+      // Prefs keeps a value until its file is written, so it is still there.
+      debugPrint('[BlobStore] Could not read $key: $e');
+      return _prefsValue(prefs, key);
     }
     // A write that landed while the file was checked is newer than prefs.
     if (_cache.containsKey(key)) return _cache[key];
     final old = _prefsValue(prefs, key);
     if (old == null) return _cache[key] = null;
-    await write(key, old);
+    try {
+      await write(key, old);
+    } catch (e) {
+      // A full disk, say: the value stays in prefs and moves on a later write.
+      debugPrint('[BlobStore] Could not move $key out of prefs yet: $e');
+    }
     return old;
   }
 
@@ -136,14 +153,20 @@ class BlobStore {
   static Future<void> migrateCaches() async {
     if (kIsWeb) return;
     final prefs = await SharedPreferences.getInstance();
-    // Nothing reads it since v3; 90 KB riding along in every save.
-    await prefs.remove('cover_accent_seeds_v1');
     for (final key in prefs.getKeys().toList()) {
+      // Nothing reads the older seed caches since v3; 90 KB each in every save.
+      if (_isKey(key, 'cover_accent_seeds_v1') || _isKey(key, 'cover_accent_seeds_v2')) {
+        await prefs.remove(key);
+        continue;
+      }
       final value = prefs.get(key);
       // playback_history_advanced is a bool setting sharing the prefix.
       final history = value is List && _hasTail(key, 'playback_history_');
       final session = value is String && _hasTail(key, 'session_cache_');
-      if (history || session) await read(key);
+      // The rest move on first read anyway; moving them now keeps the very
+      // first progress saves small and the size check below quiet.
+      final single = _singleKeys.any((name) => _isKey(key, name));
+      if (history || session || single) await read(key);
     }
     final big = oversizedPrefs(prefs);
     if (big.isNotEmpty) {
@@ -164,6 +187,12 @@ class BlobStore {
   // Scope keys can hold a ':' (a server port), so match after any ':'.
   static bool _hasTail(String key, String tail) =>
       key.startsWith(tail) || key.contains(':$tail');
+
+  static bool _isKey(String key, String name) => key == name || key.endsWith(':$name');
+
+  static const _singleKeys = [
+    'downloads', 'kept_ebooks', 'cached_stats', 'cover_accent_seeds_v3', 'absorbing_item_cache_v2',
+  ];
 
   /// A server address change renames every scoped key; files follow, or the
   /// account's caches would sit under a scope nothing reads.
