@@ -9,7 +9,8 @@ import 'package:palette_generator/palette_generator.dart';
 
 import '../main.dart' show colorSourceNotifier, tonalStrengthNotifier, trueCoverColorsNotifier, useColorEverywhereNotifier;
 import '../widgets/expressive.dart' show expressiveNotifier;
-import '../services/scoped_prefs.dart';
+import '../services/blob_store.dart';
+import '../services/user_account_service.dart';
 import 'tonal_scheme.dart' show readableColor;
 
 /// A book's colors from its cover color: softened, or kept close to the
@@ -156,7 +157,7 @@ class CoverAccents {
     if (have != null) return have;
     final out = <String, int>{};
     try {
-      final raw = await ScopedPrefs.getString(_prefsKey);
+      final raw = await BlobStore.read(UserAccountService().scopedKey(_prefsKey));
       if (raw != null && raw.isNotEmpty) {
         (jsonDecode(raw) as Map<String, dynamic>).forEach((k, v) {
           if (v is int) out[k] = v;
@@ -187,7 +188,8 @@ class CoverAccents {
       while (saved.length > _keep) {
         saved.remove(saved.keys.first);
       }
-      unawaited(ScopedPrefs.setString(_prefsKey, jsonEncode(saved)));
+      unawaited(BlobStore.write(
+          UserAccountService().scopedKey(_prefsKey), jsonEncode(saved)));
     }
     return color;
   }
