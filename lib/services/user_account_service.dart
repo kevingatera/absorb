@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/server_url.dart';
 import 'api_service.dart';
 import 'auth_tokens.dart';
+import 'blob_store.dart';
 import 'server_backend.dart';
 
 /// Represents a saved user account (server + credentials).
@@ -446,6 +447,7 @@ class UserAccountService {
         moved++;
       }
     }
+    await BlobStore.moveScope(oldPrefix, newPrefix);
     debugPrint(
         '[UserAccount] Migrated $moved scoped key(s): $oldScope -> $newScope');
   }

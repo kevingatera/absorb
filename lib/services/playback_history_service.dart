@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'scoped_prefs.dart';
+import 'blob_store.dart';
+import 'user_account_service.dart';
 
 /// Types of playback events we track.
 enum PlaybackEventType {
@@ -156,8 +157,9 @@ class PlaybackHistoryService {
       detail: detail,
     );
 
-    final key = 'playback_history_$itemId';
-    final existing = await ScopedPrefs.getStringList(key);
+    final key = UserAccountService().scopedKey('playback_history_$itemId');
+    final raw = await BlobStore.read(key);
+    final existing = raw == null ? <String>[] : List<String>.from(jsonDecode(raw));
 
     existing.add(jsonEncode(event.toJson()));
 
@@ -166,13 +168,14 @@ class PlaybackHistoryService {
       existing.removeRange(0, existing.length - _maxEventsPerBook);
     }
 
-    await ScopedPrefs.setStringList(key, existing);
+    await BlobStore.write(key, jsonEncode(existing));
   }
 
   /// Get all events for a book, newest first.
   Future<List<PlaybackEvent>> getHistory(String itemId) async {
-    final key = 'playback_history_$itemId';
-    final stored = await ScopedPrefs.getStringList(key);
+    final key = UserAccountService().scopedKey('playback_history_$itemId');
+    final raw = await BlobStore.read(key);
+    final stored = raw == null ? <String>[] : List<String>.from(jsonDecode(raw));
 
     final events = <PlaybackEvent>[];
     for (final json in stored) {
@@ -188,6 +191,6 @@ class PlaybackHistoryService {
 
   /// Clear history for a book.
   Future<void> clearHistory(String itemId) async {
-    await ScopedPrefs.remove('playback_history_$itemId');
+    await BlobStore.remove(UserAccountService().scopedKey('playback_history_$itemId'));
   }
 }

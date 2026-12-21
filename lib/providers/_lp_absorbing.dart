@@ -52,8 +52,10 @@ mixin _AbsorbingMixin on ChangeNotifier, _StateMixin, _CoreMixin {
         (await ScopedPrefs.getStringList('absorbing_seen_ids')).toList();
     final fresh = await ScopedPrefs.getString('absorbing_fresh_front');
     _freshQueuedFrontKey = (fresh != null && fresh.isNotEmpty) ? fresh : null;
+    final cacheRaw = await BlobStore.read(
+        UserAccountService().scopedKey('absorbing_item_cache_v2'));
     final cacheList =
-        await ScopedPrefs.getStringList('absorbing_item_cache_v2');
+        cacheRaw == null ? <String>[] : List<String>.from(jsonDecode(cacheRaw));
     _absorbingItemCache = {};
     for (final s in cacheList) {
       try {
@@ -79,8 +81,8 @@ mixin _AbsorbingMixin on ChangeNotifier, _StateMixin, _CoreMixin {
         'absorbing_manual_removes', _manualAbsorbRemoves.toList());
     await ScopedPrefs.setStringList(
         'absorbing_seen_ids', _absorbingBookIds.toList());
-    await ScopedPrefs.setStringList('absorbing_item_cache_v2',
-        _absorbingItemCache.values.map((e) => jsonEncode(e)).toList());
+    await BlobStore.write(UserAccountService().scopedKey('absorbing_item_cache_v2'),
+        jsonEncode(_absorbingItemCache.values.map((e) => jsonEncode(e)).toList()));
   }
 
   static const _downloadSeenKey = 'download_seen_at';
