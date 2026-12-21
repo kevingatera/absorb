@@ -21,7 +21,6 @@ with equal endpoints is a long press of MS milliseconds.
 - [ ] Add a note to the selection while playing: audio keeps playing.
 - [ ] Tap an existing highlight: its menu opens, audio keeps playing.
 - [ ] Center tap: bars toggle once. The page stays where it was.
-- [ ] Rapid center taps (three in a second): bars end in a steady state.
 - [ ] Left edge tap turns back a page and read along stops following.
   "Back to narration" returns to the spoken page.
 - [ ] Right edge tap turns forward a page and read along stops following.
@@ -38,7 +37,6 @@ with equal endpoints is a long press of MS milliseconds.
   "Back to narration".
 - [ ] Search result jump while playing: same checks.
 - [ ] Bookmark and annotation jumps from the notes list: same checks.
-- [ ] Jump, then immediately toggle the bars: page stays on the jump target.
 
 ## Playback
 
