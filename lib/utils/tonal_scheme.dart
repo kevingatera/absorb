@@ -153,13 +153,36 @@ Color readAlongColorOn(Color color, Color paper) {
 
 /// Secondary text and icon colors that clear their bars on every surface
 /// the scheme uses. `onSurfaceVariant` at full strength is already close;
-/// the guard moves it the rest of the way on tinted surfaces.
+/// the guard moves it the rest of the way on tinted surfaces. Computed once
+/// per scheme and cached: hundreds of call sites read these every build.
+final _mutedCache = Expando<_MutedColorsCache>();
+
+class _MutedColorsCache {
+  const _MutedColorsCache(this.muted, this.mutedIcon, this.inactiveIcon);
+  final Color muted;
+  final Color mutedIcon;
+  final Color inactiveIcon;
+}
 extension MutedColors on ColorScheme {
   /// Muted text: at least 4.5:1 on every surface in this scheme.
-  Color get muted => _readableOnSurfaces(onSurfaceVariant, 4.5);
+  Color get muted => _computed.muted;
 
-  /// Muted icons and inactive-but-tappable controls: at least 3:1.
-  Color get mutedIcon => _readableOnSurfaces(onSurfaceVariant, 3.0);
+  /// Muted icons: at least 3:1 on every surface in this scheme.
+  Color get mutedIcon => _computed.mutedIcon;
+
+  /// Inactive controls: at least 3:1 (so even ones that still react, with a
+  /// toast, pass), but visibly dimmer than the enabled color above. Full
+  /// strength `onSurfaceVariant` no longer doubles as the off state.
+  Color get inactiveIcon => _computed.inactiveIcon;
+
+  _MutedColorsCache get _computed => _mutedCache[this] ??= _MutedColorsCache(
+        _readableOnSurfaces(onSurfaceVariant, 4.5),
+        _readableOnSurfaces(onSurfaceVariant, 3.0),
+        _readableOnSurfaces(
+          Color.alphaBlend(onSurfaceVariant.withValues(alpha: 0.72), surfaceContainerHighest),
+          3.0,
+        ),
+      );
 
   Color _readableOnSurfaces(Color color, double least) {
     final dark = brightness == Brightness.dark;
