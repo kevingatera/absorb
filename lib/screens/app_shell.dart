@@ -3288,9 +3288,10 @@ class _AnimatedWaveIcon extends StatefulWidget {
 }
 
 class _AnimatedWaveIconState extends State<_AnimatedWaveIcon>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _ctrl;
   final _player = AudioPlayerService();
+  bool _wasPlaying = false;
 
   @override
   void initState() {
@@ -3299,15 +3300,22 @@ class _AnimatedWaveIconState extends State<_AnimatedWaveIcon>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     );
+    WidgetsBinding.instance.addObserver(this);
     _player.addListener(_onPlayerChanged);
     _syncAnimation();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ctrl.dispose();
     _player.removeListener(_onPlayerChanged);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _player.isPlaying) _wave();
   }
 
   void _onPlayerChanged() {
@@ -3316,12 +3324,15 @@ class _AnimatedWaveIconState extends State<_AnimatedWaveIcon>
   }
 
   void _syncAnimation() {
-    if (_player.isPlaying) {
-      if (!_ctrl.isAnimating) _ctrl.repeat();
-    } else {
-      if (_ctrl.isAnimating) _ctrl.stop();
-    }
+    final playing = _player.isPlaying;
+    if (playing && !_wasPlaying) _wave();
+    if (!playing && _ctrl.isAnimating) _ctrl.stop();
+    _wasPlaying = playing;
   }
+
+  // A few waves, then the bars rest. Each frame of it redraws the whole
+  // screen, so waving the whole time a book played cost more than playback.
+  void _wave() => _ctrl.repeat(count: 3);
 
   @override
   Widget build(BuildContext context) {
@@ -3334,12 +3345,15 @@ class _AnimatedWaveIconState extends State<_AnimatedWaveIcon>
     final einkColor =
         PlayerSettings.einkMode ? IconTheme.of(context).color : null;
 
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (_, __) => CustomPaint(
+    // It animates every frame while a book plays. The painter repaints from
+    // the animation itself, in its own layer: rebuilding the widget each
+    // frame instead re-laid out and repainted the screen around the nav,
+    // accessibility tree included.
+    return RepaintBoundary(
+      child: CustomPaint(
         size: Size(widget.size, widget.size),
         painter: _NavWavePainter(
-          phase: _ctrl.value,
+          phase: _ctrl,
           color: einkColor ??
               (widget.active ? cs.primary : cs.onSurfaceVariant),
           playing: playing,
@@ -3350,7 +3364,7 @@ class _AnimatedWaveIconState extends State<_AnimatedWaveIcon>
 }
 
 class _NavWavePainter extends CustomPainter {
-  final double phase;
+  final Animation<double> phase;
   final Color color;
   final bool playing;
 
@@ -3358,7 +3372,7 @@ class _NavWavePainter extends CustomPainter {
     required this.phase,
     required this.color,
     required this.playing,
-  });
+  }) : super(repaint: phase);
 
   static const _barHeights = [0.35, 0.6, 1.0, 0.6, 0.35];
   static const _barCount = 5;
@@ -3381,7 +3395,7 @@ class _NavWavePainter extends CustomPainter {
       final baseRatio = _barHeights[i];
 
       if (playing) {
-        final barPhase = phase * 2 * math.pi + i * 1.2;
+        final barPhase = phase.value * 2 * math.pi + i * 1.2;
         final ratio = (baseRatio * (0.5 + 0.5 * math.sin(barPhase))).clamp(
           0.2,
           1.0,
