@@ -474,8 +474,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                               children: [
                                 Icon(Icons.download_done_rounded,
                                     size: 48,
-                                    color: cs.onSurfaceVariant
-                                        .withValues(alpha: 0.4)),
+                                    color: cs.mutedIcon),
                                 const SizedBox(height: 12),
                                 Text(l.downloadsNoDownloads,
                                     style: tt.bodyLarge?.copyWith(
