@@ -109,7 +109,7 @@ class _TranscriptionSettingsScreenState
   }
 
   void _cancelDownload() {
-    TranscriptionService.instance.cancelActiveDownload();
+    TranscriptionService.instance.cancelActiveDownload(_downloading!);
   }
 
   Future<void> _delete(TranscriptionModelSize size) async {
