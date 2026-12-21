@@ -19,4 +19,19 @@ void main() {
     expect(follow.takeReturn(), isTrue);
     expect(follow.takeReturn(), isFalse);
   });
+
+  test('back to narration after browsing returns once, on the next tick', () {
+    final follow = ReadAlongFollow();
+
+    follow.browse(playing: false);
+    expect(follow.browsing, isTrue);
+
+    follow.requestReturn();
+    expect(follow.browsing, isFalse);
+    expect(follow.returning, isTrue);
+
+    expect(follow.takeReturn(), isTrue);
+    expect(follow.returning, isFalse);
+    expect(follow.takeReturn(), isFalse);
+  });
 }
