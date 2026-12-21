@@ -966,7 +966,7 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
         if (loading) SizedBox(width: 16, height: 16, child: AdaptiveSpinner(strokeWidth: 1.5, color: cs.mutedIcon))
         else Icon(ic, size: 16, color: cs.onSurfaceVariant),
         const SizedBox(width: 8),
-        Text(l, style: tt.labelMedium?.copyWith(color: loading ? cs.muted : cs.muted, fontWeight: FontWeight.w600)),
+        Text(l, style: tt.labelMedium?.copyWith(color: loading ? cs.inactiveIcon : cs.muted, fontWeight: FontWeight.w600)),
       ])));
 
   Widget _navButton(ColorScheme cs, TextTheme tt, {required IconData icon, required String label, required String subtitle, required VoidCallback onTap}) =>
@@ -1137,7 +1137,7 @@ class _AdminScreenState extends State<AdminScreen> with WidgetsBindingObserver {
         if (loading) SizedBox(width: 14, height: 14, child: AdaptiveSpinner(strokeWidth: 1.5, color: cs.mutedIcon))
         else Icon(ic, size: 14, color: cs.onSurfaceVariant),
         const SizedBox(width: 6),
-        Text(l, style: tt.labelSmall?.copyWith(color: loading ? cs.muted : cs.muted, fontWeight: FontWeight.w600, fontSize: 11)),
+        Text(l, style: tt.labelSmall?.copyWith(color: loading ? cs.inactiveIcon : cs.muted, fontWeight: FontWeight.w600, fontSize: 11)),
       ])));
 
   Widget _sessionCard(ColorScheme cs, TextTheme tt, dynamic session) {
