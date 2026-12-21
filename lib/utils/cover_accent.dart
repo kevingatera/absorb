@@ -9,7 +9,8 @@ import 'package:palette_generator/palette_generator.dart';
 
 import '../main.dart' show colorSourceNotifier, tonalStrengthNotifier, trueCoverColorsNotifier, useColorEverywhereNotifier;
 import '../widgets/tonal_book_theme.dart' show tonalLook;
-import '../services/scoped_prefs.dart';
+import '../services/blob_store.dart';
+import '../services/user_account_service.dart';
 import 'tonal_scheme.dart' show readableColor;
 
 /// A book's colors from its cover color: softened, or kept close to the
@@ -258,7 +259,7 @@ class CoverAccents {
     if (have != null) return have;
     final out = <String, _Pick>{};
     try {
-      final raw = await ScopedPrefs.getString(_prefsKey);
+      final raw = await BlobStore.read(UserAccountService().scopedKey(_prefsKey));
       if (raw != null && raw.isNotEmpty) {
         (jsonDecode(raw) as Map<String, dynamic>).forEach((k, v) {
           if (v is int) {
@@ -286,7 +287,8 @@ class CoverAccents {
         if (e.value.color != null)
           e.key: e.value.rev == null ? e.value.color!.toARGB32() : [e.value.color!.toARGB32(), e.value.rev!],
     };
-    unawaited(ScopedPrefs.setString(_prefsKey, jsonEncode(out)));
+    unawaited(BlobStore.write(
+        UserAccountService().scopedKey(_prefsKey), jsonEncode(out)));
   }
 
   static Future<Color?> _find(String base, String? rev, ImageProvider provider) async {

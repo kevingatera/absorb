@@ -14,6 +14,7 @@ import '../providers/auth_provider.dart';
 import '../providers/library_provider.dart';
 import '../services/api_service.dart';
 import '../services/audio_player_service.dart';
+import '../services/blob_store.dart';
 import '../services/device_time_zone.dart';
 import '../services/scoped_prefs.dart';
 import '../services/user_account_service.dart';
@@ -464,7 +465,7 @@ class _StatsScreenState extends State<StatsScreen>
 
     // Load cached data first so the page renders immediately even offline.
     if (_isLoading) {
-      final cachedStats = prefs.getString(statsCacheKey);
+      final cachedStats = await BlobStore.read(statsCacheKey);
       final cachedSessions = prefs.getString(sessionsCacheKey);
       if (cachedStats != null) {
         final stats = jsonDecode(cachedStats) as Map<String, dynamic>;
@@ -501,7 +502,7 @@ class _StatsScreenState extends State<StatsScreen>
     final finishedEpisodesYear = lib.finishedEpisodesThisYearCount;
 
     if (stats != null) {
-      prefs.setString(statsCacheKey, jsonEncode(stats));
+      unawaited(BlobStore.write(statsCacheKey, jsonEncode(stats)));
     }
 
     if (stats != null) unawaited(_checkTimeZone(stats));
