@@ -681,7 +681,7 @@ class AchievementDetailSheet extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Icon(hintView.blocked ? Icons.info_outline_rounded : Icons.lightbulb_outline_rounded,
-                      size: 18, color: hintView.blocked ? cs.onSurfaceVariant : cs.onSurfaceVariant),
+                      size: 18, color: hintView.blocked ? cs.inactiveIcon : cs.onSurfaceVariant),
                   const SizedBox(width: 10),
                   Expanded(child: Text(hintView.text, style: tt.bodyMedium)),
                 ]),

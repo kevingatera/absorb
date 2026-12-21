@@ -550,7 +550,7 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(l.monoAudio, style: TextStyle(
-                          color: _vMono ? cs.muted : cs.muted,
+                          color: _vMono ? cs.muted : cs.inactiveIcon,
                           fontSize: 12, fontWeight: FontWeight.w500)),
                       ),
                       Transform.scale(
@@ -582,7 +582,7 @@ class _EqualizerSheetContentState extends State<_EqualizerSheetContent> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(l.skipSilence, style: TextStyle(
-                            color: _vSkipSilence ? cs.muted : cs.muted,
+                            color: _vSkipSilence ? cs.muted : cs.inactiveIcon,
                             fontSize: 12, fontWeight: FontWeight.w500)),
                         ),
                         Transform.scale(
@@ -657,7 +657,7 @@ class _EQBandSlider extends StatelessWidget {
       children: [
         Text(eqBandLabel(level),
           style: TextStyle(
-            color: enabled ? cs.onSurfaceVariant : cs.muted,
+            color: enabled ? cs.onSurfaceVariant : cs.inactiveIcon,
             fontSize: 10, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         Expanded(
@@ -690,10 +690,10 @@ class _EQBandSlider extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(label, style: TextStyle(
-          color: enabled ? cs.onSurfaceVariant : cs.muted,
+          color: enabled ? cs.onSurfaceVariant : cs.inactiveIcon,
           fontSize: 10, fontWeight: FontWeight.w500)),
         Text(eq.freqName(frequency), style: TextStyle(
-          color: enabled ? cs.muted : cs.muted,
+          color: enabled ? cs.muted : cs.inactiveIcon,
           fontSize: 9, fontWeight: FontWeight.w400)),
       ],
     );
@@ -810,7 +810,7 @@ class _EffectRow extends StatelessWidget {
           SizedBox(
             width: 72,
             child: Text(label, style: TextStyle(
-              color: enabled ? cs.muted : cs.muted,
+              color: enabled ? cs.muted : cs.inactiveIcon,
               fontSize: 12, fontWeight: FontWeight.w500)),
           ),
           Expanded(
@@ -840,7 +840,7 @@ class _EffectRow extends StatelessWidget {
             child: Text('${(value * 100).round()}%',
               textAlign: TextAlign.right,
               style: TextStyle(
-                color: enabled ? cs.onSurfaceVariant : cs.muted,
+                color: enabled ? cs.onSurfaceVariant : cs.inactiveIcon,
                 fontSize: 11, fontWeight: FontWeight.w600)),
           ),
         ],
