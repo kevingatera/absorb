@@ -46,6 +46,8 @@ class _CardEdgeProgressBarState extends State<CardEdgeProgressBar>
   // ── Smooth position tracking (same pattern as CardDualProgressBar) ──
   Timer? _smoothTicker;
   final _tickNotifier = ChangeNotifier(); // drives ListenableBuilder rebuilds
+  double _bookSpan = 0; // seconds the strip spans, from the last build
+  int? _shownStep;
   double _lastKnownPos = 0;
   DateTime _lastPosTime = DateTime.now();
   double _currentSpeed = 1.0;
@@ -131,12 +133,29 @@ class _CardEdgeProgressBarState extends State<CardEdgeProgressBar>
     final shouldRun = _isPlaying && (widget.isActive || _isCastMode) && !_backgrounded;
     if (shouldRun && _smoothTicker == null) {
       _smoothTicker = Timer.periodic(const Duration(milliseconds: 100), (_) {
+        // Rebuild only when something drawn changes: the strip moving a pixel,
+        // or a shown second while the times are out. The strip spans the whole
+        // book, so it moves a pixel every several seconds; rebuilding it ten
+        // times a second repainted the whole card and its accessibility tree.
+        final width = (context.findRenderObject() as RenderBox?)?.size.width ?? 0;
+        final secondStep = _speedAdjustedTime ? _currentSpeed : 1.0;
+        var stepSeconds = width > 0 && _bookSpan > 0 ? _bookSpan / width : secondStep;
+        if (_expandController.value > 0 && secondStep < stepSeconds) stepSeconds = secondStep;
+        final step = (_smoothPos / stepSeconds).floor();
+        if (step == _shownStep) return;
+        _shownStep = step;
         // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
         _tickNotifier.notifyListeners();
       });
     } else if (!shouldRun && _smoothTicker != null) {
       _smoothTicker!.cancel();
       _smoothTicker = null;
+      _shownStep = null;
+      // Draw where it stopped, which the last tick may have skipped.
+      scheduleMicrotask(() {
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        if (mounted) _tickNotifier.notifyListeners();
+      });
     }
   }
 
@@ -284,6 +303,7 @@ class _CardEdgeProgressBarState extends State<CardEdgeProgressBar>
         final totalDur = _isCastMode
             ? cast.castingDuration
             : (widget.isActive ? widget.player.totalDuration : widget.staticDuration);
+        _bookSpan = totalDur;
         final speed = active ? _currentSpeed : 1.0;
         final bookProgress = totalDur > 0 ? (posS / totalDur).clamp(0.0, 1.0) : 0.0;
         final speedDiv = _speedAdjustedTime ? speed : 1.0;

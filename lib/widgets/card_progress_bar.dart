@@ -59,6 +59,8 @@ class _CardDualProgressBarState extends State<CardDualProgressBar> with WidgetsB
   final _chapterMarks = ChapterMarks();
   Timer? _smoothTicker;
   final _tickNotifier = ChangeNotifier(); // drives ListenableBuilder rebuilds
+  double _chapterSpan = 0; // seconds the chapter fill spans, from the last build
+  int? _shownStep;
 
   // Smooth position tracking
   double _lastKnownPos = 0;
@@ -136,12 +138,27 @@ class _CardDualProgressBarState extends State<CardDualProgressBar> with WidgetsB
     final shouldRun = _isPlaying && (widget.isActive || _isCastMode) && !_backgrounded;
     if (shouldRun && _smoothTicker == null) {
       _smoothTicker = Timer.periodic(const Duration(milliseconds: 100), (_) {
+        // Rebuild only when something drawn changes: a shown second, or the
+        // chapter fill moving a pixel. Rebuilding an unchanged bar ten times
+        // a second repainted the whole card and its accessibility tree.
+        final width = (context.findRenderObject() as RenderBox?)?.size.width ?? 0;
+        final secondStep = _speedAdjustedTime ? _currentSpeed : 1.0;
+        final pixelStep = width > 0 && _chapterSpan > 0 ? _chapterSpan / width : secondStep;
+        final step = (_smoothPos / min(secondStep, pixelStep)).floor();
+        if (step == _shownStep) return;
+        _shownStep = step;
         // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
         _tickNotifier.notifyListeners();
       });
     } else if (!shouldRun && _smoothTicker != null) {
       _smoothTicker!.cancel();
       _smoothTicker = null;
+      _shownStep = null;
+      // Draw where it stopped, which the last tick may have skipped.
+      scheduleMicrotask(() {
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        if (mounted) _tickNotifier.notifyListeners();
+      });
     }
   }
 
@@ -362,6 +379,7 @@ class _CardDualProgressBarState extends State<CardDualProgressBar> with WidgetsB
             !PlayerSettings.einkMode &&
             !MediaQuery.disableAnimationsOf(context);
         final chapterDur = chapterEnd - chapterStart;
+        _chapterSpan = chapterDur;
         final chapterPos = (posS - chapterStart).clamp(0.0, chapterDur);
         final chapterProgress = chapterDur > 0 ? chapterPos / chapterDur : 0.0;
         // When inactive, fall back to the per-item saved speed (or default)
