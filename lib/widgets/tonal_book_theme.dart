@@ -133,8 +133,11 @@ class OnCoverCard extends InheritedWidget {
 /// for words that are meant to be read, less for ones that are done with.
 Color fadedInk(BuildContext context, double alpha) {
   final cs = Theme.of(context).colorScheme;
+  // Off a card a translucent ink fades with whatever is behind it, so the
+  // muted tokens stand in: text clears 4.5:1, marks 3:1. On a card the
+  // solid shade below keeps the same bars (6:1 for the stronger step).
+  if (!OnCoverCard.of(context)) return alpha >= 0.45 ? cs.muted : cs.mutedIcon;
   final faded = cs.onSurface.withValues(alpha: alpha);
-  if (!OnCoverCard.of(context)) return faded;
   final least = alpha >= 0.65 ? 6.0 : (alpha >= 0.45 ? 4.5 : 3.2);
   return _inkOnCard(cs, Color.alphaBlend(faded, _hardestOf(cs)), least);
 }

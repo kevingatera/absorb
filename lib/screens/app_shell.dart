@@ -3371,9 +3371,24 @@ class _AnimatedWaveIconState extends State<_AnimatedWaveIcon>
     _wasPlaying = playing;
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Animations Off (ours or the system's) rests the wave at once.
+    if (MediaQuery.disableAnimationsOf(context) && _ctrl.isAnimating) {
+      _ctrl.stop();
+      _ctrl.value = 0;
+    }
+  }
+
   // A few waves, then the bars rest. Each frame of it redraws the whole
   // screen, so waving the whole time a book played cost more than playback.
-  void _wave() => _ctrl.repeat(count: 3);
+  // The Animations setting paces it, and Off leaves it still.
+  void _wave() {
+    if (motionLevelNotifier.value == MotionLevel.off) return;
+    _ctrl.duration = paced(const Duration(milliseconds: 1400));
+    _ctrl.repeat(count: 3);
+  }
 
   @override
   Widget build(BuildContext context) {
