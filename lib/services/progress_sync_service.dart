@@ -5,7 +5,9 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'api_service.dart';
 import 'download_service.dart';
 import 'local_session_service.dart';
+import 'blob_store.dart';
 import 'scoped_prefs.dart';
+import 'user_account_service.dart';
 import 'sync_logic.dart';
 
 /// Manages local progress storage and server sync.
@@ -179,7 +181,7 @@ class ProgressSyncService {
     await (_seenWrites = _seenWrites.then((_) async {
       final seen = await _seenPositions();
       if (seen.remove(itemId) != null) {
-        await ScopedPrefs.setString(_seenKey, jsonEncode(seen));
+        await BlobStore.write(UserAccountService().scopedKey(_seenKey), jsonEncode(seen));
       }
     }).catchError((Object e) => debugPrint('[Sync] Seen server position for $itemId not removed: $e')));
     await clearUnknownStart(itemId);
@@ -188,7 +190,7 @@ class ProgressSyncService {
   static const _seenKey = 'server_positions';
 
   Future<Map<String, dynamic>> _seenPositions() async {
-    final json = await ScopedPrefs.getString(_seenKey);
+    final json = await BlobStore.read(UserAccountService().scopedKey(_seenKey));
     if (json == null) return {};
     try {
       return jsonDecode(json) as Map<String, dynamic>;
@@ -239,7 +241,9 @@ class ProgressSyncService {
       };
       changed = true;
     }
-    if (changed) await ScopedPrefs.setString(_seenKey, jsonEncode(seen));
+    if (changed) {
+      await BlobStore.write(UserAccountService().scopedKey(_seenKey), jsonEncode(seen));
+    }
   }
 
   /// The last position the server reported for an item:

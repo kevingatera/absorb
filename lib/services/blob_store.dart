@@ -154,8 +154,10 @@ class BlobStore {
     if (kIsWeb) return;
     final prefs = await SharedPreferences.getInstance();
     for (final key in prefs.getKeys().toList()) {
-      // Nothing reads the older seed caches since v3; 90 KB each in every save.
-      if (_isKey(key, 'cover_accent_seeds_v1') || _isKey(key, 'cover_accent_seeds_v2')) {
+      // Nothing reads the older seed caches since v4; ~90 KB each in every save.
+      if (_isKey(key, 'cover_accent_seeds_v1') ||
+          _isKey(key, 'cover_accent_seeds_v2') ||
+          _isKey(key, 'cover_accent_seeds_v3')) {
         await prefs.remove(key);
         continue;
       }
@@ -167,6 +169,10 @@ class BlobStore {
       // first progress saves small and the size check below quiet.
       final single = _singleKeys.any((name) => _isKey(key, name));
       if (history || session || single) await read(key);
+    }
+    // v3 seeds already moved to files by the last build are dead too.
+    for (final key in await keys('')) {
+      if (_isKey(key, 'cover_accent_seeds_v3')) await remove(key);
     }
     final big = oversizedPrefs(prefs);
     if (big.isNotEmpty) {
@@ -191,7 +197,8 @@ class BlobStore {
   static bool _isKey(String key, String name) => key == name || key.endsWith(':$name');
 
   static const _singleKeys = [
-    'downloads', 'kept_ebooks', 'cached_stats', 'cover_accent_seeds_v3', 'absorbing_item_cache_v2',
+    'downloads', 'kept_ebooks', 'cached_stats', 'cover_accent_seeds_v4', 'absorbing_item_cache_v2',
+    'server_positions',
   ];
 
   /// A server address change renames every scoped key; files follow, or the
