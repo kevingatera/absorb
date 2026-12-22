@@ -78,7 +78,7 @@ class StatsLineChart extends StatelessWidget {
                 style: TextStyle(
                   color: data[i].dateKey == todayKey
                       ? todayColor.withValues(alpha: 0.8)
-                      : labelColor.withValues(alpha: 0.25),
+                      : labelColor,
                   fontSize: 10,
                   fontWeight:
                       data[i].dateKey == todayKey ? FontWeight.w600 : FontWeight.w400,
@@ -181,7 +181,7 @@ class _LinePainter extends CustomPainter {
         text: TextSpan(
           text: formatValue(maxVal),
           style: TextStyle(
-            color: labelColor.withValues(alpha: 0.45),
+            color: labelColor,
             fontSize: 9,
             fontWeight: FontWeight.w600,
           ),
@@ -315,7 +315,7 @@ class StatsHeatmap extends StatelessWidget {
                           style: TextStyle(
                               fontSize: labelSize,
                               height: 1.2,
-                              color: labelColor.withValues(alpha: 0.35)))
+                              color: labelColor))
                       : null,
                 ),
             ]),
@@ -365,7 +365,7 @@ class StatsHeatmap extends StatelessWidget {
       const SizedBox(height: 6),
       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
         Text(lessLabel,
-            style: TextStyle(fontSize: 9, color: labelColor.withValues(alpha: 0.4))),
+            style: TextStyle(fontSize: 9, color: labelColor)),
         const SizedBox(width: 4),
         for (final alpha in [0.0, 0.3, 0.55, 0.8, 1.0])
           Padding(
@@ -383,7 +383,7 @@ class StatsHeatmap extends StatelessWidget {
           ),
         const SizedBox(width: 4),
         Text(moreLabel,
-            style: TextStyle(fontSize: 9, color: labelColor.withValues(alpha: 0.4))),
+            style: TextStyle(fontSize: 9, color: labelColor)),
       ]),
     ]);
     });
@@ -431,7 +431,7 @@ class _HeatmapPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: entry.value,
-          style: TextStyle(fontSize: monthSize, color: labelColor.withValues(alpha: 0.35)),
+          style: TextStyle(fontSize: monthSize, color: labelColor),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

@@ -889,7 +889,7 @@ class ReaderPanelTool extends StatelessWidget {
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
                 style: TextStyle(
                   fontSize: 11.5,
-                  color: on ? fg : fg.withValues(alpha: 0.62),
+                  color: fg,
                   fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
