@@ -3291,6 +3291,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
 
 
   List<Widget> _buildStars(double rating, Color accent) {
+    final cs = Theme.of(context).colorScheme;
     final stars = <Widget>[];
     final fullStars = rating.floor();
     final hasHalf = (rating - fullStars) >= 0.4;
