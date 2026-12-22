@@ -93,6 +93,12 @@ void main() {
       'lib/screens/stats_screen.dart|backgroundColor: cs.onSurface.withValues(alpha: 0.06),',
       'lib/screens/stats_screen.dart|size: 48, color: cs.onSurface.withValues(alpha: 0.15)),',
       'lib/widgets/action_pill.dart|color: item.tint?.withValues(alpha: 0.14) ?? cs.onSurface.withValues(alpha: 0.06),',
+      // Car mode's label: fg is pure black or white on the theme surface,
+      // and at 0.6 it still clears 4.5:1 on the lightest and darkest
+      // surfaces either mode uses.
+      'lib/screens/car_mode_screen.dart|Icon(Icons.directions_car_rounded, color: fg.withValues(alpha: 0.6), size: labelSize + 6),',
+      'lib/screens/car_mode_screen.dart|Text(l.carModeTitle, style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: labelSize, fontWeight: FontWeight.w600)),',
+      'lib/widgets/ebook_reader_view.dart|color: fg.withValues(alpha: 0.08),',
       'lib/widgets/card_buttons.dart|Expanded(child: Divider(color: cs.onSurface.withValues(alpha: 0.12))),',
       'lib/widgets/card_buttons.dart|Icon(Icons.bookmark_outline_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.1)),',
       'lib/widgets/chromecast_button.dart|size: 18, color: Colors.white54,',
@@ -126,11 +132,14 @@ void main() {
     }
 
     // Alpha below 0.65 in any of the spellings the codebase uses: the
-    // onSurface alpha form, withOpacity, withAlpha (out of 255), and the
-    // translucent white/black constants.
+    // onSurface alpha form, withOpacity, withAlpha (out of 255), the
+    // translucent white/black constants, a fadedInk step-down, and a
+    // reader panel's fg faded toward its panel.
     final patterns = <RegExp, double Function(Match)>{
       RegExp(r'\.(onSurfaceVariant|onSurface)\s*\.\s*withValues\(\s*alpha:\s*(0?\.\d+)'):
           (m) => double.parse(m.group(2)!),
+      RegExp(r'\bfadedInk\(\s*[^,]+,\s*(0?\.\d+)'): (m) => double.parse(m.group(1)!),
+      RegExp(r'\bfg\s*\.\s*withValues\(\s*alpha:\s*(0?\.\d+)'): (m) => double.parse(m.group(1)!),
       RegExp(r'\.withOpacity\(\s*(0?\.\d+)'): (m) => double.parse(m.group(1)!),
       RegExp(r'\.withAlpha\(\s*(\d+)'): (m) => int.parse(m.group(1)!) / 255,
       RegExp(r'Colors\.(?:white|black)(10|12|24|26|38|45|54|60|61|70)\b'): (m) =>

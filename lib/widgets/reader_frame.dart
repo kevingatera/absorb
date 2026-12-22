@@ -214,7 +214,7 @@ class _ReaderFrameState extends State<ReaderFrame> {
                   child: SizedBox(
                     width: 26,
                     height: 26,
-                    child: AdaptiveSpinner(strokeWidth: 2, color: paper.fg.withValues(alpha: 0.5)),
+                    child: AdaptiveSpinner(strokeWidth: 2, color: paper.fg),
                   ),
                 ),
               ]),

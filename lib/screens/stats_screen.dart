@@ -1119,7 +1119,7 @@ class _StatsScreenState extends State<StatsScreen>
           todayKey: _dateKey(DateTime.now()),
           animValue: _animValue.value,
           lineColor: cs.primary,
-          labelColor: cs.onSurface,
+          labelColor: cs.muted,
           todayColor: cs.primary,
           formatValue: _shortDuration,
           selectedIndex: _selectedSection == 'chart'
@@ -1238,7 +1238,7 @@ class _StatsScreenState extends State<StatsScreen>
         dailySeconds: daily,
         fillColor: cs.primary,
         emptyColor: cs.onSurface.withValues(alpha: 0.06),
-        labelColor: cs.onSurface,
+        labelColor: cs.muted,
         lessLabel: l.statsHeatmapLess,
         moreLabel: l.statsHeatmapMore,
         dayLabels: [
