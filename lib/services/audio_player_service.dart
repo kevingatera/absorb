@@ -392,6 +392,14 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     return 'drawable/ic_speed_${s.replaceAll('.', '_')}x';
   }
 
+  /// Android 13+: rewind/forward ride the standard prev/next actions rather
+  /// than custom ones. Compact players (OnePlus quick settings, watches) only
+  /// use the standard actions and grey prev/next out without them. The full
+  /// player keeps them in the inner slots, but draws its own prev/next icons
+  /// there; apps cannot replace those.
+  bool get _seekSkipSlots =>
+      AppPlatform.isAndroid && ApiService.deviceSdkInt >= 33;
+
   PlaybackState _transformEvent(PlaybackEvent event) {
     final shown = _service?._shownPaused;
     if (shown != null && !_player.playing) {
@@ -419,13 +427,12 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
 
     // Base 3 controls (rewind | play | forward) feed both the phone
     // notification and Android Auto. compactIndices keeps the glanceable
-    // notification to just these three.
-    final controls = <MediaControl>[
-      rewindControl,
-      playPause,
-      fastForwardControl,
-    ];
-    final compactIndices = const [0, 1, 2];
+    // notification to just these three. On Android 13+ rewind/forward are the
+    // standard prev/next actions instead (see [_seekSkipSlots]).
+    final controls = _seekSkipSlots
+        ? <MediaControl>[playPause]
+        : <MediaControl>[rewindControl, playPause, fastForwardControl];
+    final compactIndices = _seekSkipSlots ? const [0] : const [0, 1, 2];
 
     // Extra Android Auto controls (custom actions). On Android 12 and below they
     // show only in AA; on 13+ they also feed the phone's media player. We always
@@ -436,12 +443,12 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     // buttons instead, so these are never added on iOS (lock screen stays as-is).
     if (AppPlatform.isAndroid) {
       final prevChapter = MediaControl.custom(
-        androidIcon: 'drawable/ic_widget_prev_chapter',
+        androidIcon: 'drawable/ic_notif_prev_chapter',
         label: 'Previous chapter',
         name: 'previousChapter',
       );
       final nextChapter = MediaControl.custom(
-        androidIcon: 'drawable/ic_widget_next_chapter',
+        androidIcon: 'drawable/ic_notif_next_chapter',
         label: 'Next chapter',
         name: 'nextChapter',
       );
@@ -471,7 +478,8 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
 
     return PlaybackState(
       controls: controls,
-      // iOS-only: declaring on Android adds prev/next buttons to the notification.
+      // iOS always; Android only on 13+ (see _seekSkipSlots), since older
+      // Android adds them to the notification as extra buttons.
       systemActions: {
         // Dropping seek locks the scrubber: Android omits ACTION_SEEK_TO and iOS
         // omits changePlaybackPositionCommand, so it shows progress but can't be
@@ -480,8 +488,8 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
         MediaAction.seekForward,
         MediaAction.seekBackward,
         MediaAction.skipToQueueItem,
-        if (AppPlatform.isIOS) MediaAction.skipToNext,
-        if (AppPlatform.isIOS) MediaAction.skipToPrevious,
+        if (AppPlatform.isIOS || _seekSkipSlots) MediaAction.skipToNext,
+        if (AppPlatform.isIOS || _seekSkipSlots) MediaAction.skipToPrevious,
       },
       androidCompactActionIndices: compactIndices,
       processingState: () {
