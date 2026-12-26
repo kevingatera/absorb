@@ -198,7 +198,7 @@ class BlobStore {
 
   static const _singleKeys = [
     'downloads', 'kept_ebooks', 'cached_stats', 'cover_accent_seeds_v4', 'absorbing_item_cache_v2',
-    'server_positions',
+    'server_positions', 'settingsSyncHistory',
   ];
 
   /// A server address change renames every scoped key; files follow, or the
