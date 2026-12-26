@@ -39,6 +39,7 @@ String readAlongBootstrap(int argb,
 
 const String _body = r'''
   RA.cur = null;
+  RA.returnPoint = null;
 
   // Block elements: a sentence never runs past one of these, so a scene
   // divider or a heading between two sentences can't glue them together.
@@ -467,6 +468,7 @@ const String _body = r'''
     var cs = RA.docs();
     for (var i = 0; i < cs.length; i++) RA.clearDoc(cs[i].document);
     RA.cur = null;
+    RA.returnPoint = null;
     // Nothing is being read here now, so nothing is hidden.
     try { if (window.__absorbInk) __absorbInk.none(); } catch (e) {}
   };
@@ -548,6 +550,8 @@ const String _body = r'''
   /// page (and which way it lies otherwise), and how many words the matched
   /// span holds.
   RA.locate = function(needle, wordMode, minOffset) {
+    // A retry after unloading can still return to this line, never to an older one.
+    if (RA.returnPoint && RA.returnPoint.needle !== needle) RA.returnPoint = null;
     var out = { found: false };
     try {
       var cs = RA.docs();
@@ -658,6 +662,13 @@ const String _body = r'''
           RA.cur = null;
           map = RA.nodeMap(doc);
         }
+        // The temporary highlight spans disappear when the chapter unloads.
+        // Save the original text position before wrapping it.
+        RA.returnPoint = null;
+        try {
+          var point = RA.range(doc, map, sStart, sStart);
+          RA.returnPoint = { needle: needle, cfi: c.cfiFromRange(point) };
+        } catch (e) {}
         RA.style(doc);
         var spans = [], wordRanges = null, wordFirst = 0;
         if (wordMode && words.length) {

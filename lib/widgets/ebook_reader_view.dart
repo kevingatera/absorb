@@ -7424,13 +7424,23 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     final raw = await wc?.evaluateJavascript(
         source: 'window.__absorbRA ? __absorbRA.curCfi() : ""');
     if (!mounted || !_readAlongOn) return;
-    if (raw is String && raw.startsWith('epubcfi(')) {
+    var target = raw;
+    if (raw == '') {
+      target = await wc?.evaluateJavascript(
+          source: 'window.__absorbRA?.returnPoint?.cfi || ""');
+      if (!mounted || !_readAlongOn) return;
+      // The chapter has to be loaded and highlighted again.
+      _readAlongLineStart = null;
+      _readAlongPageWords = 0;
+      _readAlongAt = -1;
+    }
+    if (target is String && target.startsWith('epubcfi(')) {
       debugPrint('[ReadAlong] back to narration: showing the lit sentence');
       _readAlongLastTurn = DateTime.now();
       if (_sentenceMode) {
-        await _showSentenceAt(raw);
+        await _showSentenceAt(target);
       } else {
-        _epubController?.display(cfi: raw);
+        _epubController?.display(cfi: target);
       }
       return;
     }
