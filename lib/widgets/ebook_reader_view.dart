@@ -1984,6 +1984,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     return KeyEventResult.handled;
   }
 
+  // WebView tap copies can arrive after the debounce has elapsed.
+  bool _listenerSeesTaps = false;
   DateTime _lastReaderTap = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _pendingTapAction;
   DateTime? _highlightTapAt;
@@ -1999,6 +2001,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   /// commits. The page's own markClicked event gets a short grace window as
   /// well. No highlights, no added latency.
   void _readerTapAt(double frac, double fy, String source) {
+    if (_listenerSeesTaps && source != 'flutterPtr') return;
     _wakeScreenAgain();
     // While auto scroll runs, the in-WebView pad owns taps: pause, resume and
     // press-and-hold to stop. This Listener sees raw pointers regardless of the
@@ -8370,6 +8373,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
               builder: (ctx, cons) => Listener(
                 behavior: HitTestBehavior.translucent,
                 onPointerDown: (e) {
+                  _listenerSeesTaps = true;
                   _ptrDownX = e.localPosition.dx;
                   _ptrDownY = e.localPosition.dy;
                   _pinchDown(e);
