@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show max, min;
 import 'dart:ui' as ui;
-import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent, PointerSignalEvent;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, PointerScrollEvent, PointerSignalEvent, kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_epub_viewer/flutter_epub_viewer.dart';
@@ -263,6 +263,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   DateTime? _touchDownAt;
   double? _ptrDownX;
   double? _ptrDownY;
+  Duration? _ptrDownAt;
 
   // Key to force-rebuild EpubViewer when layout mode changes
   int _viewerKey = 0;
@@ -2007,6 +2008,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
     // turned the page beneath it on e-ink readers.
     if (_autoScroll || _editingTapZones || _pinchStart != null) return;
     final now = DateTime.now();
+    if (_selectionText != null) return;
     final sinceMs = now.difference(_lastReaderTap).inMilliseconds;
     if (sinceMs < 350) {
       debugPrint('[ReaderTap] DEBOUNCED frac=${frac.toStringAsFixed(2)} src=$source since=${sinceMs}ms');
@@ -2489,8 +2491,9 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
           try {
             // Track the touch start and whether the gesture became a drag, so a
             // swipe doesn't fall through to a center-tap (menu toggle) on release.
-            var _tsx=null,_tsy=null,_dragged=false;
+            var _tsx=null,_tsy=null,_dragged=false,touchAt=null;
             doc.addEventListener('touchstart',function(e){
+              touchAt=e.timeStamp;
               if(e.touches.length===1){_tsx=e.touches[0].clientX;_tsy=e.touches[0].clientY;_dragged=false;}
               else{_tsx=null;}
             },{passive:true});
@@ -2506,8 +2509,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
             },{passive:scrolled});
             function onTapGuarded(e,kind){
               if(_dragged){ if(kind==='touchend')_dragged=false; return; }
+              // Ignore the release and the click following a long press.
+              if(touchAt!=null && e.timeStamp-touchAt>=500) return;
               onTap(e,kind);
             }
+            doc.addEventListener('pointerdown',function(){touchAt=null;},true);
             doc.addEventListener('click', function(e){ onTapGuarded(e,'click'); }, true);
             doc.addEventListener('pointerup', function(e){ onTapGuarded(e,'pointerup'); }, true);
             doc.addEventListener('touchend', function(e){ onTapGuarded(e,'touchend'); }, true);
@@ -6455,6 +6461,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
       // A finger on the page is turning it. A swipe moves the page before
       // the finger lifts, and following the voice in that moment pulled the
       // page straight back, so it is the reader's until they let go.
+      if (_selectionText != null) return;
       if (!force && _curlPointer != null) return;
       final now = DateTime.now();
       if (!force && now.difference(_narrationTurnAt) < const Duration(milliseconds: 700)) return;
@@ -7477,7 +7484,8 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
   }
 
   void _readAlongTurn(Object? cfi, Object? dir, {required String why}) {
-    if (dir is! num || dir == 0) return;
+    // The page blocks navigation during selection. Leave the next turn available.
+    if (dir is! num || dir == 0 || _selectionText != null) return;
     if (_readAlongBrowsing) {
       _readAlongSeenSince = null;
       return;
@@ -8372,6 +8380,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 onPointerDown: (e) {
                   _ptrDownX = e.localPosition.dx;
                   _ptrDownY = e.localPosition.dy;
+                  _ptrDownAt = e.timeStamp;
                   _pinchDown(e);
                   _curlDragDown(e);
                   _pageDragDown(e);
@@ -8384,6 +8393,7 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 },
                 onPointerCancel: (e) {
                   _pinchUp(e);
+                  _ptrDownAt = null;
                   _curlDragUp(e, cancelled: true);
                   _pageDragUp(e, cancelled: true);
                 },
@@ -8396,13 +8406,16 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                   final dy = _ptrDownY != null ? (e.localPosition.dy - _ptrDownY!).abs() : 0.0;
                   _ptrDownX = null;
                   _ptrDownY = null;
-                  if (_curlDragUp(e) || pinched) return;
+                  // A long press can end before the selection callback arrives.
+                  final held = _ptrDownAt != null && e.timeStamp - _ptrDownAt! >= kLongPressTimeout;
+                  _ptrDownAt = null;
+                  if (_curlDragUp(e) || pinched || _selectionText != null) return;
                   if (!_scroll &&
                       !_inkHoldsPage &&
                       dragMovesPage(dx: dx, dy: dy, slop: 16, scroll: false, swipeTurns: _swipeTurns)) {
                     _userMoved('swipe');
                   }
-                  if (dx > 16 || dy > 16 || w <= 0) return;
+                  if (held || dx > 16 || dy > 16 || w <= 0) return;
                   final h = cons.maxHeight;
                   final fy = h > 0 ? e.localPosition.dy / h : 0.5;
                   if (_tookDoubleTap(e.localPosition, e.localPosition.dx / w, fy)) return;
@@ -9847,9 +9860,11 @@ class EbookReaderViewState extends State<EbookReaderView> with WidgetsBindingObs
                 // rejecting it, otherwise no taps register at all.
                 final dx = _touchDownX != null ? (x - _touchDownX!).abs() : 0.0;
                 final dy = _touchDownY != null ? (y - _touchDownY!).abs() : 0.0;
+                final held = _touchDownAt != null && DateTime.now().difference(_touchDownAt!) >= kLongPressTimeout;
                 _touchDownX = null;
                 _touchDownY = null;
                 _touchDownAt = null;
+                if (_selectionText != null || (held && dx <= 0.05 && dy <= 0.05)) return;
                 if (dx > 0.05 || dy > 0.05) {
                   // Disappearing Ink holds the page: a swipe moved nothing.
                   if (_inkHoldsPage) return;
