@@ -240,7 +240,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loginWaitingForSso => 'SSOを待機中…';
 
   @override
-  String get loginRedirectUri => 'リダイレクトURI: absorb://oauth';
+  String loginRedirectUri(String redirectUri) {
+    return 'リダイレクトURI: $redirectUri';
+  }
 
   @override
   String get loginOrSignInManually => 'または手動でログイン';
@@ -10566,14 +10568,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authSetRedirectUris => '許可されたモバイルリダイレクトURI';
 
   @override
-  String get authSetRedirectUrisInfo =>
-      'ログイン後、アプリはこれらのアドレスにのみ戻ることができます。Absorbはabsorb://oauthを使用します。アスタリスク(*)のみを指定すると、すべてのアドレスが許可されます。';
+  String authSetRedirectUrisInfo(String redirectUri) {
+    return 'ログイン後、アプリはこれらのアドレスにのみ戻ることができます。Absorbは$redirectUriを使用します。アスタリスク(*)のみを指定すると、すべてのアドレスが許可されます。';
+  }
 
   @override
   String get authSetAddRedirectUri => 'URIを追加';
 
   @override
-  String get authSetAddAbsorbRedirect => 'absorb://oauthを追加';
+  String authSetAddAbsorbRedirect(String redirectUri) {
+    return '$redirectUriを追加';
+  }
 
   @override
   String get authSetSubfolder => 'リダイレクトURLのサブフォルダ';
