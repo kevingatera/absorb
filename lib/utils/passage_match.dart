@@ -167,6 +167,21 @@ String _followingSentences(String text, int from) {
   return text.substring(from, e).trim();
 }
 
+/// The order the reader searches [sections] spine sections in: [hinted]
+/// first as given, then the rest nearest [estimate] (a fractional section
+/// index) first, or in book order without one.
+List<int> passageSearchOrder(int sections, List<int> hinted, double? estimate) {
+  final rest = [
+    for (var i = 0; i < sections; i++)
+      if (!hinted.contains(i)) i,
+  ];
+  if (estimate != null) {
+    double distance(int i) => (i + 0.5 - estimate).abs();
+    rest.sort((a, b) => distance(a).compareTo(distance(b)));
+  }
+  return [...hinted, ...rest];
+}
+
 class _Candidate {
   final int section;
   final int start;
