@@ -4326,8 +4326,17 @@ class default_DefaultViewManager {
     return sections;
   }
   paginatedLocation() {
-    let visible = this.visible();
     let container = this.container.getBoundingClientRect();
+    // Absorb patch: at high pixel ratios the scroll can stop a fraction of a
+    // pixel short, and the chapter before then still reaches onto the screen.
+    // Counted, it made the location its last page while the next chapter's
+    // first page filled the screen. A frame needs 8px on screen to count.
+    const frames = this.visible();
+    let visible = frames.filter(view => {
+      let r = view.position();
+      return Math.min(r.right, container.right) - Math.max(r.left, container.left) >= 8;
+    });
+    if (!visible.length) visible = frames;
     let left = 0;
     let used = 0;
     if (this.settings.fullsize) {
