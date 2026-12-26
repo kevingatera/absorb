@@ -13,6 +13,7 @@ import '../main.dart' show rootNavigatorKey, applyAppearanceFromPrefs;
 import '../providers/library_provider.dart';
 import '../widgets/overlay_toast.dart';
 import 'backup_service.dart';
+import 'blob_store.dart';
 import 'player_settings.dart';
 import 'scoped_prefs.dart';
 import 'user_account_service.dart';
@@ -622,7 +623,7 @@ class SettingsSyncService {
 
   /// The earlier copies kept on this device for this account, newest first.
   Future<List<SyncSnapshot>> history() async {
-    final raw = await ScopedPrefs.getString('settingsSyncHistory');
+    final raw = await BlobStore.read(UserAccountService().scopedKey('settingsSyncHistory'));
     if (raw == null || raw.isEmpty) return [];
     try {
       final list = jsonDecode(raw);
@@ -637,7 +638,11 @@ class SettingsSyncService {
   }
 
   Future<void> _setHistory(List<SyncSnapshot> all) async {
-    await ScopedPrefs.setString('settingsSyncHistory', jsonEncode([for (final s in all) s.toJson()]));
+    // Up to five whole preference copies: far too big to ride along in
+    // every SharedPreferences save, so they live in a blob file like the
+    // other big caches. This device's copies are never synced or backed up.
+    await BlobStore.write(
+        UserAccountService().scopedKey('settingsSyncHistory'), jsonEncode([for (final s in all) s.toJson()]));
     historyChanged.value++;
   }
 
