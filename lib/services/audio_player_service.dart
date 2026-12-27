@@ -237,7 +237,10 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
         '[PlayerState] playing=${s.playing} state=${s.processingState.name} '
         'pos=${(_player.position.inMilliseconds / 1000).toStringAsFixed(2)}s',
       );
-      if (s.playing) unawaited(_service?._pauseIfOutputWentFirst());
+      if (s.playing) {
+        _pausedByMediaKey = false;
+        unawaited(_service?._pauseIfOutputWentFirst());
+      }
     });
   }
 
@@ -832,18 +835,11 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
         'aaDisconnectSuspect=$aaDisconnect';
   }
 
-  // The key and arrival time of the last press counted toward a multi-press.
-  int? _countedKeyCode;
-  DateTime? _countedKeyAt;
-
-  /// Two pause keys closer together than this are one pause said twice, not
-  /// a double press. Earbuds that pause when taken out send one per bud, and
-  /// taking both out at once read as a double press and skipped forward.
-  static const _repeatedPauseGap = Duration(milliseconds: 300);
+  static const _keycodeMediaPause = 127;
+  bool _pausedByMediaKey = false;
 
   @override
   Future<void> click([MediaButton button = MediaButton.media]) async {
-    final arrivedAt = DateTime.now();
     debugPrint(
       '[Handler] click(button=$button) count=${_clickCount + 1} playing=${_player.playing}',
     );
@@ -930,34 +926,22 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     // skip the stash so they can't poison the keycode of a click that does
     // make it to the resolver. 500ms cap is a safety margin; typical
     // keyAgeMs from the Java side is 0-2ms.
-    int? thisKeyCode;
     if (diagSnap != null) {
       final age = diagSnap['lastKeyAgeMs'];
       final kc = diagSnap['lastKeyCode'];
       if (age is int && age >= 0 && age < 500 && kc is int && kc != 0) {
-        thisKeyCode = kc;
+        // Each earbud sends PAUSE on removal. The second can arrive
+        // during the click window, while pause resolves, or long after it.
+        if (kc == _keycodeMediaPause &&
+            (_pausedByMediaKey ||
+                (_clickCount > 0 && _lastClickKeyCode == kc))) {
+          return;
+        }
         _lastClickKeyCode = kc;
         final pkg = diagSnap['lastKeyPkg'];
         _lastClickKeyPkg = pkg is String ? pkg : null;
       }
     }
-
-    // A press that follows another inside the multi-press window: how far
-    // apart they came says whether it is a second press or the same key sent
-    // twice.
-    final countedAt = _countedKeyAt;
-    if (_clickCount > 0 && (_clickTimer?.isActive ?? false) && countedAt != null) {
-      final gap = arrivedAt.difference(countedAt);
-      debugPrint(
-        '[Handler] key $thisKeyCode came ${gap.inMilliseconds}ms after key $_countedKeyCode',
-      );
-      if (thisKeyCode == 127 && _countedKeyCode == 127 && gap < _repeatedPauseGap) {
-        debugPrint('[Handler] -> the same pause sent twice, counted once');
-        return;
-      }
-    }
-    _countedKeyCode = thisKeyCode;
-    _countedKeyAt = arrivedAt;
 
     // Second half of the fast path below: a press landing right after an
     // instant resume is the double-press the debounce would normally have
@@ -1003,6 +987,13 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
     _clickTimer?.cancel();
     _clickTimer = Timer(const Duration(milliseconds: 400), () async {
       final count = _clickCount;
+      final kc = _lastClickKeyCode;
+      final pkg = _lastClickKeyPkg;
+      _lastClickKeyCode = null;
+      _lastClickKeyPkg = null;
+      if (count == 1 && kc == _keycodeMediaPause && _player.playing) {
+        _pausedByMediaKey = true;
+      }
       _clickCount = 0;
       debugPrint(
         '[Handler] click resolved: count=$count playing=${_player.playing}',
@@ -1018,7 +1009,7 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
           // the phantom guards so a spurious AA/BT click can't reset it, and
           // inside the resolver so double/triple presses still skip.
           if (await SleepTimerService().snoozeFromMediaButton()) {
-            _lastClickKeyCode = null;
+            _pausedByMediaKey = false;
             debugPrint('[Handler] → single press consumed by sleep timer snooze');
             break;
           }
@@ -1033,11 +1024,6 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
             // intent. PLAY_PAUSE / HEADSETHOOK / unknown / stale stay as
             // toggles so single-button BT remotes keep working.
             const keycodeMediaPlay = 126;
-            const keycodeMediaPause = 127;
-            final kc = _lastClickKeyCode;
-            final pkg = _lastClickKeyPkg;
-            _lastClickKeyCode = null;
-            _lastClickKeyPkg = null;
             final sincePause = _lastHandlerPauseAt == null
                 ? null
                 : DateTime.now().difference(_lastHandlerPauseAt!);
@@ -1054,7 +1040,7 @@ class AudioPlayerHandler extends BaseAudioHandler with SeekHandler {
               }
               return _otherAudioActive();
             }
-            if (kc == keycodeMediaPause) {
+            if (kc == _keycodeMediaPause) {
               if (_player.playing) {
                 debugPrint('[Handler] → single press (MEDIA_PAUSE) → PAUSE');
                 await pause();
