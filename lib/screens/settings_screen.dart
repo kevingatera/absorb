@@ -2799,7 +2799,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                 ),
                               ),
-                              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.5)),
+                              Icon(Icons.chevron_right_rounded, color: cs.mutedIcon),
                             ],
                           ),
                         ),

@@ -13,6 +13,7 @@ import '../services/companion_ratings.dart';
 import '../utils/local_path.dart';
 import '../widgets/book_detail_sheet.dart';
 import '../widgets/star_rating.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 enum _Sort { rating, count, recent }
 
@@ -225,7 +226,7 @@ class _RatedBookTile extends StatelessWidget {
     final blank = Container(
       color: cs.surfaceContainerHighest,
       child: Center(
-        child: Icon(Icons.menu_book_rounded, size: 22, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+        child: Icon(Icons.menu_book_rounded, size: 22, color: cs.mutedIcon),
       ),
     );
     if (url == null || url.isEmpty) return blank;

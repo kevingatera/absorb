@@ -23,6 +23,7 @@ import '../widgets/settings_tiles.dart';
 import '../widgets/text_entry_dialog.dart';
 import 'bookorbit_api_keys_screen.dart' show showBoApiKeyError;
 import 'companion_logs_screen.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// Where an admin of the server picks which services the Absorb companion
 /// offers. The companion has no pages of its own; this is its whole setup.
@@ -541,7 +542,7 @@ class _CompanionAdminScreenState extends State<CompanionAdminScreen> {
   GrowIn _under(String key, bool show, Widget Function() build) =>
       GrowIn(key: ValueKey(key), show: show, child: show ? build() : const SizedBox.shrink());
 
-  Widget _chevron(ColorScheme cs) => Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant.withValues(alpha: 0.6));
+  Widget _chevron(ColorScheme cs) => Icon(Icons.chevron_right_rounded, color: cs.mutedIcon);
 
   Widget _podcastRow(AppLocalizations l, ColorScheme cs) {
     final access = _podcasts;

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/library_provider.dart';
 import '../utils/local_path.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// A book's cover as a small square for a list row, by the book's id alone.
 class SmallCover extends StatelessWidget {
@@ -24,7 +25,7 @@ class SmallCover extends StatelessWidget {
     final blank = Container(
       color: cs.surfaceContainerHighest,
       child: Center(
-        child: Icon(Icons.menu_book_rounded, size: size * 0.42, color: cs.onSurfaceVariant.withValues(alpha: 0.4)),
+        child: Icon(Icons.menu_book_rounded, size: size * 0.42, color: cs.mutedIcon),
       ),
     );
     Widget image;

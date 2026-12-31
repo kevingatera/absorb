@@ -11,6 +11,7 @@ import '../services/server_log_export_service.dart';
 import '../widgets/expressive.dart';
 import '../widgets/live_log_list.dart';
 import '../widgets/overlay_toast.dart';
+import '../utils/tonal_scheme.dart' show MutedColors;
 
 /// The Absorb companion's own log, for an admin of the server. A companion
 /// that can hold an ask sends new lines on its own while this is open.
@@ -168,7 +169,7 @@ class _CompanionLogsScreenState extends State<CompanionLogsScreen> with WidgetsB
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 40, color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+          Icon(icon, size: 40, color: cs.mutedIcon),
           const SizedBox(height: 12),
           Text(title, textAlign: TextAlign.center, style: tt.titleSmall?.copyWith(color: cs.onSurface)),
           if (detail != null) ...[

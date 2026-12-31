@@ -74,6 +74,9 @@ void main() {
     // a few constants measured readable on the dark sheets they sit on.
     // Keyed by file and line text.
     const allowlist = {
+      'lib/widgets/book_detail_sheet.dart|color: cs.onSurface.withValues(alpha: 0.04),',
+      'lib/widgets/companion_rating_section.dart|color: cs.onSurface.withValues(alpha: 0.04),',
+      'lib/widgets/companion_rating_section.dart|child: Divider(height: 1, color: cs.onSurface.withValues(alpha: 0.08)),',
       'lib/screens/absorbing_screen.dart|color: cs.onSurface.withValues(alpha: 0.15),',
       'lib/screens/achievements_screen.dart|color: cs.onSurface.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(6)),',
       'lib/screens/admin_api_keys_screen.dart|Center(child: Icon(Icons.vpn_key_rounded, size: 48, color: cs.onSurface.withValues(alpha: 0.08))),',

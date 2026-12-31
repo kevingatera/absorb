@@ -1268,7 +1268,7 @@ class _UpcomingReleasesScreenState extends State<UpcomingReleasesScreen> {
                 textAlign: TextAlign.center),
               const SizedBox(height: 4),
               Text(_service.serverAdmin ? l.upcomingReleasesServerNoScanAdmin : l.upcomingReleasesServerInfoBody,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+                style: tt.bodySmall?.copyWith(color: cs.muted),
                 textAlign: TextAlign.center),
             ] else ...[
             Text(l.upcomingReleasesNoneFound, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
